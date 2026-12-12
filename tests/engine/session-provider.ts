@@ -91,7 +91,10 @@ if (
       args.includes('--deny-tool=*')))
 )
   process.exit(2)
-appendFileSync(control('calls'), JSON.stringify({ cwd: process.cwd(), job, name }) + '\n')
+appendFileSync(
+  control('calls'),
+  JSON.stringify({ cwd: process.cwd(), job, name, ghConfig: process.env.GH_CONFIG_DIR }) + '\n',
+)
 const response = {
   protocol: 1,
   role: job.role,

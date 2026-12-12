@@ -87,11 +87,20 @@ export class CliSession implements Session {
           } else {
             env.COPILOT_DISABLE_LOGIN_SHELL_ENV = '1'
             env.COPILOT_CACHE_HOME = cwd
-            const config =
-              process.env.XDG_CONFIG_HOME ||
-              (process.platform === 'win32' && process.env.APPDATA) ||
-              join(homedir(), '.config')
-            env.GH_CONFIG_DIR = process.env.GH_CONFIG_DIR || join(config, 'gh')
+            // XDG_CONFIG_HOME is private here. Resolve gh's own lookup order
+            // against the original environment before launching Copilot.
+            env.GH_CONFIG_DIR =
+              process.env.GH_CONFIG_DIR ||
+              (process.env.XDG_CONFIG_HOME
+                ? join(process.env.XDG_CONFIG_HOME, 'gh')
+                : process.platform === 'win32' && process.env.APPDATA
+                  ? join(process.env.APPDATA, 'GitHub CLI')
+                  : join(homedir(), '.config', 'gh'))
+            if (process.platform === 'win32' && process.env.SystemRoot) {
+              const system = join(process.env.SystemRoot, 'System32')
+              env.PATH = [dirname(process.execPath), system].join(delimiter)
+              env.PATHEXT = '.EXE;.COM'
+            }
             // Let Copilot invoke its built-in GitHub CLI fallback without inheriting the whole PATH.
             try {
               const [gh] = resolveProgram('gh', cwd)

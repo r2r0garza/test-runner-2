@@ -10,7 +10,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import {
@@ -391,5 +391,34 @@ test('Copilot npm shims resolve the installed JS bin without executing PowerShel
   } finally {
     if (original === undefined) delete process.env.PATH
     else process.env.PATH = original
+  }
+})
+
+test('Copilot resolves GitHub CLI config before isolating XDG settings', async (t) => {
+  const { root, program, calls } = fixture(t)
+  const keys = ['GH_CONFIG_DIR', 'XDG_CONFIG_HOME', 'APPDATA']
+  const before = new Map(keys.map((key) => [key, process.env[key]]))
+  const session = copilot({ program })
+  const propose = () => session.propose(project(root, request), new AbortController().signal)
+  try {
+    process.env.APPDATA = join(root, 'Roaming')
+    process.env.XDG_CONFIG_HOME = join(root, 'xdg')
+    process.env.GH_CONFIG_DIR = join(root, 'custom')
+    await propose()
+    assert.equal(calls().at(-1).ghConfig, join(root, 'custom'))
+    delete process.env.GH_CONFIG_DIR
+    await propose()
+    assert.equal(calls().at(-1).ghConfig, join(root, 'xdg', 'gh'))
+    delete process.env.XDG_CONFIG_HOME
+    await propose()
+    assert.equal(
+      calls().at(-1).ghConfig,
+      process.platform === 'win32' ? join(root, 'Roaming', 'GitHub CLI') : join(homedir(), '.config', 'gh'),
+    )
+  } finally {
+    for (const [key, value] of before) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
   }
 })
