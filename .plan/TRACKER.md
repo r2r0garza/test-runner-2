@@ -1,0 +1,77 @@
+# Implementation tracker
+
+**Next action** — Start [003 Application profiles](003-Application-profiles.md) with minimal init and target verification. Phases 000–002 passed locally.
+
+Use the numbered plans for execution order. The [architecture](README.md) explains the design and the [delivery outline](04-delivery.md) groups capabilities into broader releases. The phase numbers below take precedence for scheduling.
+
+## Execution order
+
+| Plan | Requires | Status | Exit evidence |
+|---|---|---|---|
+| [000 Foundation](000-Foundation.md) | — | Done | The workspace builds, the CLI reports its version and every later package can reuse the same contracts and portable launcher. |
+| [001 Core engine](001-Core-engine.md) | 000 | Done | A simulated ticket travels through fake handlers, survives interruption and retains a complete event history with no duplicate side effect. |
+| [002 Playwright runtime](002-Playwright-runtime.md) | 000, 001 | Done | The CLI and plain Playwright agree on the miniature. Every attempted project has either complete evidence or an explicit infrastructure error. |
+| [003 Application profiles](003-Application-profiles.md) | 002 | Ready | Two applications with different session models use the same runner and their own portable fixtures. Teardown failures remain visible. |
+| [004 Ticket providers](004-Ticket-providers.md) | 001, 003 | Planned | File, gh and az intake produce comparable snapshots with traceable evidence. Log live integration results separately from fixture results. |
+| [005 AI providers](005-AI-providers.md) | 001, 003 | Planned | Every enabled provider passes its protocol checks and a reviewed proposal can be resumed by a fresh session with the same input digest. |
+| [006 Ticket intelligence](006-Ticket-intelligence.md) | 004, 005 | Planned | Each required claim is either approved with evidence and a planned assertion or visibly blocked with a specific question. |
+| [007 Application discovery](007-Application-discovery.md) | 003, 005, 006 | Planned | The author receives a reproducible journey with scoped locators and evidence, or a precise missing capability for each planned action. |
+| [008 Helper workshop](008-Helper-workshop.md) | 007 | Planned | The catalog can explain a reuse decision, stage a missing capability and identify every caller that must be rechecked. |
+| [009 Spec generation](009-Spec-generation.md) | 006, 007, 008 | Planned | Each eligible ticket has a sealed candidate that collects, runs independently and maps all required claims. Blocked obligations are counted separately. |
+| [010 Verification](010-Verification.md) | 002, 009 | Planned | Every accepted ticket has standalone replay evidence, an explicit verdict and a review tied to the exact files. No unfinished ticket counts as covered. |
+| [011 Maintenance](011-Maintenance.md) | 008, 010 | Planned | Each incident has reproducible evidence and a next experiment, with no silent muting, expectation changes or loss of failure history. |
+| [012 Developer experience](012-Developer-experience.md) | 010, 011 | Planned | A fresh teammate can import, review and replay a ticket using the quickstart alone. CI can distinguish every incomplete or failed outcome. |
+| [013 CI and scaling](013-CI-and-scaling.md) | 012 | Planned | Both CI templates run the same deterministic suite and aggregate identical verdicts. A failed or cancelled worker cannot manufacture a green build. |
+| [014 Hardening](014-Hardening.md) | 013 | Planned | The release record includes reproducible evidence, confirmed support boundaries, unresolved limitations and a tested recovery path. |
+
+Follow numeric order for a single implementer. After 003, 004 and 005 can proceed independently. Both must finish before 006. The prerequisites identify direct inputs. Earlier phases also supply their transitive dependencies.
+
+## Useful stopping points
+
+- **002** — Prove the runner against known good and broken fixtures without credentials.
+- **006** — Review a normalized ticket and its approved behavior before browser exploration.
+- **010** — Demonstrate the complete ticket-to-spec loop on one app. Use a manual proposal at any model boundary if needed.
+- **012** — Hand the local workflow to another developer with a documented review and recovery path.
+- **014** — Make a release decision using real compatibility evidence.
+
+## How to resume
+
+1. Find the earliest unfinished phase whose prerequisites are done. Read its linked design and inspect existing changes before editing.
+2. Set the row to In progress. Check off tasks and tests in the phase file as evidence becomes available. Add a short handoff below after each session.
+3. If blocked, record the specific dependency, work still possible and the exact restart step. Mark unavailable live checks as unverified. A mock result cannot stand in for a live integration.
+4. Mark Done only when the phase's acceptance checks and definition of done are satisfied. Record commands, platform, results and evidence location. Update the next action and ready rows.
+5. When a shared interface changes, update its owning phase and all affected plans together. Keep design decisions and evidence in files a fresh session can read.
+
+## Handoff log
+
+Append one entry per session. Keep private evidence, real credentials and raw customer ticket content out of this file.
+
+| Date | Phase | Completed and changed files | Checks and evidence | Blockers and next action |
+|---|---|---|---|---|
+| 2026-12-11 | Planning | 000–014 and tracker drafted | See phase checklists for future implementation checks | Begin 000 |
+| 2026-12-11 | 000 | npm workspace, contracts, platform, CLI and engine CI workflow | Clean temporary copy on macOS, Node 24.21.0 and npm 11.19.0. Ran `npm ci --offline --no-audit`, `npm run build`, `npm run check` and `npm test`. Both [foundation tests](../tests/engine/foundation.test.ts) passed. Installed binary reported 0.1.0. | Windows and Linux jobs configured but unverified. Launcher cancellation covers the direct child. Process tree supervision remains in 002. |
+| 2026-12-11 | 001 | Job schemas, SQLite migration and journal, artifact store, coordinator and crash harness | Same clean run passed 12/12 overall. All 10 [recovery tests](../tests/engine/recovery.test.ts) passed, including 18 worker kills around commits, one kill during a write, contention, cancellation, invalidation, cache reuse, corruption, ENOSPC, SQLite page limits and migration checks. | Local fake handlers only. Side effects require the operation API and a reliable receipt lookup. Continue with 002. |
+| 2026-12-12 | 002 | Run contracts, Playwright runner, reporter, supervision, CLI replay, doctor and [runtime tests](../tests/engine/runtime.test.ts) | macOS, Node 24.21.0, Playwright 1.58.2 and Chromium. `npm run check` passed. `npm test` passed 13 with the browser test deferred. `npm run test:browser` passed 2/2. Plain proof and runtime agreed on all three fault labels and the fixed site. CLI passed each spec separately and together. Negative suites confirmed incomplete verdicts and worker teardown with first failure preserved. | Trusted local only. Linux and Windows unverified. Continue with 003. |
+
+## Runtime handoff
+
+- See [local replay](002-Playwright-runtime.md#local-replay) for commands. No verified isolation backend is installed. Generated and unfamiliar bundles stop before config import or listing. Process group cancellation does not contain deliberately detached processes.
+- Digest checks cover suite sources and lockfile before listing, before execution and after execution. Installed dependencies, Git, journal and standard output directories are excluded. Use a suite-local installation. Inputs remain writable on the trusted host.
+- Browser identity is the configured browser or channel with the Playwright version. Actual browser binary and deployment identity are unverified. Build labels are caller supplied. Only attachment hashes, sizes and metadata survive cleanup.
+
+## Engine handoff
+
+- Construct `Journal(root)` and `Coordinator(journal, handlers, options)` from `@tickettest/core`. Close the journal when finished. The [recovery suite](../tests/engine/recovery.test.ts) demonstrates the API.
+- Call `register(ticket, path, owner, inputs)` again to refresh a ticket. The earliest affected stages are capture for source, interpret for contract, claims or manual decisions, author for helpers, check for runner config and prove for target evidence. Handlers should only consume inputs available by their stage. Include a fresh run identifier in the target digest for an explicitly requested rerun.
+- Call `step(id, actor)` once per stage until `journal.job(id).state` is complete or a typed stop occurs. Call `resume(id, actor)` after addressing a stop. A crashed worker's lease expires automatically. Set the lease duration to cover the handler's time budget.
+- Perform writes through `context.once(stableName, perform)`. Use the supplied operation ID for the external write. Return a nonempty receipt. On restart, `options.reconcile` looks up the ID and returns the confirmed receipt or undefined to suspend. Never initiate a second write from reconciliation.
+- The journal retains historical checkpoints. `journal.collect(retentionMs)` removes expired unreferenced blobs and temporary files. Restore missing or damaged evidence from a trusted copy before resuming. A completely full database may prevent recording a stop until space is available.
+
+## Release checklist
+
+- [ ] Every completed ticket has a real standalone Playwright spec and a claim-to-assertion map.
+- [ ] A clean consumer checkout runs approved tests without the engine, tracker or model credentials.
+- [ ] Every required project and test is accounted for. Known failures, missing evidence and unresolved tickets stay visible.
+- [ ] Cross-platform, identity, cleanup, isolation and recovery drills have recorded results.
+- [ ] The compatibility report lists independently verified provider and OS combinations.
+- [ ] External publication remains disabled unless explicitly configured and authorized.

@@ -1,0 +1,21 @@
+{
+  "name": "tickettest-workspace",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc -b && node scripts.mjs build",
+    "check": "tsc -b --force",
+    "test": "npm run build && node scripts.mjs test",
+    "test:browser": "npm run build && node scripts.mjs browser"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "typescript": "5.9.3"
+  }
+}
