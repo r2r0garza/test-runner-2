@@ -6,6 +6,7 @@ export function copilot(options: Options = {}) {
   return new CliSession(
     {
       name: 'copilot',
+      npmPackage: '@github/copilot',
       help: ['--help'],
       flags: [...flags, '--output-format', '--stream', '--sync-session', '--available-tools', '--deny-tool'],
       // Piped stdin is the entire prompt. The human-readable renderer wraps long lines.

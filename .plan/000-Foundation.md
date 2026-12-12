@@ -45,3 +45,5 @@ The workspace builds, the CLI reports its version and every later package can re
 Next in sequence · [001 Core engine](001-Core-engine.md)
 
 Phase 005 extends the portable launcher with optional UTF-8 `input` and `supervise` for process-tree cancellation and timeout. Existing calls keep their original defaults. See the [session tests](../tests/engine/sessions.test.ts).
+
+The optional `npmPackage` launcher argument allows a known global npm package to supply a package-contained JavaScript entry point when only Windows shims are present. See [provider verification](005-AI-providers.md#provider-verification).

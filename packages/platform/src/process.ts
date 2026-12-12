@@ -1,8 +1,27 @@
 import { spawn, spawnSync } from 'node:child_process'
-import { accessSync, constants, statSync } from 'node:fs'
+import { accessSync, constants, readFileSync, statSync } from 'node:fs'
 import { delimiter, isAbsolute, resolve } from 'node:path'
+import { workspacePath } from './paths.js'
 
-export function resolveProgram(program: string, cwd: string) {
+// Global npm installs on Windows put shims beside node_modules. Treat them
+// only as markers and run the expected package's declared JS bin with Node.
+function npmEntry(dir: string, program: string, packageName: string) {
+  if (
+    !['.ps1', '.cmd'].some((ext) =>
+      statSync(resolve(dir, program + ext), { throwIfNoEntry: false })?.isFile(),
+    )
+  )
+    return
+  const root = workspacePath(dir, 'node_modules/' + packageName)
+  const manifest = JSON.parse(readFileSync(workspacePath(root, 'package.json'), 'utf8'))
+  if (manifest.name !== packageName) return
+  const bin = typeof manifest.bin === 'string' ? manifest.bin : manifest.bin?.[program]
+  if (typeof bin !== 'string' || !/\.[cm]?js$/i.test(bin)) return
+  const entry = workspacePath(root, bin.replace(/^\.\//, ''))
+  if (statSync(entry).isFile()) return entry
+}
+
+export function resolveProgram(program: string, cwd: string, npmPackage?: string) {
   if (/\.[cm]?js$/i.test(program)) {
     const file = resolve(cwd, program)
     if (!statSync(file, { throwIfNoEntry: false })?.isFile()) throw new Error('Missing JS entry point')
@@ -21,6 +40,17 @@ export function resolveProgram(program: string, cwd: string) {
       continue
     }
   }
+  if (npmPackage && /^[a-zA-Z0-9_-]+$/.test(program)) {
+    for (const dir of dirs) {
+      try {
+        const entry = npmEntry(dir, program, npmPackage)
+        if (entry) return [process.execPath, [entry]] as const
+      } catch {
+        // An incomplete or unsafe installation is not a launch target.
+        continue
+      }
+    }
+  }
   throw new Error('Executable unavailable. Check PATH or supply an absolute path.')
 }
 
@@ -29,6 +59,7 @@ export async function run(
   args: string[],
   options: {
     cwd?: string
+    npmPackage?: string
     signal?: AbortSignal
     timeoutMs?: number
     maxBytes?: number
@@ -38,7 +69,7 @@ export async function run(
   } = {},
 ) {
   const cwd = resolve(options.cwd ?? process.cwd())
-  const [exe, prefix] = resolveProgram(program, cwd)
+  const [exe, prefix] = resolveProgram(program, cwd, options.npmPackage)
   const limit = options.maxBytes ?? 65536
   options.signal?.throwIfAborted()
   const child = spawn(exe, [...prefix, ...args], {

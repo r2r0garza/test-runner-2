@@ -1,7 +1,15 @@
 import { DatabaseSync } from 'node:sqlite'
 import test, { type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -352,5 +360,36 @@ test('CLI account selection ignores inherited keys and rejects API billing ident
       if (value === undefined) delete process.env[key]
       else process.env[key] = value
     }
+  }
+})
+
+test('Copilot npm shims resolve the installed JS bin without executing PowerShell', async (t) => {
+  const { root, program } = fixture(t)
+  const pkg = join(root, 'node_modules', '@github', 'copilot')
+  mkdirSync(pkg, { recursive: true })
+  writeFileSync(join(root, 'copilot.ps1'), 'throw "never execute a shim"')
+  writeFileSync(join(root, 'copilot.cmd'), 'exit /b 1')
+  copyFileSync(program, join(pkg, 'npm-loader.js'))
+  writeFileSync(join(pkg, 'mode'), 'ok')
+  const manifest = (name: string, bin: string) =>
+    writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name, type: 'module', bin: { copilot: bin } }))
+  const original = process.env.PATH
+  process.env.PATH = root
+  try {
+    manifest('@github/copilot', 'npm-loader.js')
+    const result = await new Broker(root, { author: copilot() }).propose(request)
+    assert.equal(result.inputDigest, project(root, request).inputDigest)
+    assert(existsSync(join(pkg, 'calls')))
+    for (const [name, bin] of [
+      ['other', 'npm-loader.js'],
+      ['@github/copilot', '../../../provider.mjs'],
+      ['@github/copilot', 'copilot.ps1'],
+    ] as const) {
+      manifest(name, bin)
+      await assert.rejects(copilot().probe(), { code: 'missing_provider' })
+    }
+  } finally {
+    if (original === undefined) delete process.env.PATH
+    else process.env.PATH = original
   }
 })

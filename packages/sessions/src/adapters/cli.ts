@@ -11,6 +11,7 @@ export interface Options {
 }
 export interface Codec {
   name: 'claude' | 'codex' | 'copilot'
+  npmPackage?: string
   identity?: { args: string[]; accepts: (text: string) => boolean }
   help: string[]
   flags: string[]
@@ -125,6 +126,7 @@ export class CliSession implements Session {
         cwd,
         env,
         input,
+        npmPackage: this.options.program ? undefined : this.codec.npmPackage,
         signal,
         supervise: true,
         // Copilot's event stream echoes the job as both original and transformed input.
