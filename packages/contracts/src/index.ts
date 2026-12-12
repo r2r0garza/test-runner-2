@@ -9,7 +9,7 @@ const LegacyConfig = z.strictObject({
   owners: z.array(z.string().min(1)).optional(),
 })
 export const ProjectConfig = z.union([LegacyConfig, TargetProfile])
-export const TicketRef = z.strictObject({ version: z.literal(1), canonical: z.string().trim().min(1) })
+export * from './tracker.js'
 export const Diagnostic = z.strictObject({
   version: z.literal(1),
   code: z.enum(['invalid_config', 'unsupported_capability', 'incomplete', 'failed']),
@@ -18,6 +18,5 @@ export const Diagnostic = z.strictObject({
   remediation: z.string().optional(),
 })
 export type ProjectConfig = z.infer<typeof ProjectConfig>
-export type TicketRef = z.infer<typeof TicketRef>
 export type Diagnostic = z.infer<typeof Diagnostic>
 export * from './run.js'

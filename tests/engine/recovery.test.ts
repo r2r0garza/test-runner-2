@@ -261,7 +261,7 @@ test('backup before upgrade and refuse newer journal', (t) => {
   )
   assert.deepEqual(backup.prepare('SELECT * FROM legacy').all(), [])
   backup.close()
-  j.db.exec('PRAGMA user_version=2')
+  j.db.exec('PRAGMA user_version=3')
   j.close()
   assert.throws(() => new Journal(root), /Newer/)
 })

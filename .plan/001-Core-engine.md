@@ -42,3 +42,7 @@ A simulated ticket travels through fake handlers, survives interruption and reta
 **Outside this phase** — Distributed coordination, real provider calls and running browser code.
 
 Next in sequence · [002 Playwright runtime](002-Playwright-runtime.md)
+
+## Ticket intake integration
+
+Phase 004 adds [migration 002](../packages/core/src/migrations/002.sql) for batch membership and capture history. Use `Coordinator.registerInTransaction` inside a synchronous journal transaction when registering a batch with its captures. Individual registrations continue to use `register`. See [local intake](004-Ticket-providers.md#local-intake).

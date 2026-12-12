@@ -72,30 +72,33 @@ export class Coordinator {
   }
 
   register(ticket: TicketRef, path: string, owner: string, inputs: Inputs) {
+    return this.journal.transaction(() => this.registerInTransaction(ticket, path, owner, inputs))
+  }
+
+  registerInTransaction(ticket: TicketRef, path: string, owner: string, inputs: Inputs) {
+    if (!this.db.isTransaction) throw new Error('Registration requires a journal transaction')
     const { canonical } = TicketRef.parse(ticket)
     inputs = Inputs.parse(inputs)
     path = path.normalize()
     workspacePath(this.journal.root, path)
     if (!owner.trim()) throw new Error('Missing obligation owner')
-    return this.journal.transaction(() => {
-      const found = this.db
-        .prepare('SELECT * FROM tickets JOIN obligations ON id=ticket WHERE canonical=?')
-        .get(canonical)
-      if (found) {
-        if (found.path !== path || found.owner !== owner) throw new Error('Conflicting obligation')
-        this.update(String(found.id), inputs)
-        return String(found.id)
-      }
-      const id = randomUUID()
-      const input = digest(json([1, canonical, path, owner]))
-      this.db.prepare('INSERT INTO tickets VALUES(?,?)').run(id, canonical)
-      this.db.prepare('INSERT INTO obligations VALUES(?,?,?,?)').run(id, path, owner, path.toLowerCase())
-      this.db
-        .prepare("INSERT INTO jobs(id,stage,input,inputs,status) VALUES(?,'register',?,?,?)")
-        .run(id, input, json(inputs), json(initial))
-      this.journal.event(this.journal.job(id), owner, 'registered')
-      return id
-    })
+    const found = this.db
+      .prepare('SELECT * FROM tickets JOIN obligations ON id=ticket WHERE canonical=?')
+      .get(canonical)
+    if (found) {
+      if (found.path !== path || found.owner !== owner) throw new Error('Conflicting obligation')
+      this.update(String(found.id), inputs)
+      return String(found.id)
+    }
+    const id = randomUUID()
+    const input = digest(json([1, canonical, path, owner]))
+    this.db.prepare('INSERT INTO tickets VALUES(?,?)').run(id, canonical)
+    this.db.prepare('INSERT INTO obligations VALUES(?,?,?,?)').run(id, path, owner, path.toLowerCase())
+    this.db
+      .prepare("INSERT INTO jobs(id,stage,input,inputs,status) VALUES(?,'register',?,?,?)")
+      .run(id, input, json(inputs), json(initial))
+    this.journal.event(this.journal.job(id), owner, 'registered')
+    return id
   }
 
   private decisions(id: string) {

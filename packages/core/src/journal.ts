@@ -17,7 +17,7 @@ export type Job = {
   attempt: number
 }
 
-const migrations = ['001']
+const migrations = ['001', '002']
 function migrate(db: DatabaseSync, path: string, existing: boolean) {
   function version() {
     const n = Number(db.prepare('PRAGMA user_version').get()!.user_version)

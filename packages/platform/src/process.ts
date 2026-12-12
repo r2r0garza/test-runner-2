@@ -32,6 +32,7 @@ export async function run(
     signal?: AbortSignal
     timeoutMs?: number
     maxBytes?: number
+    env?: NodeJS.ProcessEnv
   } = {},
 ) {
   const cwd = resolve(options.cwd ?? process.cwd())
@@ -41,6 +42,7 @@ export async function run(
   const child = spawn(exe, [...prefix, ...args], {
     cwd,
     shell: false,
+    env: options.env,
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   function capture(stream: NodeJS.ReadableStream) {

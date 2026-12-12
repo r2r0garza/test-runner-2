@@ -8,6 +8,9 @@ import { parseArgs } from 'node:util'
 import { ApplicationTarget, loadProfile } from '@tickettest/targets'
 import { capabilities } from '@tickettest/runner'
 
+import { tickets } from './intake.js'
+import { IntakeError } from '@tickettest/trackers'
+
 const [command, root, ...args] = process.argv.slice(2)
 if (command === '--version') {
   console.log(JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version)
@@ -15,6 +18,12 @@ if (command === '--version') {
   try { init(process.argv.slice(3)) }
   catch {
     console.error('invalid_config — check root, target URL and init options')
+    process.exitCode = 2
+  }
+} else if (command && root && (['import', 'refresh'].includes(command) || (command === 'doctor' && args.length))) {
+  try { await tickets(command, root, args) }
+  catch (error) {
+    console.error(error instanceof IntakeError ? error.message : 'Intake failed — check profile, export and tracker access')
     process.exitCode = 2
   }
 } else if (command === 'doctor') {
@@ -54,6 +63,7 @@ if (command === '--version') {
   }
 } else {
   console.log(`tickettest --help | --version | doctor <root>
+tickettest import|refresh|doctor <root> (--file bundle.json | --tracker profile.json <ticket>) [--export new.json]
 tickettest init [root] --target URL [--name app] [--session] [--dry-run] [--force]
 tickettest replay <root> --trusted-local [--against target] [--role role] [--record kind] [--project=name] <spec> ...
 tickettest cleanup <root> --trusted-local --against target --role role`)

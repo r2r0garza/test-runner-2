@@ -11,6 +11,7 @@
     "@tickettest/contracts": "0.1.0",
     "@tickettest/platform": "0.1.0",
     "@tickettest/runner": "0.1.0",
-    "@tickettest/targets": "0.1.0"
+    "@tickettest/targets": "0.1.0",
+    "@tickettest/trackers": "0.1.0"
   }
 }
