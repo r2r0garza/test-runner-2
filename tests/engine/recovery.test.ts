@@ -37,19 +37,24 @@ const handlers = (handler: Handler = fake) => Object.fromEntries(stages.map((sta
 function register(c: Coordinator, key = 'A', values = inputs) {
   return c.register({ version: 1, canonical: key }, 'tests/' + key + '.spec.ts', 'owner', values)
 }
-function temp(t: TestContext) {
+function temp(t: TestContext, journals: Journal[] = []) {
   const dir = mkdtempSync(join(tmpdir(), 'engine ñ '))
-  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  t.after(() => {
+    // Windows keeps database files locked until every connection is closed.
+    for (const journal of journals) {
+      if (journal.db.isOpen) journal.close()
+    }
+    rmSync(dir, { recursive: true, force: true, maxRetries: 3 })
+  })
   return dir
 }
 function setup(t: TestContext) {
-  const root = temp(t)
+  const journals: Journal[] = []
+  const root = temp(t, journals)
   let now = 100
   const open = () => {
     const j = new Journal(root, () => now)
-    t.after(() => {
-      if (j.db.isOpen) j.close()
-    })
+    journals.push(j)
     return j
   }
   const j = open()
