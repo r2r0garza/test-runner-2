@@ -23,6 +23,8 @@ Use exit codes 0 success, 1 failed test, 2 invalid configuration, 3 blocked, 4 i
 
 ## Build in order
 
+- [ ] Carry the [006A app selection](006A-Repository-intelligence.md#one-engine-for-team-orange) through every command, JSON result and resume instruction. Document registering a [per-app file](006A-Repository-intelligence.md#per-app-configuration), selecting its environment and adding a second suite to the same installation. Have doctor identify the app file and field for configuration errors without printing secrets.
+- [ ] When [automatic routing](006A-Repository-intelligence.md#follow-up--automatic-application-routing) is enabled, preview the selected apps, matching rules and repository hints for each ticket. Show an explicit `--app` retry when selection is unresolved.
 - [ ] Extend the early CLI without breaking replay by path. Resolve target and source explicitly. Show account, permitted actions, model visibility and expected file changes before authoring.
 - [ ] Connect work to the next unresolved checkpoint. Reuse approved contracts on unchanged input. Give blocked items one actionable question and a resume command.
 - [ ] Show claim-to-test links, contract and file diffs, control results, evidence strength and known defects in a local report. Escape all user content and avoid remote scripts.

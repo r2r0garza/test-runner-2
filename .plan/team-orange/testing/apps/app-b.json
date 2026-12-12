@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "app": "app-b",
+  "suite": "suites/b",
+  "targets": {
+    "dev": { "baseURL": "https://dev.b.example.test", "mode": "public" },
+    "test": { "baseURL": "https://test.b.example.test", "mode": "public" },
+    "stage": { "baseURL": "https://stage.b.example.test", "mode": "public" },
+    "prod": { "baseURL": "https://b.example.test", "mode": "public" }
+  },
+  "projects": ["chromium"],
+  "publish": "local-only",
+  "repositories": {
+    "b-web": { "github": "orange/b-web", "role": "frontend" },
+    "b-api": { "github": "orange/b-api", "role": "backend" },
+    "b-worker": { "github": "orange/b-worker", "role": "worker" },
+    "b-contracts": { "github": "orange/b-contracts", "role": "contracts" }
+  },
+  "routing": {
+    "ado": {
+      "profile": "orange-ado",
+      "areas": ["Orange\\App B"],
+      "tags": { "app-b-payments": "b-api" }
+    },
+    "github": {
+      "profile": "orange-github",
+      "labels": { "app-b-payments": "b-api" },
+      "defaults": ["b-web", "b-api", "b-worker", "b-contracts"]
+    }
+  }
+}

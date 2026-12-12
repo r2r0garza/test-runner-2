@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "app": "app-c",
+  "suite": "suites/c",
+  "targets": {
+    "dev": { "baseURL": "https://dev.c.example.test", "mode": "public" },
+    "test": { "baseURL": "https://test.c.example.test", "mode": "public" },
+    "stage": { "baseURL": "https://stage.c.example.test", "mode": "public" },
+    "prod": { "baseURL": "https://c.example.test", "mode": "public" }
+  },
+  "projects": ["chromium"],
+  "publish": "local-only",
+  "repositories": {
+    "c-monorepo": {
+      "github": "orange/c-monorepo",
+      "role": "monorepo",
+      "paths": ["apps/web", "services/api", "packages/shared"]
+    }
+  },
+  "routing": {
+    "ado": {
+      "profile": "orange-ado",
+      "areas": ["Orange\\App C"],
+      "tags": { "app-c": null }
+    },
+    "github": {
+      "profile": "orange-github",
+      "labels": { "app-c": null },
+      "defaults": ["c-monorepo"]
+    }
+  }
+}

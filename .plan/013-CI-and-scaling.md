@@ -18,7 +18,7 @@ Read [the design](04-delivery.md) and the [execution tracker](TRACKER.md) before
 
 ## Decisions and interface
 
-Freeze a manifest per build with suite digest, expected test IDs, project, assignment, role slots and seed. One coordinator owns journal writes. Remote jobs exchange immutable manifests and reports. Never share the SQLite file over a network drive. Use a single-writer CI concurrency group for a shared target or an external lease provider before allowing overlapping jobs.
+Bind each manifest, shard and report to the selected team and app. Reject results from another app even when test IDs match. Freeze a manifest per build with suite digest, expected test IDs, project, assignment, role slots and seed. One coordinator owns journal writes. Remote jobs exchange immutable manifests and reports. Never share the SQLite file over a network drive. Use a single-writer CI concurrency group for a shared target or an external lease provider before allowing overlapping jobs.
 
 Keep replay, authoring and publication in separate trust contexts. Read-only replay must work during tracker or provider outages. A publish operation requires an enabled destination, explicit authorization and a delivery key derived from destination, ticket and evidence digest.
 

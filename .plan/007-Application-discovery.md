@@ -4,6 +4,8 @@ Find repeatable user actions for an approved claim, recording only observations 
 
 **Requires** [003 Application profiles](003-Application-profiles.md), [005 AI providers](005-AI-providers.md), [006 Ticket intelligence](006-Ticket-intelligence.md)
 
+Schedule after [006B Live analyst evaluation](006B-Live-analyst-evaluation.md). Use [006A repository findings](006A-Repository-intelligence.md) as optional hints. Discovery must also work with the approved contract alone when no source access is available.
+
 Read [the design](03-suite.md) and the [execution tracker](TRACKER.md) before starting. Paths below are relative to the repository root.
 
 ## Deliverables

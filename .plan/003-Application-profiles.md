@@ -43,6 +43,10 @@ Two applications with different session models use the same runner and their own
 
 Next in sequence · [004 Ticket providers](004-Ticket-providers.md)
 
+## Planned team configuration
+
+[006A per-app configuration](006A-Repository-intelligence.md#per-app-configuration) will reuse this target schema from a team app file. The commands below use the current standalone suite profile.
+
 ## Local onboarding
 
 Run after building the workspace. Replace `tickettest` with `node packages/cli/tickettest.mjs` when using the checkout.

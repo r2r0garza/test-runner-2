@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "team": "orange",
+  "apps": ["app-a", "app-b", "app-c"]
+}

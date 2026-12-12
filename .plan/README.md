@@ -1,6 +1,6 @@
 # A testing engine you can fire
 
-**[Implementation tracker and all 15 plans](TRACKER.md)** · Start with [000 Foundation](000-Foundation.md).
+**[Implementation tracker and all 17 plans](TRACKER.md)** · Start with [000 Foundation](000-Foundation.md).
 
 My acceptance test for the engine is simple. Delete its database, revoke tracker access, turn off every model, and give a new teammate the tests directory and the normal app setup. Can they still reproduce last month's checkout bug, read what was promised, and tell whether it's fixed?
 

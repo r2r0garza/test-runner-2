@@ -1,6 +1,6 @@
 # Implementation tracker
 
-**Next action** — Start [006 Ticket intelligence](006-Ticket-intelligence.md) with manual or recorded proposals. See [local onboarding](003-Application-profiles.md#local-onboarding) for target setup.
+**Next action** — Start [006A Repository intelligence](006A-Repository-intelligence.md) from [reviewed claims](006-Ticket-intelligence.md#local-review). See [local onboarding](003-Application-profiles.md#local-onboarding) for target setup.
 
 Use the numbered plans for execution order. The [architecture](README.md) explains the design and the [delivery outline](04-delivery.md) groups capabilities into broader releases. The phase numbers below take precedence for scheduling.
 
@@ -14,7 +14,9 @@ Use the numbered plans for execution order. The [architecture](README.md) explai
 | [003 Application profiles](003-Application-profiles.md) | 002 | Done | Cookie and local storage apps passed Chromium replay on macOS, Windows and Linux. Unconfirmed deletion kept a passing attempt incomplete until explicit cleanup. |
 | [004 Ticket providers](004-Ticket-providers.md) | 001, 003 | Done | Offline round trips and live gh and az imports passed. All three Azure DevOps URL forms resolved to one obligation. |
 | [005 AI providers](005-AI-providers.md) | 001, 003 | Done | Manual review and fresh-session replay passed. Codex, Claude and Copilot each returned valid live proposals on macOS, Windows and Ubuntu using existing sign-ins. No API keys or CLI version pins required. |
-| [006 Ticket intelligence](006-Ticket-intelligence.md) | 004, 005 | Ready | Each required claim is either approved with evidence and a planned assertion or visibly blocked with a specific question. |
+| [006 Ticket intelligence](006-Ticket-intelligence.md) | 004, 005 | Done | Manual and recorded proposals produced identical contracts. Four assertions mapped, unresolved bugs stayed open and edited criteria invalidated only dependent decisions. |
+| [006A Repository intelligence](006A-Repository-intelligence.md) | 006 | Ready | One installation serves Team Orange’s three isolated suites. Optional source analysis traces risks across repositories without changing approved requirements. |
+| [006B Live analyst evaluation](006B-Live-analyst-evaluation.md) | 005, 006, 006A | Planned | Reviewed paired trials measure accuracy, stability and the effect of repository context against human-reviewed cases. |
 | [007 Application discovery](007-Application-discovery.md) | 003, 005, 006 | Planned | The author receives a reproducible journey with scoped locators and evidence, or a precise missing capability for each planned action. |
 | [008 Helper workshop](008-Helper-workshop.md) | 007 | Planned | The catalog can explain a reuse decision, stage a missing capability and identify every caller that must be rechecked. |
 | [009 Spec generation](009-Spec-generation.md) | 006, 007, 008 | Planned | Each eligible ticket has a sealed candidate that collects, runs independently and maps all required claims. Blocked obligations are counted separately. |
@@ -24,7 +26,9 @@ Use the numbered plans for execution order. The [architecture](README.md) explai
 | [013 CI and scaling](013-CI-and-scaling.md) | 012 | Planned | Both CI templates run the same deterministic suite and aggregate identical verdicts. A failed or cancelled worker cannot manufacture a green build. |
 | [014 Hardening](014-Hardening.md) | 013 | Planned | The release record includes reproducible evidence, confirmed support boundaries, unresolved limitations and a tested recovery path. |
 
-Follow numeric order for a single implementer. After 003, 004 and 005 can proceed independently. Both must finish before 006. The prerequisites identify direct inputs. Earlier phases also supply their transitive dependencies.
+Follow table order for a single implementer. Schedule 006A and 006B before 007. Repository access and live benchmarks remain optional at runtime. After 003, 004 and 005 can proceed independently. Both must finish before 006. The prerequisites identify direct inputs. Earlier phases also supply their transitive dependencies.
+
+**Deferred 006A follow-up** — [Automatic application routing](006A-Repository-intelligence.md#follow-up--automatic-application-routing) uses the ADO tags and GitHub labels declared in each [app file](006A-Repository-intelligence.md#per-app-configuration) after explicit app selection. It does not block 006B.
 
 ## Useful stopping points
 
@@ -77,6 +81,8 @@ Append one entry per session. Keep private evidence, real credentials and raw cu
 | 2026-12-12 | 005 Ubuntu live | User log confirms Claude 2.1.346 and Copilot 1.0.125 returned valid proposals. Codex 0.114.0 from Snap lacked both isolation flags. | Two passed, one failed before dispatch. Added a regression check for that capability combination. | Retry only Codex with the [Linux compatibility command](005-AI-providers.md#linux-codex-compatibility). Ubuntu engine and browser results still pending. |
 | 2026-12-12 | 005 Ubuntu live resolved | User log confirms Codex 0.177.3 passed after changing the Linux installation. | Codex-only rerun passed 1/1 with zero skips. Together with earlier Claude and Copilot checks, all nine live provider and platform combinations passed. | Ubuntu engine and browser results for 005 remain unverified. |
 | 2026-12-12 | 005 Ubuntu verification | User log confirms type check and build passed on Ubuntu 26.04. | `npm test` passed 49 of 56 with zero failures and 7 expected skips (2 browser, 3 live sessions, 2 live trackers). All 20 offline session tests passed. `npm run test:browser` passed 3/3. | Ubuntu live sessions passed separately. Phase 005 verification complete. Continue with 006. |
+| 2026-12-12 | 006 | [Behavior schemas](../packages/contracts/src/behavior.ts), [analyst and reconciliation](../packages/intelligence/src), versioned prompt and [local review](006-Ticket-intelligence.md#local-review) | macOS, Node 24.21.0. `npm run check` passed. All five [intelligence tests](../tests/engine/intelligence.test.ts) passed. `npm test` with loopback access passed 54 with 7 expected browser and live skips, zero failures. | Trusted caller supplies verified owners and decisions. Review compound prose beyond line and semicolon checks. Live analyst, Windows and Linux unverified for 006. Continue with 007. |
+| 2026-12-12 | Planning | Added 006A and 006B before 007 with [Team Orange multi-app selection](006A-Repository-intelligence.md#one-engine-for-team-orange) and deferred tracker-based routing. | Reviewed plan links and sequence. | Implementation pending. Start with the [team index](team-orange/testing/team.json), per-app profiles and suite isolation in 006A. |
 
 ## Target handoff
 

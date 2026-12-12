@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "app": "app-a",
+  "suite": "suites/a",
+  "targets": {
+    "dev": { "baseURL": "https://dev.a.example.test", "mode": "public" },
+    "test": { "baseURL": "https://test.a.example.test", "mode": "public" },
+    "stage": { "baseURL": "https://stage.a.example.test", "mode": "public" },
+    "prod": { "baseURL": "https://a.example.test", "mode": "public" }
+  },
+  "projects": ["chromium", "webkit"],
+  "publish": "local-only",
+  "repositories": {
+    "a-web": { "github": "orange/a-web", "role": "frontend" },
+    "a-api": { "github": "orange/a-api", "role": "backend" }
+  },
+  "routing": {
+    "ado": {
+      "profile": "orange-ado",
+      "areas": ["Orange\\App A"],
+      "tags": { "app-a-frontend": "a-web", "app-a-backend": "a-api" }
+    },
+    "github": {
+      "profile": "orange-github",
+      "labels": { "app-a-frontend": "a-web", "app-a-backend": "a-api" },
+      "defaults": ["a-web", "a-api"]
+    }
+  }
+}

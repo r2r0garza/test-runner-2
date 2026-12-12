@@ -35,6 +35,9 @@
     },
     {
       "path": "packages/sessions"
+    },
+    {
+      "path": "packages/intelligence"
     }
   ]
 }

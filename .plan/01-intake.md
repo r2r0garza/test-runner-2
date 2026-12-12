@@ -78,7 +78,7 @@ A plain-language decision should be enough to settle ambiguity. For example, “
 
 Hash normalized evidence, the approved behavior contract, and the execution inputs separately. Exclude fetch time and volatile counters. Include edited/deleted comments, changed PR heads and visibility changes in the evidence fingerprint. Re-read before promotion to catch stale work.
 
-- State or tag change alone updates scheduling and ownership.
+- State or tag changes update scheduling and ownership. When [automatic application routing](006A-Repository-intelligence.md#follow-up--automatic-application-routing) is enabled, recheck destinations separately from the behavior digest. Keep existing approvals and specs bound to the original app.
 - New comment triggers impact review of affected claims. If promises stay identical, preserve the spec byte for byte.
 - New target build or changed helper triggers deterministic replay of dependents.
 - Changed expectation creates a proposed contract and spec diff. Retain the prior approved version and its history until review.
