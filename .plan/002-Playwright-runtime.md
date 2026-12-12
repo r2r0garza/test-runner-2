@@ -55,3 +55,14 @@ Add more suite-relative paths to run them together. Repeat `--project=name` to s
 For private structured evidence, import `pinLocal` and `PlaywrightRunner` from `@tickettest/runner`. Pass `pinLocal(root)`, `{ build: null }` and `{ paths, projects: [], timeoutMs: 60000 }` to the runner's `run` method. A null build means unverified. The optional target URL is passed through PLAYWRIGHT_TEST_BASE_URL and the miniature's DEMO_URL. Config can override the base URL. Keep report errors and attachment metadata private. Temporary artifacts are removed after collection.
 
 Run `npm test` for the engine and negative suites. Run `npm run test:browser` with Chromium already installed for the pinned Playwright version to include the independent control and browser comparisons. Fixture setup uses the miniature lockfile and npm's offline cache populated by the workspace install.
+
+### Ubuntu 26.04 ARM64
+
+Playwright 1.58.2 lacks a Chromium download entry for Ubuntu 26.04 ARM64. On the tested VM, the following command installed Chromium revision 1208 using the Ubuntu 24.04 ARM64 fallback. This assumes the required system libraries are already present.
+
+```bash
+PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-arm64 node node_modules/@playwright/test/cli.js install chromium
+npm run test:browser
+```
+
+Keep the override scoped to installation. Both browser checks passed on this VM without a runtime override. Playwright still marks the OS as unsupported.
