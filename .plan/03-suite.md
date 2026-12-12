@@ -12,33 +12,30 @@ One universal login, data model or locator strategy would make the first demo ea
 | Existing test repo | Playwright config, representative specs, documented setup | Conventions, fixtures, aliases, supported browser projects |
 | Third-party or visual surface | Approved sandbox, stable observable or reviewed baseline | Explicit boundary of what the test proves |
 
-Example proposed profile for a writable preview, kept separate from the test code:
+Example version 1 profile for a writable preview, kept separate from the test code:
 
 ```json
 {
-  "schema": 1,
+  "version": 1,
   "app": "library",
   "targets": {
     "preview": {
       "baseURL": "https://preview.example.test",
       "allowedOrigins": ["https://preview.example.test"],
       "mode": "isolated-writes",
+      "disposable": true,
+      "tenant": "library-test",
       "fixtureModule": "./tests/support/library-fixtures.ts",
       "maxWorkers": 2
     }
   },
   "roles": ["reader", "editor"],
   "projects": ["chromium-desktop", "webkit-mobile"],
-  "trackers": [
-    {"host":"github.com","repo":"acme/library","auth":"gh"},
-    {"host":"dev.azure.com","organization":"acme","project":"Books","auth":"az"}
-  ],
-  "sessions": {"analyst":"codex","author":"claude","helper":"copilot"},
   "publish": "local-only"
 }
 ```
 
-All provider selections are optional. Startup validates the module and project names against the workspace. A private local profile binds account IDs and secret references. No passwords in the shared profile. For replay, the normal Playwright config and fixtures resolve target and role inputs without loading the coordinator.
+Tracker and AI provider routing belong to phases 004 and 005. Profile loading checks the module path. Replay checks project names against Playwright before provisioning. See [local onboarding](003-Application-profiles.md#local-onboarding). A private local profile binds account IDs and secret references. No passwords in the shared profile. For replay, the normal Playwright config and fixtures resolve target and role inputs without loading the coordinator.
 
 ### Discovery should get cheaper on every ticket
 

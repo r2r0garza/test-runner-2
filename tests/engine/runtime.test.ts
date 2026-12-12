@@ -1,3 +1,4 @@
+import { createServer } from 'node:http'
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -112,4 +113,87 @@ test('qualification fails closed and gates config imports', async t => {
   assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' })
   assert.equal(timeout.verdict, 'incomplete')
   assert.ok(timeout.errors.some(e => e.includes('timed out')))
+})
+
+test('profile replay uses portable cookie and local storage fixtures', { skip: !process.env.TICKETTEST_BROWSER }, async t => {
+  const cwd = await fixture(t)
+  const path = 'tests/session.spec.ts'
+  const marker = join(cwd, '.tickettest/session-path')
+  writeFileSync(join(cwd, 'playwright.config.ts'), "export default { projects: [{name:'desktop'}] }")
+  const init = await run(cli, ['init', '--target', 'http://localhost', '--session'], { cwd })
+  assert.equal(init.code, 0)
+  writeFileSync(join(cwd, 'testing/identities.local.json'), JSON.stringify({
+    version: 1, targets: { preview: { reader: { account: 'test-user' } } },
+  }))
+  writeFileSync(join(cwd, path), `
+    import { test, expect } from './support/session'
+    import { writeFileSync } from 'node:fs'
+    test('reader', async ({ page, session }) => {
+      writeFileSync('.tickettest/session-path', process.env.TICKETTEST_SESSION!)
+      await page.goto('/')
+      await expect(page.getByRole('heading')).toHaveText(session.tenant)
+    })
+  `)
+  for (const model of ['cookie', 'storage']) {
+    const server = createServer((req, res) => {
+      res.setHeader('content-type', 'text/html')
+      res.setHeader('x-build-id', model)
+      if (model === 'cookie') res.end('<h1>' + (req.headers.cookie === 'sid=private' ? 'cookie' : 'guest') + '</h1>')
+      else res.end(`<h1>guest</h1><script>if(localStorage.sid === 'private') document.querySelector('h1').textContent='storage'</script>`)
+    }).listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    t.after(() => { server.close() })
+    const address = server.address()
+    assert.ok(address && typeof address !== 'string')
+    const baseURL = 'http://127.0.0.1:' + address.port
+    const fixtureModule = model + '.mjs'
+    const state = model === 'cookie' ?
+      { cookies: [{ name: 'sid', value: 'private', domain: '127.0.0.1', path: '/', expires: -1,
+        httpOnly: true, secure: false, sameSite: 'Lax' }], origins: [] } :
+      { cookies: [], origins: [{ origin: baseURL, localStorage: [{ name: 'sid', value: 'private' }] }] }
+    writeFileSync(join(cwd, fixtureModule), `
+      import { existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs'
+      const file = op => '.tickettest/' + op.id
+      export default () => ({
+        data: {
+          async create(op) { writeFileSync(file(op), op.lease, { flag: 'wx' }) },
+          async lookup(op) {
+            if (!existsSync(file(op))) return 'absent'
+            return readFileSync(file(op), 'utf8') === op.lease ? 'owned' : 'foreign'
+          },
+          async deleteOwned(op) {
+            if (existsSync('.tickettest/repair') && await this.lookup(op) === 'owned') unlinkSync(file(op))
+          }
+        },
+        async login() { return ${JSON.stringify(state)} },
+        async identify(state) {
+          if ((state.cookies[0] ?? state.origins[0].localStorage[0]).value !== 'private') throw Error()
+          return { tenant: '${model}', role: 'reader', account: 'test-user', expires: Date.now()+60000 }
+        }
+      })
+    `)
+    writeFileSync(join(cwd, 'testing/project.json'), JSON.stringify({
+      version: 1, app: model, roles: ['reader'], projects: ['desktop'], aliases: { chrome: 'desktop' },
+      targets: { preview: { baseURL, mode: model === 'cookie' ? 'authenticated' : 'isolated-writes',
+        disposable: model === 'storage', tenant: model, fixtureModule } }, publish: 'local-only',
+    }))
+    const result = await run(cli, ['replay', cwd, '--trusted-local', '--against', 'preview',
+      '--project=chrome', '--role', 'reader', path], { cwd, timeoutMs: 65000 })
+    assert.equal(result.code, 0, result.stdout.text + result.stderr.text)
+    assert.equal(JSON.parse(result.stdout.text).build, model)
+    assert.ok(!existsSync(readFileSync(marker, 'utf8')))
+    if (model === 'storage') {
+      const selection = [cwd, '--trusted-local', '--against', 'preview', '--role', 'reader']
+      const failed = await run(cli, ['replay', ...selection, '--record', 'item', path], { cwd, timeoutMs: 65000 })
+      assert.equal(failed.code, 2)
+      assert.match(failed.stderr.text, /Cleanup incomplete/)
+      const report = JSON.parse(failed.stdout.text)
+      assert.equal(report.verdict, 'incomplete')
+      assert.equal(report.attempts[0].status, 'passed')
+      writeFileSync(join(cwd, '.tickettest/repair'), '')
+      const cleanup = await run(cli, ['cleanup', ...selection], { cwd })
+      assert.equal(cleanup.code, 0, cleanup.stderr.text)
+      assert.equal(JSON.parse(cleanup.stdout.text).clean, true)
+    }
+  }
 })

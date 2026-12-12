@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "app": "example",
+  "targets": {
+    "preview": {
+      "baseURL": "https://example.test",
+      "allowedOrigins": ["https://example.test"],
+      "mode": "public"
+    }
+  },
+  "publish": "local-only"
+}

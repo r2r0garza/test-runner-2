@@ -83,7 +83,11 @@ function reconcile(report: RunReport, inventory: Inventory[], end: string | unde
   if (!report.errors.length) report.verdict = failed ? 'failed' : 'passed'
 }
 
+export type PrepareSession = (file: string) => Promise<number>
+
 export class PlaywrightRunner implements Runner {
+  constructor(private prepareSession?: PrepareSession, private signal?: AbortSignal) {}
+
   async run(bundle: ImmutableBundle, target: TargetRef, matrix: Matrix): Promise<RunReport> {
     bundle = ImmutableBundle.parse(bundle)
     const report: RunReport = {
@@ -110,6 +114,7 @@ export class PlaywrightRunner implements Runner {
         })
         const args = [cli, 'test', '--forbid-only', '--retries=0', '--output', join(dir, 'output'),
           '--reporter', fileURLToPath(new URL('./reporter.js', import.meta.url)),
+          ...(this.prepareSession ? ['--workers=1'] : []),
           ...projects.map(p => '--project=' + p), ...filters]
         const deadline = Date.now() + timeoutMs
         for (const listing of [true, false]) {
@@ -119,9 +124,20 @@ export class PlaywrightRunner implements Runner {
             report.errors.push('Bundle digest mismatch')
             return
           }
+          this.signal?.throwIfAborted()
+          let session: string | undefined
+          let until = deadline
+          if (!listing && this.prepareSession) {
+            stage = 'Session provisioning'
+            session = join(dir, 'session.json')
+            until = Math.min(deadline, await this.prepareSession(session))
+            if (until <= Date.now() || pinLocal(root).digest !== digest) throw new Error()
+            stage = 'Execution'
+          }
           const code = await launch(root, listing ? [...args, '--list'] : args, file,
-            Math.max(1, deadline - Date.now()), report.target.url)
+            Math.max(1, until - Date.now()), report.target.url, session, this.signal)
           const { inventory, end } = collect(file, report, listing)
+          if (code === 'cancelled') report.errors.push(stage + ' cancelled')
           if (code === 'timeout') report.errors.push(stage + ' timed out')
           if (listing) {
             report.expected = inventory

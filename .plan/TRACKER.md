@@ -1,6 +1,6 @@
 # Implementation tracker
 
-**Next action** — Start [003 Application profiles](003-Application-profiles.md) with minimal init and target verification. Engine and browser suites passed on macOS, Windows 11 ARM64 and Ubuntu 26.04 ARM64.
+**Next action** — Start [004 Ticket providers](004-Ticket-providers.md). [005 AI providers](005-AI-providers.md) is also ready. See [local onboarding](003-Application-profiles.md#local-onboarding) for target setup.
 
 Use the numbered plans for execution order. The [architecture](README.md) explains the design and the [delivery outline](04-delivery.md) groups capabilities into broader releases. The phase numbers below take precedence for scheduling.
 
@@ -11,9 +11,9 @@ Use the numbered plans for execution order. The [architecture](README.md) explai
 | [000 Foundation](000-Foundation.md) | — | Done | The workspace builds, the CLI reports its version and every later package can reuse the same contracts and portable launcher. |
 | [001 Core engine](001-Core-engine.md) | 000 | Done | A simulated ticket travels through fake handlers, survives interruption and retains a complete event history with no duplicate side effect. |
 | [002 Playwright runtime](002-Playwright-runtime.md) | 000, 001 | Done | The CLI and plain Playwright agree on the miniature. Every attempted project has either complete evidence or an explicit infrastructure error. |
-| [003 Application profiles](003-Application-profiles.md) | 002 | Ready | Two applications with different session models use the same runner and their own portable fixtures. Teardown failures remain visible. |
-| [004 Ticket providers](004-Ticket-providers.md) | 001, 003 | Planned | File, gh and az intake produce comparable snapshots with traceable evidence. Log live integration results separately from fixture results. |
-| [005 AI providers](005-AI-providers.md) | 001, 003 | Planned | Every enabled provider passes its protocol checks and a reviewed proposal can be resumed by a fresh session with the same input digest. |
+| [003 Application profiles](003-Application-profiles.md) | 002 | Done | Cookie and local storage apps passed Chromium replay. Unconfirmed deletion kept a passing attempt incomplete until explicit cleanup. |
+| [004 Ticket providers](004-Ticket-providers.md) | 001, 003 | Ready | File, gh and az intake produce comparable snapshots with traceable evidence. Log live integration results separately from fixture results. |
+| [005 AI providers](005-AI-providers.md) | 001, 003 | Ready | Every enabled provider passes its protocol checks and a reviewed proposal can be resumed by a fresh session with the same input digest. |
 | [006 Ticket intelligence](006-Ticket-intelligence.md) | 004, 005 | Planned | Each required claim is either approved with evidence and a planned assertion or visibly blocked with a specific question. |
 | [007 Application discovery](007-Application-discovery.md) | 003, 005, 006 | Planned | The author receives a reproducible journey with scoped locators and evidence, or a precise missing capability for each planned action. |
 | [008 Helper workshop](008-Helper-workshop.md) | 007 | Planned | The catalog can explain a reuse decision, stage a missing capability and identify every caller that must be rechecked. |
@@ -55,12 +55,18 @@ Append one entry per session. Keep private evidence, real credentials and raw cu
 | 2026-12-12 | 001–002 | Windows 11 Pro ARM64 VM, build 26200, Node 24.21.0, npm 11.19.0 | User log shows build and check passed, win64 Chromium installed and both browser tests passed. Engine run had 4 passes, 1 browser skip and 9 EPERM failures during teardown. Reproduced cleanup hook order locally. [Recovery fixture](../tests/engine/recovery.test.ts) now closes all journals before removing the directory. | Windows rerun passed 13 with 0 failures and the expected browser skip. Both browser checks passed separately. |
 | 2026-12-12 | 000–002 | Pinned Zod 4.6.7 in contracts, runner and root lockfile for [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) reported by Windows npm audit. | macOS `npm audit` found 0 vulnerabilities. `npm run check` passed, `npm test` passed 13 with 1 expected skip and `npm run test:browser` passed 2/2. | Windows ARM64 evidence predates the dependency update. |
 | 2026-12-12 | 002 | Ubuntu 26.04 ARM64 VM, Node 24.21.0, npm 11.19.0 | User logs confirm clean install with 0 vulnerabilities, build and type check. `npm test` passed 13 with 1 expected skip. `npm run test:browser` passed 2/2 without a runtime override. | Playwright 1.58.2 required the [Ubuntu 24.04 ARM64 fallback](002-Playwright-runtime.md#ubuntu-2604-arm64) to install Chromium revision 1208. Ubuntu 26.04 is unofficial for this version. |
+| 2026-12-12 | 003 | [Profile contracts](../packages/contracts/src/target.ts), [targets](../packages/targets/src), CLI init, replay and cleanup, standalone fixture and runner session handoff | macOS, Node 24.21.0, Chromium, Playwright 1.58.2. `npm run check` and standalone fixture type check passed. `npm test` passed 19 with 2 expected browser skips, including all 6 [target tests](../tests/engine/targets.test.ts). `npm run test:browser` passed 3/3 including two loopback apps and [cleanup recovery](../tests/engine/runtime.test.ts). | Local fixtures only. Manual headed sign-in, live services, Windows and Linux unverified for 003. Continue with 004. |
+
+## Target handoff
+
+- [Local onboarding](003-Application-profiles.md#local-onboarding) covers private identities, adapter requirements and recovery. The ledger coordinates accounts within one workspace. Use one account per parallel worker. Authenticated CLI replay uses a single worker per invocation.
+- Use only reviewed suites and disposable deployments for writes. Allowed origins govern engine probes. App code owns browser navigation, identity proof, bounded waits and atomic ownership checks. Forced termination may leave private temporary files. Stop the worker before recovering its expired lease.
 
 ## Runtime handoff
 
 - See [local replay](002-Playwright-runtime.md#local-replay) for commands. No verified isolation backend is installed. Generated and unfamiliar bundles stop before config import or listing. Process group cancellation does not contain deliberately detached processes.
 - Digest checks cover suite sources and lockfile before listing, before execution and after execution. Installed dependencies, Git, journal and standard output directories are excluded. Use a suite-local installation. Inputs remain writable on the trusted host.
-- Browser identity is the configured browser or channel with the Playwright version. Actual browser binary and deployment identity are unverified. Build labels are caller supplied. Only attachment hashes, sizes and metadata survive cleanup.
+- Browser identity is the configured browser or channel with the Playwright version. Actual browser binary identity remains unverified. Profile replay reads the configured build header. Direct runner callers supply build labels. Only attachment hashes, sizes and metadata survive cleanup.
 
 ## Engine handoff
 
