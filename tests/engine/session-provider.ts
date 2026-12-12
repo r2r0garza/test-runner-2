@@ -23,7 +23,8 @@ if (args.includes('--help')) {
   console.log(
     mode === 'unsafe'
       ? '--allow-all-tools'
-      : '--ignore-user-config --ignore-rules --skip-git-repo-check --ephemeral --sandbox --disable --json --print --tools --output-format --safe-mode --setting-sources --stream --sync-session --strict-mcp-config --no-session-persistence --max-budget-usd --silent --prompt --no-ask-user --disable-builtin-mcps --no-custom-instructions --no-auto-update --available-tools --deny-tool',
+      : (mode === 'no-isolation' ? '' : '--ignore-user-config --ignore-rules ') +
+        '--skip-git-repo-check --ephemeral --sandbox --disable --json --print --tools --output-format --safe-mode --setting-sources --stream --sync-session --strict-mcp-config --no-session-persistence --max-budget-usd --silent --prompt --no-ask-user --disable-builtin-mcps --no-custom-instructions --no-auto-update --available-tools --deny-tool',
   )
   process.exit()
 }

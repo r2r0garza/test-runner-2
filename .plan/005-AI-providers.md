@@ -82,10 +82,21 @@ A standalone Copilot login in the user's usual Copilot profile is not imported. 
 
 CLI versions are diagnostic only. A build without a recognizable version reports `unknown`. The probe checks the controls advertised by the actual executable. Missing required flags or features produce `unsupported_capability` with the missing names. Recreate a session after changing the installed CLI. The optional `program` is a trusted executable or absolute JS entry point. The optional `usage` callback receives numeric metadata separately. Claude exposes a per-attempt `maxUSD` option when the installed CLI advertises it. Retries count separately.
 
-Run the offline suite with `npm run build && node --test tests/dist/engine/sessions.test.js`. To verify sign-ins on macOS, run the following in the user's login session with network and Keychain access. A skip is unverified. The live tests send only a synthetic sky-color example.
+Run the offline suite with `npm run build && node --test tests/dist/engine/sessions.test.js`. To verify sign-ins on macOS or Linux, run the following in the user's login session with network and credential store access. A skip is unverified. The live tests send only a synthetic sky-color example.
 
 ```sh
 TICKETTEST_LIVE_SESSIONS=1 node --test --test-name-pattern="live synthetic" tests/dist/engine/sessions.test.js
 ```
 
 Each invocation has a private working directory and an allowlisted environment. Claude and Copilot need the real home path for native credential discovery. Provider-managed settings and account policies can still apply. Only trusted CLIs and pre-screened excerpts are supported. Keep secrets out of identifiers, paths and free text. Tool restrictions and private directories do not provide OS filesystem or network containment. Use manual mode when stronger isolation is required. Process groups cannot contain deliberately detached descendants.
+
+### Linux Codex compatibility
+
+If the system CLI lacks `--ignore-user-config` or `--ignore-rules`, keep the isolation checks enabled. From the built repository, try a separate CLI for the current command. npm downloads the package into its cache without replacing the system installation or adding a project dependency.
+
+```sh
+npm exec --yes --package=@openai/codex@latest -- codex login status
+TICKETTEST_LIVE_SESSIONS=1 npm exec --yes --package=@openai/codex@latest -- node --test --test-name-pattern="codex live synthetic" tests/dist/engine/sessions.test.js
+```
+
+If the npm CLI cannot see an existing Snap login, use `npm exec --yes --package=@openai/codex@latest -- codex login` and select ChatGPT before the canary. For regular use, choose a compatible CLI on PATH or supply its absolute path to `codex({ program })`. The compatibility probe still runs.

@@ -422,3 +422,14 @@ test('Copilot resolves GitHub CLI config before isolating XDG settings', async (
     }
   }
 })
+
+test('Codex without config and rules isolation stops before dispatch', async (t) => {
+  const { root, program, mode } = fixture(t)
+  mode('no-isolation')
+  const broker = new Broker(root, { author: codex({ program }) })
+  await assert.rejects(broker.propose(request), {
+    code: 'unsupported_capability',
+    message: /--ignore-user-config, --ignore-rules/,
+  })
+  assert(!existsSync(join(root, 'calls')))
+})
