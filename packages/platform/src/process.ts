@@ -1,8 +1,8 @@
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { accessSync, constants, statSync } from 'node:fs'
 import { delimiter, isAbsolute, resolve } from 'node:path'
 
-function resolveProgram(program: string, cwd: string) {
+export function resolveProgram(program: string, cwd: string) {
   if (/\.[cm]?js$/i.test(program)) {
     const file = resolve(cwd, program)
     if (!statSync(file, { throwIfNoEntry: false })?.isFile()) throw new Error('Missing JS entry point')
@@ -32,6 +32,8 @@ export async function run(
     signal?: AbortSignal
     timeoutMs?: number
     maxBytes?: number
+    input?: string
+    supervise?: boolean
     env?: NodeJS.ProcessEnv
   } = {},
 ) {
@@ -43,8 +45,16 @@ export async function run(
     cwd,
     shell: false,
     env: options.env,
-    stdio: ['ignore', 'pipe', 'pipe'],
+    detached: options.supervise && process.platform !== 'win32',
+    stdio: [options.input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
   })
+  let inputFailed = false
+  if (child.stdin) {
+    child.stdin.on('error', () => {
+      inputFailed = true
+    })
+    child.stdin.end(options.input)
+  }
   function capture(stream: NodeJS.ReadableStream) {
     const chunks: Buffer[] = []
     let size = 0
@@ -54,10 +64,27 @@ export async function run(
     })
     return () => ({ text: Buffer.concat(chunks).toString(), truncated: size > limit })
   }
-  const stdout = capture(child.stdout)
-  const stderr = capture(child.stderr)
+  const stdout = capture(child.stdout!)
+  const stderr = capture(child.stderr!)
   let timedOut = false
   const kill = () => {
+    if (options.supervise && child.pid) {
+      if (process.platform === 'win32') {
+        const result = spawnSync(
+          resolve(process.env.SystemRoot!, 'System32', 'taskkill.exe'),
+          ['/pid', String(child.pid), '/T', '/F'],
+          { stdio: 'ignore' },
+        )
+        if (result.status === 0) return
+      } else {
+        try {
+          process.kill(-child.pid, 'SIGKILL')
+          return
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code === 'ESRCH') return
+        }
+      }
+    }
     child.kill('SIGKILL')
   }
   const timer = setTimeout(() => {
@@ -71,7 +98,7 @@ export async function run(
       child.once('close', done)
     })
     options.signal?.throwIfAborted()
-    return { code, timedOut, stdout: stdout(), stderr: stderr() }
+    return { code: inputFailed && code === 0 ? null : code, timedOut, stdout: stdout(), stderr: stderr() }
   } finally {
     clearTimeout(timer)
     options.signal?.removeEventListener('abort', kill)

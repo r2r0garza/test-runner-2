@@ -1,0 +1,12 @@
+{
+  "name": "@tickettest/sessions",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./dist/index.js",
+  "dependencies": {
+    "@tickettest/contracts": "0.1.0",
+    "@tickettest/platform": "0.1.0",
+    "@tickettest/core": "0.1.0"
+  }
+}

@@ -1,0 +1,194 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
+import { dirname, delimiter, join } from 'node:path'
+import { run, resolveProgram } from '@tickettest/platform'
+import { Usage, type Capabilities, type Session, type RedactedJob } from '@tickettest/contracts'
+import { capabilities, check, decode, prompt, SessionError } from '../protocol.js'
+
+export interface Options {
+  program?: string
+  usage?: (usage: Usage) => void
+}
+export interface Codec {
+  name: 'claude' | 'codex' | 'copilot'
+  identity?: { args: string[]; accepts: (text: string) => boolean }
+  help: string[]
+  flags: string[]
+  features?: string[]
+  args: (job: RedactedJob, features: ReadonlySet<string>) => string[]
+  parse: (stdout: string) => { text: string; inputTokens?: number; outputTokens?: number; costUSD?: number }
+}
+export function failed(message: string): never {
+  if (/quota|rate.limit|\b429\b|insufficient.credit|usage limit/i.test(message))
+    throw new SessionError('quota')
+  if (
+    /authenticat|login|log in|sign.in|api.key|unauthorized|\b401\b|not logged|missing bearer|access token/i.test(
+      message,
+    )
+  )
+    throw new SessionError('login_required')
+  throw new SessionError('provider_failed')
+}
+export function malformed(): never {
+  throw new SessionError('malformed_output')
+}
+export function record(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) malformed()
+  return value as Record<string, unknown>
+}
+export function tokens(usage: unknown) {
+  if (usage === undefined) return {}
+  const { input_tokens, output_tokens } = record(usage)
+  if (typeof input_tokens !== 'number' || typeof output_tokens !== 'number') malformed()
+  return { inputTokens: input_tokens, outputTokens: output_tokens }
+}
+
+export class CliSession implements Session {
+  private verified?: Capabilities
+  private features = new Set<string>()
+  constructor(
+    private codec: Codec,
+    private options: Options,
+  ) {}
+  private async invoke(args: string[], signal: AbortSignal, deadline: number, job?: RedactedJob) {
+    check(signal, deadline)
+    const cwd = mkdtempSync(join(tmpdir(), 'tickettest-session-'))
+    try {
+      const env: NodeJS.ProcessEnv = {
+        HOME: cwd,
+        USERPROFILE: cwd,
+        TMPDIR: cwd,
+        TEMP: cwd,
+        TMP: cwd,
+        XDG_CONFIG_HOME: cwd,
+        PATH: [dirname(process.execPath), '/usr/bin', '/bin'].join(delimiter),
+        CODEX_HOME: cwd,
+        CLAUDE_CONFIG_DIR: cwd,
+        COPILOT_HOME: cwd,
+        CI: '1',
+        NO_COLOR: '1',
+      }
+      if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot
+      if (job) {
+        // Keep account discovery in the provider CLI. Never forward API keys, bearer
+        // tokens, credential helpers or a copy of the caller's entire environment.
+        if (this.codec.name === 'codex') {
+          env.CODEX_HOME = process.env.CODEX_HOME || join(homedir(), '.codex')
+        } else {
+          env.HOME = env.USERPROFILE = homedir()
+          for (const name of ['USER', 'LOGNAME', 'LANG', 'SHELL', 'APPDATA', 'LOCALAPPDATA'])
+            if (process.env[name]) env[name] = process.env[name]
+          if (this.codec.name === 'claude') {
+            delete env.CLAUDE_CONFIG_DIR
+            if (process.env.CLAUDE_CONFIG_DIR) env.CLAUDE_CONFIG_DIR = process.env.CLAUDE_CONFIG_DIR
+            env.CLAUDE_CODE_SAFE_MODE = '1'
+            env.DISABLE_AUTOUPDATER = '1'
+          } else {
+            env.COPILOT_DISABLE_LOGIN_SHELL_ENV = '1'
+            env.COPILOT_CACHE_HOME = cwd
+            const config =
+              process.env.XDG_CONFIG_HOME ||
+              (process.platform === 'win32' && process.env.APPDATA) ||
+              join(homedir(), '.config')
+            env.GH_CONFIG_DIR = process.env.GH_CONFIG_DIR || join(config, 'gh')
+            // Let Copilot invoke its built-in GitHub CLI fallback without inheriting the whole PATH.
+            try {
+              const [gh] = resolveProgram('gh', cwd)
+              env.PATH = [dirname(gh), env.PATH].join(delimiter)
+            } catch {
+              // Copilot reports missing authentication when gh is unavailable.
+            }
+          }
+        }
+        if (this.codec.identity) {
+          const status = await run(this.options.program ?? this.codec.name, this.codec.identity.args, {
+            cwd,
+            env,
+            signal,
+            supervise: true,
+            timeoutMs: Math.min(10000, deadline - Date.now()),
+          })
+          check(signal, deadline)
+          if (status.timedOut) throw new SessionError('timeout')
+          if (
+            status.code !== 0 ||
+            status.stdout.truncated ||
+            status.stderr.truncated ||
+            !this.codec.identity.accepts(status.stdout.text || status.stderr.text)
+          )
+            throw new SessionError('login_required')
+        }
+      }
+      const input = job ? prompt(job) : undefined
+      if (input) writeFileSync(join(cwd, 'job.json'), input, { mode: 0o600 })
+      const result = await run(this.options.program ?? this.codec.name, args, {
+        cwd,
+        env,
+        input,
+        signal,
+        supervise: true,
+        // Copilot's event stream echoes the job as both original and transformed input.
+        maxBytes:
+          (job?.bytesOut ?? 0) +
+          131072 +
+          (input && this.codec.name === 'copilot' ? 4 * Buffer.byteLength(input) : 0),
+        timeoutMs: deadline - Date.now(),
+      })
+      check(signal, deadline)
+      if (result.timedOut) throw new SessionError('timeout')
+      if (result.stdout.truncated || result.stderr.truncated) throw new SessionError('output_limit')
+      if (result.code !== 0) failed(result.stderr.text + '\n' + result.stdout.text)
+      return result.stdout.text
+    } catch (error) {
+      check(signal, deadline)
+      if (error instanceof SessionError) throw error
+      if (
+        error instanceof Error &&
+        /Executable unavailable|Missing JS entry point|ENOENT/.test(error.message)
+      )
+        throw new SessionError('missing_provider')
+      throw new SessionError('provider_failed')
+    } finally {
+      rmSync(cwd, { force: true, recursive: true, maxRetries: 3 })
+    }
+  }
+  async probe(signal = new AbortController().signal) {
+    if (this.verified) return structuredClone(this.verified)
+    const deadline = Date.now() + 15000
+    const banner = await this.invoke(['--version'], signal, deadline).catch((error) => {
+      if (error instanceof SessionError && error.code === 'provider_failed') return ''
+      throw error
+    })
+    const version = banner.match(/\d+(?:\.\d+)+(?:[-+][a-zA-Z0-9.-]+)?/)?.[0] ?? 'unknown'
+    const help = await this.invoke(this.codec.help, signal, deadline)
+    const flags = new Set(help.match(/--[a-z][a-z0-9-]*/gi))
+    const missing = this.codec.flags.filter((flag) => !flags.has(flag))
+    if (missing.length) throw new SessionError('unsupported_capability', missing.join(', '))
+    if (this.codec.features) {
+      const list = await this.invoke(['features', 'list'], signal, deadline)
+      this.features = new Set(
+        list
+          .split('\n')
+          .filter((row) => !row.includes('removed'))
+          .map((row) => row.trim().split(/\s+/)[0]!),
+      )
+      const unavailable = this.codec.features.filter((feature) => !this.features.has(feature))
+      if (unavailable.length) throw new SessionError('unsupported_capability', unavailable.join(', '))
+    }
+    this.verified = capabilities(this.codec.name, version)
+    this.verified.budgetUSD &&= flags.has('--max-budget-usd')
+    return structuredClone(this.verified)
+  }
+  async propose(job: RedactedJob, signal: AbortSignal) {
+    const caps = await this.probe(signal)
+    if (job.maxUSD && !caps.budgetUSD) throw new SessionError('unsupported_capability')
+    const stdout = await this.invoke(this.codec.args(job, this.features), signal, job.deadline, job)
+    const { text, ...meta } = this.codec.parse(stdout)
+    const usage = Usage.safeParse({ ...meta, provider: this.codec.name, bytes: Buffer.byteLength(text) })
+    if (!usage.success) malformed()
+    this.options.usage?.(usage.data)
+    if (job.maxUSD && (meta.costUSD === undefined || meta.costUSD > job.maxUSD))
+      throw new SessionError('budget_exhausted')
+    return decode(job, text)
+  }
+}

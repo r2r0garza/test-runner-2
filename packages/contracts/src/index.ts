@@ -20,3 +20,4 @@ export const Diagnostic = z.strictObject({
 export type ProjectConfig = z.infer<typeof ProjectConfig>
 export type Diagnostic = z.infer<typeof Diagnostic>
 export * from './run.js'
+export * from './session.js'

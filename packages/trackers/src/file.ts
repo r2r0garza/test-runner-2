@@ -1,24 +1,19 @@
+import { redact } from '@tickettest/platform'
 import { digest } from '@tickettest/core'
 import { Snapshot, type Evidence, type SourceRef, type Tracker } from '@tickettest/contracts'
 
 export function clean(value: string) {
-  return value
-    .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '')
-    .replace(/<(script|style|iframe|object)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
-    .replace(/<li\b[^>]*>/gi, '\n- ')
-    .replace(/<\/(?:td|th)>/gi, ' | ')
-    .replace(/<\/?(?:p|div|br|tr|h[1-6])\b[^>]*>/gi, '\n')
-    .replace(/<\/?[a-z!][^>]*>/gi, '')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?-----END [^-]*PRIVATE KEY-----/g, '[redacted]')
-    .replace(/\b(?:gh[pousr]_|github_pat_)[\w-]+|\b[\w-]{75}AZDO[\w-]+|\beyJ[\w.-]+\.[\w.-]+/gi, '[redacted]')
-    .replace(/(https?:\/\/)[^/\s@]+@/gi, '$1[redacted]@')
-    .replace(/\b(bearer|basic)\s+[\w.\-+/=]{8,}/gi, '$1=[redacted]')
-    .replace(
-      /\b(password|secret|(?:access[_-]?)?token|api[_-]?key|sig|pat)\b["']?\s*[:=]\s*(?:"[^"]*"|'[^']*'|[^\s&"']+)/gi,
-      '$1=[redacted]',
-    )
+  return redact(
+    value
+      .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, '')
+      .replace(/<(script|style|iframe|object)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+      .replace(/<li\b[^>]*>/gi, '\n- ')
+      .replace(/<\/(?:td|th)>/gi, ' | ')
+      .replace(/<\/?(?:p|div|br|tr|h[1-6])\b[^>]*>/gi, '\n')
+      .replace(/<\/?[a-z!][^>]*>/gi, '')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&'),
+  )
     .replace(/\r\n?/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
