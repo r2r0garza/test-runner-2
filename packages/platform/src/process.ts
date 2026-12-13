@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { accessSync, constants, readFileSync, statSync } from 'node:fs'
-import { delimiter, isAbsolute, resolve } from 'node:path'
+import { basename, delimiter, isAbsolute, resolve } from 'node:path'
 import { workspacePath } from './paths.js'
 
 // Global npm installs on Windows put shims beside node_modules. Treat them
@@ -38,6 +38,18 @@ export function resolveProgram(program: string, cwd: string, npmPackage?: string
       if (statSync(file).isFile()) return [file, []] as const
     } catch {
       continue
+    }
+  }
+  // The Azure CLI MSI ships wbin/az.cmd. Invoke its bundled interpreter without a command shell.
+  if (win && program === 'az') {
+    for (const dir of dirs) {
+      if (basename(dir).toLowerCase() !== 'wbin') continue
+      const python = resolve(dir, '..', 'python.exe')
+      if (
+        statSync(resolve(dir, 'az.cmd'), { throwIfNoEntry: false })?.isFile() &&
+        statSync(python, { throwIfNoEntry: false })?.isFile()
+      )
+        return [python, ['-IBm', 'azure.cli']] as const
     }
   }
   if (npmPackage && /^[a-zA-Z0-9_-]+$/.test(program)) {

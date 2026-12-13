@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, symlinkSync, readdirSync, rmSync } from 'node:f
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { ProjectConfig, Diagnostic, TicketRef } from '@tickettest/contracts'
-import { atomicWrite, workspacePath, run } from '@tickettest/platform'
+import { atomicWrite, workspacePath, resolveProgram, run } from '@tickettest/platform'
 
 test('CLI works outside a project and doctor fails closed', async (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'prueba Ñ '))
@@ -48,4 +48,26 @@ test('portable child arguments, limits and cancellation', async (t) => {
   await assert.rejects(run(process.execPath, delay, { signal: AbortSignal.timeout(50) }), /timeout/i)
   await assert.rejects(run('missing.cmd', []), /shim/)
   await assert.rejects(run('missing-tickettest-program', []), /unavailable/)
+})
+
+test('Windows Azure CLI resolves the bundled interpreter without running az.cmd', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'Azure CLI '))
+  const bin = join(root, 'wbin')
+  mkdirSync(bin)
+  atomicWrite(join(bin, 'az.cmd'), 'exit /b 1')
+  const platform = Object.getOwnPropertyDescriptor(process, 'platform')!
+  const path = process.env.PATH
+  t.after(() => {
+    Object.defineProperty(process, 'platform', platform)
+    if (path === undefined) delete process.env.PATH
+    else process.env.PATH = path
+    rmSync(root, { recursive: true, force: true })
+  })
+  Object.defineProperty(process, 'platform', { value: 'win32' })
+  process.env.PATH = bin
+  assert.throws(() => resolveProgram('az', root), /unavailable/)
+  const python = join(root, 'python.exe')
+  atomicWrite(python, '')
+  assert.deepEqual(resolveProgram('az', root), [python, ['-IBm', 'azure.cli']])
+  assert.throws(() => resolveProgram('az.cmd', root), /shim/)
 })

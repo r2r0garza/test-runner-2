@@ -39,7 +39,8 @@ function transport(p: Profile, launch: Launcher) {
         : 'Run az login --tenant ' + p.tenant + ' --allow-no-subscriptions'
   async function cli(args: string[], include = false) {
     const result = await launch(github ? 'gh' : 'az', args, { env, maxBytes: 16 * 1024 * 1024 }).catch(() => {
-      throw new IntakeError(login + ' or use an offline export')
+      const program = github ? 'gh' : 'az'
+      throw new IntakeError('Could not start ' + program + ' — check installation and PATH or use an offline export')
     })
     if (result.stdout.truncated || result.timedOut) throw new IntakeError('Tracker response exceeded limit')
     if (result.code !== 0 && !(include && result.stdout.text.startsWith('HTTP/')))
