@@ -21,6 +21,14 @@ A capability request describes the desired user action, typed arguments, precond
 
 Keep one-off interactions inline. Extract a shared action after a second genuine caller or earlier for complex setup. Proposals target the consumer's tests/support directory. Keep approved dependency and package changes separate.
 
+## Seed selection
+
+Prefer the project’s approved seeding helper and fresh, isolated records. Existing DEV and TEST data can be inconsistent. Avoid assuming a record is suitable solely because it exists. Discover supported starting states, required roles, fields still editable, transitions that lock earlier screens and cleanup capabilities. Follow the [application profile](003-Application-profiles.md) lease and write controls. Never execute an arbitrary script found in a repository.
+
+- [ ] For each scenario, choose the furthest supported seed that leaves every required action possible. Check the actual permissions and state after setup. If Screen 2 is locked by Screen 4, an edit requires an earlier seed. A read may still work.
+- [ ] When later checks depend on the edit, carry that same record forward. When states conflict, isolate the records. Parallelize only independent work with compatible leases and permissions. Preserve cleanup receipts.
+- [ ] If the helper cannot prepare a valid starting point, try a permitted UI or API setup. Report the specific missing prerequisite when setup is exhausted. Never modify an arbitrary existing record or count seeded state as execution of the AC.
+
 ## Build in order
 
 - [ ] Index exports and imports without executing consumer modules. Look for an existing action with compatible semantics. Verify a candidate with a focused call.

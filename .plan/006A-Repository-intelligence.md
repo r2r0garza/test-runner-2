@@ -58,6 +58,10 @@ Preserve the initial 006 analysis before reading source. A finding records affec
 
 For example, a cancellation ticket may lead from a storefront action to an orders endpoint and a payment refund. If the ticket promises only cancellation, ask whether paid orders require an immediate refund. A refund call in the implementation is insufficient evidence to require one.
 
+## Follow-up in 006C
+
+[Correlate individual comments and repository evidence](006C-Autonomous-evidence-resolution.md#comment-interpretation-and-supersession) by affected behavior, actor, condition and revision. Report support, contradiction or insufficient evidence. Matching code alone cannot turn a report of actual behavior into intended behavior.
+
 ## Local setup and review
 
 For explicit black-box intake, run `tickettest import --app app-a --file ticket.json`. Keep the suite free of a second `testing/project.json`. The suite owns `testing/identities.local.json` and any fixture modules. A team-wide lease prevents two suites from using the same account concurrently.
@@ -101,7 +105,7 @@ saveContract(app.root, contract)
 const report = impact(app, contract)
 ```
 
-Use the [006 review inputs](006-Ticket-intelligence.md#local-review) for the selected suite. Construct journals, brokers and manual sessions at `app.root`. For routed work pass `{ ...app, hints: destination.hints }` to impact analysis. Verify each anchor against the selected commit using inclusive, one-based lines joined by LF without a trailing newline. The digest is SHA-256. Review `report.gaps` before using discovery hints. Answer a question in `report.review` through a verified 006 decision using the supplied scope, then reconcile again.
+Use the [006 review inputs](006-Ticket-intelligence.md#local-review) for the selected suite. Construct journals, brokers and manual sessions at `app.root`. For routed work pass `{ ...app, hints: destination.hints }` to impact analysis. Verify each anchor against the selected commit using inclusive, one-based lines joined by LF without a trailing newline. The digest is SHA-256. Review `report.gaps` before using discovery hints. Treat `report.review` as an [internal investigation queue](01-intake.md#resolve-questions-without-user-input). Reconcile a verified 006 decision when available. Otherwise preserve scoped evidence and remaining gaps without waiting for a reply.
 
 For optional model feedback call `reviewImpact(app, contract, report.key, broker)` with the same context and a configured critic. The broker receives only permitted excerpts and ticket context. A stale key requires fresh review. No eligible excerpts means no dispatch. The local pass uses literal routes, identifier matches, nearby lines and the last five relevant commits. Dynamic calls and product intent require human review.
 
@@ -188,6 +192,10 @@ Bind each tracker profile to its verified host and project or repository scope. 
 Perform the read-only lookup before opening any app journal, loading application credentials, inspecting code or contacting a model. Validate all selected contexts before registration. Apply each suite’s own access policy. Hints prioritize relevant code while keeping other authorized dependencies in scope. A tag cannot grant permissions, choose credentials or authorize execution.
 
 Record the selected app IDs, matching rules and hints in the preview and JSON result. Deduplicate by team, app and canonical ticket. Reevaluate routing on refresh even when the behavior digest is unchanged. Surface changed destinations for review and preserve existing obligations, approvals and spec bytes in their original suites. Resume stays bound to the original app.
+
+### Single-app ownership follow-up for 006C
+
+The implemented selection rules above support multiple destinations. For the [Case 7 pilot](006B-Live-analyst-evaluation.md#case-7-review-decisions), check ownership before dispatch. Multiple distinct destinations need routing review instead of automatic fan-out. If the description clearly contradicts the selected app, return a local handoff recommendation with evidence. Free text cannot grant access or select a new suite. Keep intentional multi-app routing available separately for projects that require it.
 
 ### Follow-up acceptance checks
 

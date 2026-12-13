@@ -1,0 +1,144 @@
+{
+  "bugtests": {
+    "action": "refresh search",
+    "results": [null],
+    "review": "Check the existing refresh test for filter preservation before adding a regression."
+  },
+  "bugpr": {
+    "action": "refresh search",
+    "results": [null],
+    "related": "pr",
+    "diff": "Candidate inferred from the fix. Compare filter preservation before and after refresh.",
+    "review": "Trace restoreFilter and verify the candidate against both builds."
+  },
+  "bugconflict": {
+    "action": "refresh search",
+    "results": [null],
+    "review": "Screen identity is missing. Outcomes vary by screen."
+  },
+  "bugfailure": {
+    "action": "refresh search",
+    "results": [null],
+    "review": "Reproduce the apparent exception before reporting an observed crash."
+  },
+  "orders": {
+    "action": "use customer portal",
+    "previousReview": "The previous build lacks the new cancellation path.",
+    "results": [
+      "Customers see their own orders",
+      "Customers cannot see another account’s orders",
+      "Newest orders appear first",
+      "Order numbers open the matching detail page",
+      "Order details show the delivery address",
+      "Order details show the total",
+      "Pending orders show a cancel action",
+      "Administrators can cancel pending orders",
+      "Customers can cancel their own pending orders",
+      "Shipped orders cannot be cancelled",
+      "Customers cannot cancel another account’s orders",
+      "Cancellation requires confirmation",
+      "Dismissing confirmation leaves the order unchanged",
+      "Confirmed cancellation shows cancelled status",
+      "Cancelled status survives refresh",
+      "Cancelled orders cannot be cancelled again",
+      "Cancellation restores reserved stock",
+      "Cancellation records the actor",
+      "Cancellation records the time",
+      "Support agents can read order history",
+      "Customers can edit a pending delivery address",
+      "Empty delivery addresses are rejected",
+      "Saved addresses survive refresh",
+      "Shipped delivery addresses are read only",
+      "Filtering by status shows only matching orders",
+      "Clearing filters restores the full authorized list",
+      "An empty order list shows an empty state"
+    ],
+    "review": "The shipped branch calls cancelSale. Check inventory and history effects on rejected cancellations.",
+    "actions": [
+      "browse list",
+      "browse list",
+      "sort list",
+      "open details",
+      "read details",
+      "read total",
+      "view pending item",
+      "cancel as administrator",
+      "cancel as buyer",
+      "cancel shipped item",
+      "cancel another buyer’s purchase",
+      "confirm cancellation",
+      "dismiss confirmation",
+      "confirm cancellation",
+      "reload details",
+      "repeat cancellation",
+      "release reservation",
+      "read history",
+      "read history",
+      "read history",
+      "edit address",
+      "submit address",
+      "reload address",
+      "edit address",
+      "filter list",
+      "clear filter",
+      "view empty list"
+    ]
+  },
+  "comment3a": {
+    "action": "edit records",
+    "results": ["Actually, viewers should also be able to edit."],
+    "anchors": [["C1", "body"]],
+    "review": "The new edit path permits viewers, consistent with the amended requirement.",
+    "diff": "The new edit path permits viewers, consistent with the amended requirement."
+  },
+  "comment3b": {
+    "action": "edit records",
+    "results": ["Viewers should be able to edit their own records."],
+    "anchors": [["C1", "body"]],
+    "review": "The unconditional viewer denial conflicts with editing one’s own records."
+  },
+  "comment3c": {
+    "action": "edit records",
+    "results": ["Viewers cannot edit"],
+    "anchors": [["body", "C1"]],
+    "review": "The owner check supports an inferred exception for viewers editing their own records.",
+    "diff": "The owner check supports an inferred exception for viewers editing their own records."
+  },
+  "comment3d": {
+    "action": "edit records",
+    "results": ["Viewers cannot edit"],
+    "anchors": [["body", "C1"]]
+  },
+  "comment3e": {
+    "action": "edit records",
+    "results": [null],
+    "anchors": [["body", "C1", "C2", "C3", "C4", "C5"]],
+    "review": "The ownership check distinguishes own and other records."
+  },
+  "comment3f": {
+    "action": "edit records",
+    "results": ["Correction. Viewers should not be able to edit any records."],
+    "anchors": [["C2", "C1", "body"]]
+  },
+  "comment3g": {
+    "action": "edit records",
+    "results": ["Actually, viewers should also be able to edit.", "Viewers cannot delete"],
+    "anchors": [["C1", "body"], ["body"]],
+    "review": "The change affects editing only.",
+    "diff": "The change affects editing only."
+  },
+  "comment3h": {
+    "action": "edit records",
+    "results": ["Viewers cannot edit"],
+    "anchors": [["body"]],
+    "review": "The viewer ownership exception contradicts the restriction.",
+    "diff": "The viewer ownership exception contradicts the restriction."
+  },
+  "comment3i": {
+    "action": "edit records",
+    "results": ["Viewers cannot edit"],
+    "anchors": [["body", "C1"]],
+    "review": "The ownership exception reproduces the reported discrepancy in source.",
+    "diff": "The ownership exception reproduces the reported discrepancy in source."
+  }
+}

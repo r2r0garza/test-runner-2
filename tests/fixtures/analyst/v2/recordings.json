@@ -1,0 +1,260 @@
+{
+  "pr": {
+    "diff": "The handler calls showNotice twice.",
+    "review": "Both calls reach toast, creating a duplicate notification risk.",
+    "findings": [
+      "The handler calls showNotice twice.",
+      "Both calls reach toast, creating a duplicate notification risk."
+    ]
+  },
+  "cancel-a": {
+    "review": "The cancellation path attempts automatic refund.",
+    "reviewQuestions": []
+  },
+  "cancel-b": {
+    "review": "The cancellation path attempts payment retention.",
+    "reviewQuestions": []
+  },
+  "saverich": {
+    "action": "save title",
+    "results": [
+      "One confirmation appears",
+      "No duplicate is created",
+      "Title persists",
+      "Viewers cannot edit"
+    ],
+    "findings": [
+      "The save path upserts by title ID.",
+      "The save path reads back the title by ID.",
+      "Saving requires editor access."
+    ]
+  },
+  "savehidden": {
+    "action": "save title",
+    "results": [
+      "One confirmation appears",
+      "No duplicate is created",
+      "Title persists",
+      "Viewers cannot edit"
+    ],
+    "findings": [
+      "The duplicate key is unknown.",
+      "The read path is unknown.",
+      "Write permissions are unknown."
+    ]
+  },
+  "pronly": {
+    "action": "save",
+    "results": ["One confirmation appears"],
+    "diff": "The handler calls showNotice twice.",
+    "findings": ["The handler calls showNotice twice.", "The effect of showNotice is unknown."]
+  },
+  "dedup": {
+    "action": "send confirmation",
+    "results": ["One confirmation appears"],
+    "review": "The notice function checks alreadyShown before delivery."
+  },
+  "toast": {
+    "action": "save confirmation",
+    "results": ["A confirmation message appears"],
+    "review": "The toast is a candidate confirmation surface."
+  },
+  "intentbody": {
+    "action": "notify order",
+    "results": ["Customers should receive separate order and payment confirmations."],
+    "anchors": [["comment", "body"]]
+  },
+  "intentpr": {
+    "action": "notify order",
+    "results": ["Customers should receive separate order and payment confirmations."],
+    "anchors": [["pr", "body"]]
+  },
+  "intentreview": {
+    "action": "notify order",
+    "results": ["Customers should receive separate order and payment confirmations."],
+    "anchors": [["review", "body"]]
+  },
+  "implemented": {
+    "action": "notify order",
+    "results": ["One confirmation email"],
+    "review": "Two sends are present. The intended count needs corroboration."
+  },
+  "notice": {
+    "action": "save confirmation",
+    "results": ["One confirmation appears"],
+    "review": "Check shared access and confirmation only."
+  },
+  "filters": {
+    "action": "apply filters",
+    "results": ["Filters persist"],
+    "review": "Check shared access and filters only."
+  },
+  "mixed": {
+    "action": "cancel order",
+    "results": ["Cancellation confirmed", "GET /stock returns 200"],
+    "observables": ["ui", "request"]
+  },
+  "requestonly": {
+    "action": "GET /migration",
+    "results": ["GET /migration returns 204"],
+    "observable": "request"
+  },
+  "apihint": {
+    "action": "GET /migration",
+    "results": ["GET /migration returns 204"],
+    "observable": "request",
+    "review": "An existing request test calls GET /migration."
+  },
+  "apidenied": {
+    "action": "GET /migration",
+    "results": ["GET /migration returns 204"],
+    "observable": "request",
+    "review": "No request example is available."
+  },
+  "refundban": {
+    "action": "cancel order",
+    "results": ["Cancellation confirmed", "No automatic refund is issued"],
+    "review": "Automatic refund conflicts with the prohibition."
+  },
+  "pending": {
+    "action": "cancel order",
+    "results": ["Cancellation confirmed"],
+    "review": "Cancellation requests a refund. Completion remains unverified."
+  },
+  "stale": {
+    "action": "cancel order",
+    "results": ["Payment is retained"],
+    "review": "The old refund assertion conflicts with the current retention requirement."
+  },
+  "regression": {
+    "action": "cancel order",
+    "results": ["Payment is refunded"],
+    "review": "Retention conflicts with the current refund requirement."
+  },
+  "signout": {
+    "action": "sign out",
+    "results": ["Login screen appears", "Protected paths require a new login"]
+  },
+  "shared": {
+    "action": "display customer name",
+    "results": ["Screen 5 shows Customer Name"],
+    "review": "Check the shared label on screens 1 and 5."
+  },
+  "reuse": {
+    "action": "sign out",
+    "results": ["Login screen appears"],
+    "review": "Rerun the existing login screen assertion."
+  },
+  "typo": {
+    "action": "inspect customer label",
+    "results": ["Customer Name appears"],
+    "review": "Verify the corrected label temporarily."
+  },
+  "workload2": {
+    "action": "check access",
+    "results": ["Permission 1 allows access", "Permission 2 allows access"],
+    "actions": ["check permission", "check permission"],
+    "review": "Permission checks share authorizeUser."
+  },
+  "workload30": {
+    "action": "check access",
+    "results": [
+      "Permission 1 allows access",
+      "Permission 2 allows access",
+      "Permission 3 allows access",
+      "Permission 4 allows access",
+      "Permission 5 allows access",
+      "Permission 6 allows access",
+      "Permission 7 allows access",
+      "Permission 8 allows access",
+      "Permission 9 allows access",
+      "Permission 10 allows access",
+      "Permission 11 allows access",
+      "Permission 12 allows access",
+      "Permission 13 allows access",
+      "Permission 14 allows access",
+      "Permission 15 allows access",
+      "Report 16 shows totals",
+      "Report 17 shows totals",
+      "Report 18 shows totals",
+      "Report 19 shows totals",
+      "Report 20 shows totals",
+      "Report 21 shows totals",
+      "Report 22 shows totals",
+      "Report 23 shows totals",
+      "Report 24 shows totals",
+      "Report 25 shows totals",
+      "Report 26 shows totals",
+      "Report 27 shows totals",
+      "Report 28 shows totals",
+      "Report 29 shows totals",
+      "Report 30 shows totals"
+    ],
+    "actions": [
+      "check permission",
+      "check permission",
+      "check permission",
+      "check permission",
+      "check permission",
+      "check permission",
+      "check permission",
+      "check permission",
+      "check permission",
+      "check permission",
+      "check permission",
+      "check permission",
+      "check permission",
+      "check permission",
+      "check permission",
+      "read report",
+      "read report",
+      "read report",
+      "read report",
+      "read report",
+      "read report",
+      "read report",
+      "read report",
+      "read report",
+      "read report",
+      "read report",
+      "read report",
+      "read report",
+      "read report",
+      "read report"
+    ],
+    "review": "Permission checks share authorizeUser."
+  },
+  "observebody": {
+    "action": "notify order",
+    "results": ["One confirmation email"],
+    "related": "comment",
+    "review": "The current implementation sends two messages. Verify their distinct purposes."
+  },
+  "observepr": {
+    "action": "notify order",
+    "results": ["One confirmation email"],
+    "related": "pr",
+    "review": "The current implementation sends two messages. Verify their distinct purposes."
+  },
+  "observereview": {
+    "action": "notify order",
+    "results": ["One confirmation email"],
+    "related": "review",
+    "review": "The current implementation sends two messages. Verify their distinct purposes."
+  },
+  "partial": {
+    "action": "save title",
+    "results": ["Title persists", "Viewers cannot edit"],
+    "review": "Viewer permissions are unknown."
+  },
+  "serviceok": {
+    "action": "cancel order",
+    "results": ["Cancellation confirmed"],
+    "review": "The cancellation path attempts automatic refund."
+  },
+  "servicedenied": {
+    "action": "cancel order",
+    "results": ["Cancellation confirmed"],
+    "review": "Payment handling is unknown."
+  }
+}

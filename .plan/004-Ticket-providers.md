@@ -35,6 +35,10 @@ Local defaults are gh for GitHub and az for Azure DevOps. Use the account checks
 - [x] Same issue number across hosts creates distinct paths. A moved repository retains its identity. An unchanged refresh creates no new obligation.
 - [x] With opted-in test accounts, import one issue using gh and one item using az without a manually supplied token. Verify a wrong account stops before reading content.
 
+## Follow-up in 006C
+
+The [conversation work in 006C](006C-Autonomous-evidence-resolution.md#comment-interpretation-and-supersession) extends the original capture scope. Preserve provider thread and parent IDs where available, stable chronology, provenance and explicit gaps across import, refresh and offline export. Keep semantic interpretation in intelligence.
+
 ## Definition of done
 
 File, gh and az intake produce comparable snapshots with traceable evidence. Log live integration results separately from fixture results. Record evidence and any remaining limitations in the [tracker](TRACKER.md).

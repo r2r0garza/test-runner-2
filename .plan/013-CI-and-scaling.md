@@ -30,6 +30,8 @@ Keep replay, authoring and publication in separate trust contexts. Read-only rep
 - [ ] Compare full-run failures to impacted selection. Track misses and expand uncertain mappings. Keep the known-defect lane visible outside the clean gate.
 - [ ] Add preview-first publish using a separate scoped connection. Record delivery intent before sending. After a lost response, reconcile by marker or stop for a decision before resending.
 
+- [ ] Include [incidental findings](010-Verification.md#ticket-verdict-and-separate-regression-findings) in the ADO comment preview on the originating ticket. Separate the ticket verdict from recommended next actions. Link the captured evidence by an authorized artifact reference and include the original run ID. Avoid local paths and sensitive data. Test that publication creates no new bug and retries do not duplicate the comment.
+
 ## Automated acceptance checks
 
 - [ ] Shuffle shard completion order and compare with an unsharded result. Drop, duplicate and corrupt reports. No incomplete manifest passes.

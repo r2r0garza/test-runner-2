@@ -16,9 +16,11 @@ Read [the design](01-intake.md) and the [execution tracker](TRACKER.md) before s
 
 ## Decisions and interface
 
+For the [unattended workflow](01-intake.md#resolve-questions-without-user-input), questions are internal evidence searches. The local decision API below documents explicit review capabilities. Analysis must finish without an operator submitting decisions. Preserve the approval boundary and distinguish completed analysis from approved coverage.
+
 A claim has stable ID, actor, preconditions, action, observable expectation, excluded side effects, project matrix, priority and source anchors. Keep observed bug behavior and intended behavior in distinct fields. Record approved decisions with source, owner and scope. Freeze the approved contract digest before authoring.
 
-Resolve authority using the project's verified identity policy. A linked implementation is evidence about where to look. A screenshot of current behavior alone cannot define the expected result.
+Use the project's verified identity policy for formal approvals. [006C comment interpretation](006C-Autonomous-evidence-resolution.md#comment-interpretation-and-supersession) will resolve working requirements from tracker conversations without a roster. The current verbatim validator and owner-bound decision API remain the baseline. A linked implementation is evidence about where to look. A screenshot of current behavior alone cannot define the expected result.
 
 ## Build in order
 

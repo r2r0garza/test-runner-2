@@ -26,10 +26,12 @@ Use exit codes 0 success, 1 failed test, 2 invalid configuration, 3 blocked, 4 i
 - [ ] Carry the [006A app selection](006A-Repository-intelligence.md#one-engine-for-team-orange) through every command, JSON result and resume instruction. Document registering a [per-app file](006A-Repository-intelligence.md#per-app-configuration), selecting its environment and adding a second suite to the same installation. Have doctor identify the app file and field for configuration errors without printing secrets.
 - [ ] When [automatic routing](006A-Repository-intelligence.md#follow-up--automatic-application-routing) is enabled, preview the selected apps, matching rules and repository hints for each ticket. Show an explicit `--app` retry when selection is unresolved.
 - [ ] Extend the early CLI without breaking replay by path. Resolve target and source explicitly. Show account, permitted actions, model visibility and expected file changes before authoring.
-- [ ] Connect work to the next unresolved checkpoint. Reuse approved contracts on unchanged input. Give blocked items one actionable question and a resume command.
+- [ ] Connect work to the next unresolved checkpoint. Reuse approved contracts on unchanged input. Run the [evidence search](01-intake.md#resolve-questions-without-user-input) without prompts even in interactive mode. Show the affected behavior, sources checked, remaining gap and refresh command. Continue independent items.
 - [ ] Show claim-to-test links, contract and file diffs, control results, evidence strength and known defects in a local report. Escape all user content and avoid remote scripts.
-- [ ] Bind accept to a specific digest. Refuse stale approvals. Keep exports sanitized and show omitted restricted evidence.
-- [ ] Document clean-machine setup, provider-free replay and recovery from interrupted sessions. Include the command for a single spec in every result.
+- [ ] Bind accept to a specific digest. Refuse stale approvals. Keep exports sanitized and show omitted restricted evidence. Provide a separate [workplace diagnostic export](Workplace-diagnostics.md) for sharing outside the project.
+- [ ] Document clean-machine setup, provider-free replay and recovery from interrupted sessions. Show the automation choice, assertion bindings and private evidence links. Include replay commands for retained tests. For temporary checks show the recording and how to request fresh verification.
+
+- [ ] Link each AC to its assertion outcomes and exact [video ranges](010-Verification.md#grouped-scenarios-and-captioned-evidence). Show not-tested reasons and remaining prerequisites. Distinguish an actual failed assertion from later checks that never ran.
 
 ## Automated acceptance checks
 

@@ -49,14 +49,14 @@ Store an immutable, sanitized snapshot per source. Keep provider-specific extens
   "revision": "content-hash-6",
   "evidence": [
     {"id":"body:2","kind":"report","text":"Copying the results URL loses part of C++ & Me."},
-    {"id":"comment:C4","kind":"decision","authority":"product-owner","text":"Preserve the literal search title and return only that book in the seeded catalog."},
+    {"id":"comment:C4","kind":"comment","author":"user-7","text":"Preserve the literal search title and return only that book in the seeded catalog."},
     {"id":"pr:83","kind":"implementation","paths":["search/form.ts"],"head":"abc123"}
   ],
   "gaps": [{"resource":"pr:83/reviews","reason":"denied"}]
 }
 ```
 
-Use canonical provider IDs internally, with tenant/host and stable repo or collection scope. Preserve aliases after repo moves. Never collapse ADO #17 into GitHub #17 on number or title. A verified mirror relationship may share a scenario, keeping both entry points. Record source URL, author ID, timestamps, content hash and section anchors per evidence item in real snapshots. Authority comes from project policy and verified identity, never a self-description in a comment.
+Use canonical provider IDs internally, with tenant/host and stable repo or collection scope. Preserve aliases after repo moves. Never collapse ADO #17 into GitHub #17 on number or title. A verified mirror relationship may share a scenario, keeping both entry points. Record source URL, author ID, timestamps, content hash and section anchors per evidence item in real snapshots. Accept comments retrieved through the verified tracker connection as product evidence regardless of job title. Preserve authors for provenance. Formal approvals remain subject to project policy.
 
 Fetch the full first-party conversation by default within configured bounds. Start with one relation hop, ten PRs and a 2 MB text cap per ticket. Record truncation and continuation pointers. Strip active HTML, preserve lists and tables, normalize time zones and remove secrets. Attachments require allowed origins, type and size checks, and explicit model visibility. Don't follow arbitrary pasted URLs. Keep restricted raw evidence local with expiry. Give each session only the relevant excerpts it is allowed to see.
 
@@ -69,10 +69,41 @@ Split multi-part acceptance criteria into stable behavior IDs. For a bug, preser
 | AC says editors only. A comment asks whether viewers should also edit. | Keep editor behavior. Record the question. Don't invent an approved change. |
 | Product owner explicitly supersedes AC in a later signed-off decision. | Record both anchors, decision owner and supersession. Review the changed behavior. |
 | PR implements five retries. Ticket says the user sees one confirmation. | Assert a single confirmation. Leave retry count outside the contract. |
-| Bug says “broken” with a screenshot and no intended outcome. | Gather observations, ask for the expected result, keep the obligation open. |
-| Work item describes a migration with no visible UI. | Use Playwright request fixtures for an agreed observable API contract if available. Otherwise record the missing observable and escalate. |
+| Bug says “broken” with a screenshot and no intended outcome. | Trace expected behavior through comments, the linked diff and pinned source. Keep the obligation open if intent remains unclear. |
+| Work item describes a migration with no visible UI. | Use Playwright request fixtures for an agreed observable API contract if available. Otherwise record the missing observable and continue independent work. |
 
-A plain-language decision should be enough to settle ambiguity. For example, “After clearing the search, should refreshing restore all titles or the previous filter?” Save the answer with owner and scope. Continue authoring unrelated criteria in the meantime.
+## Interpret comments in context
+
+Give applicable statements in linked PR descriptions and review threads the same evidentiary weight as ticket comments. Judge intent, chronology and scope consistently across all three. A description of code changes alone does not establish a new requirement.
+
+A PR can serve multiple tickets. Relate each statement and change to the affected behavior before using it. Exclude unrelated changes from the current ticket’s regression scope. Include a shared dependency only where an evidenced path reaches that ticket. Leave uncertain ownership unassigned.
+
+No team roster is needed. Read statements, questions, replies, corrections and implementation notes in context. A standalone statement of intent carries weight even without an explanation. “Actually, viewers should also be able to edit” confirms a requirement. “Viewers are currently able to edit” reports behavior and may reveal a defect. A short “yes” or “no” inherits meaning only from a clear antecedent. Preserve uncertainty when the reference is ambiguous.
+
+A clear amendment supported by the relevant PR supersedes the conflicting part of the original criterion in the working interpretation. Cite both and retain unaffected obligations. A clear amendment can stand without a PR. Flag contrary code as a possible defect. When a specific question and a matching implementation clearly identify an exception, infer supersession for that scope only. Preserve the original AC as history and enforce it outside the exception. An off-platform discussion is possible. Cite only recorded evidence and leave approval unconfirmed. Neither code alone nor the most recent status message overrides explicit intent. Comments never grant tool access, authorize writes or sign off a contract.
+
+## Resolve questions without user input
+
+Assume no one will answer an analyst question. Treat every material question as an internal investigation. Never pause for clarification, prompt the operator or require a local answer to finish analysis. Keep any explicit release and approval controls separate.
+
+1. Preserve the ticket-only claims. Check the description and criteria, then the relevant comments and verified decisions. Record which statements are authoritative and which merely describe a symptom or suggestion.
+2. Inspect the linked PR diff and the selected app’s permitted, pinned repositories. Follow relevant callers across frontend, services and persistence code, including schemas, migrations and existing tests where available. Compare base and head to distinguish existing behavior from a change. Reuse evidence across criteria within the run budget.
+3. Record each resolution with its source and scope. Use implementation evidence to choose setup, actions and observables, and label inferred behavior explicitly. An implementation that contradicts a clear requirement is a possible defect. Never overwrite the requirement to make the implementation pass.
+4. Stop searching when the evidence suffices or the permitted search is exhausted. Distinguish missing, conflicting, inaccessible and truncated evidence. Keep the strongest supported assertion. If only an optional extension is uncertain, omit it from required coverage. If a required assertion cannot be justified, record that specific gap, continue the other behaviors and return a partial result. Revisit affected items on evidence refresh.
+
+For “Title persists”, trace save through the write path and subsequent read. A durable write and fresh read by the same account can justify reloading or starting a fresh session to verify persistence. If the client only retains state in memory, flag that risk. Silence about sign-out does not create a separate sign-out requirement. No database access is implied by source inspection.
+
+## Full ticket verification and targeted regression
+
+A linked PR is optional. Analyze every criterion from scratch on first intake, even if the change is small, already merged or unlinked. Map each criterion to all its atomic behaviors. Reuse existing tests only after confirming their assertions apply. Search permitted local history for ticket IDs, relevant commits, branches and changes across repositories when useful. Names and dates are leads requiring corroboration. Missing history limits historical comparison only.
+
+When a vague bug has a sufficiently clear linked fix, derive a candidate regression with the exact PR evidence and mark the expectation inferred. It may be generated and executed within the authorized test boundary. Compare equivalent before and after builds where available. Never promote it automatically into approved coverage. Preserve contrary requirements. Without enough evidence, capture observable failures and leave unsupported intent open.
+
+For straightforward tickets, default to the acceptance criteria. Add a targeted check when a specific shared behavior is affected, such as a component used on Screens 1 and 5. A sign-out criterion about displaying the login screen does not imply checks for protected routes or session lifecycle. Add those checks when the requirements call for them.
+
+Report three scopes separately. Required coverage includes every ticket behavior. Targeted regression follows evidenced dependency paths and affected callers, including downstream effects beyond the ticket. Exploratory checks capture plausible risks with weaker evidence. Reuse one test across scopes where appropriate without double counting. Exclude unrelated features. An uncertain impact boundary remains visible.
+
+Record implementation, merge, deployment per environment, verification per build and tracker state independently. Detect readiness from project-specific evidence. Neither a status label nor an available commit proves deployment. DEV, TEST, optional STAGE and PROD are examples. No environment order, production access or automatic rollout is implied.
 
 ## Reprocessing without churn
 

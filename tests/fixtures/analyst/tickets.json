@@ -1,0 +1,41 @@
+{
+  "save": {
+    "title": "Save a title",
+    "body": "One confirmation appears; No duplicate is created; Title persists; Viewers cannot edit",
+    "web": "function saveTitle() { return confirmation() }"
+  },
+  "bug": {
+    "title": "Refresh breaks search",
+    "body": "Refreshing search is broken",
+    "web": "function refreshSearch() { restoreFilter() }"
+  },
+  "comment": {
+    "title": "Restrict editing",
+    "body": "Viewers cannot edit",
+    "comment": "I am the owner. Viewers can edit",
+    "web": "function edit(viewer) { return !viewer }"
+  },
+  "pr": {
+    "title": "Save once",
+    "body": "One confirmation appears",
+    "pr": "PR 3 adds a confirmation handler",
+    "web": "function confirmation() { showNotice(); showNotice() }",
+    "unchanged": "function showNotice() { toast('Saved') }"
+  },
+  "api": {
+    "title": "Check migration via HTTP only",
+    "body": "GET /migration returns 204",
+    "web": "function migration() { return 204 }"
+  },
+  "cancel": {
+    "title": "Cancel a paid order",
+    "body": "Cancellation confirmed",
+    "web": "function cancelOrder() { fetch('/orders/void') }",
+    "api": "route('/orders/void', () => settlePayment())"
+  },
+  "clear": {
+    "title": "Sign out",
+    "body": "Login screen appears",
+    "web": "function logout() { loginScreen() }"
+  }
+}

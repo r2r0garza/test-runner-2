@@ -1,0 +1,28 @@
+{
+  "protocol": 1,
+  "role": "analyst",
+  "inputDigest": "4ae92bbc5e307ec173a9e370b0f886f35beafe824f63d7fe79ccc20317077119",
+  "schema": "Proposal/v1",
+  "findings": [
+    {
+      "text": "{\"actor\":\"unspecified\",\"preconditions\":[],\"action\":\"save a title\",\"observed\":null,\"priority\":\"normal\",\"outcomes\":[{\"key\":\"confirmation\",\"expectation\":\"One confirmation appears\",\"excluded\":[],\"negative\":false,\"observable\":\"ui\",\"coverage\":\"required\"},{\"key\":\"duplicate\",\"expectation\":\"No duplicate is created\",\"excluded\":[\"No duplicate is created\"],\"negative\":true,\"observable\":\"ui\",\"coverage\":\"required\"},{\"key\":\"title\",\"expectation\":\"Title persists\",\"excluded\":[],\"negative\":false,\"observable\":\"ui\",\"coverage\":\"required\"}]}",
+      "citations": [
+        "afe85da0f28e553a0988a1c79a809f8905aca58120ff70f3bef24e4d38eaa5af",
+        "ticket"
+      ]
+    },
+    {
+      "text": "{\"actor\":\"viewer\",\"preconditions\":[],\"action\":\"edit a title\",\"observed\":null,\"priority\":\"normal\",\"outcomes\":[{\"key\":\"viewer-edit\",\"expectation\":\"Viewers cannot edit\",\"excluded\":[\"Viewers cannot edit\"],\"negative\":true,\"observable\":\"ui\",\"coverage\":\"required\"}]}",
+      "citations": [
+        "afe85da0f28e553a0988a1c79a809f8905aca58120ff70f3bef24e4d38eaa5af",
+        "ticket"
+      ]
+    }
+  ],
+  "changes": [],
+  "questions": [
+    "Which roles are authorized to save a title?",
+    "What constitutes a duplicate?",
+    "Under what conditions must the saved title persist?"
+  ]
+}

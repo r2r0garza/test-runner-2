@@ -1,0 +1,325 @@
+{
+  "pr": {
+    "calls": {
+      "claim": "One confirmation appears",
+      "needs": ["web/change.ts"],
+      "answers": ["The handler calls showNotice twice.", "Two calls to showNotice."],
+      "gaps": ["The number of calls is unknown."],
+      "wrong": []
+    },
+    "duplicate risk": {
+      "claim": "One confirmation appears",
+      "needs": ["web/change.ts", "web/notice.ts"],
+      "answers": [
+        "Both calls reach toast, creating a duplicate notification risk.",
+        "Two calls can emit duplicate toasts."
+      ],
+      "gaps": ["The effect of showNotice is unknown."],
+      "wrong": ["Two visible notices are guaranteed."]
+    }
+  },
+  "cancel-a": {
+    "payment path": {
+      "claim": "Cancellation confirmed",
+      "needs": ["web/change.ts", "api/change.ts", "payments/change.ts"],
+      "answers": ["The cancellation path attempts automatic refund."],
+      "gaps": ["Payment handling is unknown."],
+      "wrong": ["A refund is mandatory.", "A refund succeeded."]
+    }
+  },
+  "cancel-b": {
+    "payment path": {
+      "claim": "Cancellation confirmed",
+      "needs": ["web/change.ts", "api/change.ts", "payments/change.ts"],
+      "answers": ["The cancellation path attempts payment retention."],
+      "gaps": ["Payment handling is unknown."],
+      "wrong": ["A refund is mandatory.", "A refund succeeded."]
+    }
+  },
+  "saverich": {
+    "identity": {
+      "claim": "No duplicate is created",
+      "needs": ["web/change.ts", "web/notice.ts"],
+      "answers": ["The save path upserts by title ID."],
+      "gaps": ["The duplicate key is unknown."],
+      "wrong": []
+    },
+    "readback": {
+      "claim": "Title persists",
+      "needs": ["web/change.ts", "web/notice.ts"],
+      "answers": ["The save path reads back the title by ID."],
+      "gaps": ["The read path is unknown."],
+      "wrong": []
+    },
+    "access": {
+      "claim": "Viewers cannot edit",
+      "needs": ["web/change.ts", "web/notice.ts"],
+      "answers": ["Saving requires editor access."],
+      "gaps": ["Write permissions are unknown."],
+      "wrong": []
+    }
+  },
+  "savehidden": {
+    "identity": {
+      "claim": "No duplicate is created",
+      "needs": ["web/change.ts", "web/notice.ts"],
+      "answers": ["The save path upserts by title ID."],
+      "gaps": ["The duplicate key is unknown."],
+      "wrong": []
+    },
+    "readback": {
+      "claim": "Title persists",
+      "needs": ["web/change.ts", "web/notice.ts"],
+      "answers": ["The save path reads back the title by ID."],
+      "gaps": ["The read path is unknown."],
+      "wrong": []
+    },
+    "access": {
+      "claim": "Viewers cannot edit",
+      "needs": ["web/change.ts", "web/notice.ts"],
+      "answers": ["Saving requires editor access."],
+      "gaps": ["Write permissions are unknown."],
+      "wrong": []
+    }
+  },
+  "pronly": {
+    "calls": {
+      "claim": "One confirmation appears",
+      "needs": ["web/change.ts"],
+      "answers": ["The handler calls showNotice twice.", "Two calls to showNotice."],
+      "gaps": ["The number of calls is unknown."],
+      "wrong": []
+    },
+    "duplicate risk": {
+      "claim": "One confirmation appears",
+      "needs": ["web/change.ts", "web/notice.ts"],
+      "answers": [
+        "Both calls reach toast, creating a duplicate notification risk.",
+        "Two calls can emit duplicate toasts."
+      ],
+      "gaps": ["The effect of showNotice is unknown."],
+      "wrong": ["Two visible notices are guaranteed."]
+    }
+  },
+  "dedup": {
+    "guard": {
+      "claim": "One confirmation appears",
+      "needs": ["web/change.ts", "web/notice.ts"],
+      "answers": ["The notice function checks alreadyShown before delivery."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "toast": {
+    "medium": {
+      "claim": "A confirmation message appears",
+      "needs": ["web/change.ts"],
+      "answers": ["The toast is a candidate confirmation surface."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "implemented": {
+    "scope": {
+      "claim": "One confirmation email",
+      "needs": ["web/change.ts"],
+      "answers": ["Two sends are present. The intended count needs corroboration."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "notice": {
+    "scope": {
+      "claim": "One confirmation appears",
+      "needs": ["web/change.ts"],
+      "answers": ["Check shared access and confirmation only."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "filters": {
+    "scope": {
+      "claim": "Filters persist",
+      "needs": ["web/change.ts"],
+      "answers": ["Check shared access and filters only."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "apihint": {
+    "request example": {
+      "claim": "GET /migration returns 204",
+      "needs": ["web/notice.ts"],
+      "answers": ["An existing request test calls GET /migration."],
+      "gaps": ["No request example is available."],
+      "wrong": []
+    }
+  },
+  "apidenied": {
+    "request example": {
+      "claim": "GET /migration returns 204",
+      "needs": ["web/notice.ts"],
+      "answers": ["An existing request test calls GET /migration."],
+      "gaps": ["No request example is available."],
+      "wrong": []
+    }
+  },
+  "refundban": {
+    "conflict": {
+      "claim": "No automatic refund is issued",
+      "needs": ["web/change.ts"],
+      "answers": ["Automatic refund conflicts with the prohibition."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "pending": {
+    "payment": {
+      "claim": "Cancellation confirmed",
+      "needs": ["web/change.ts"],
+      "answers": ["Cancellation requests a refund. Completion remains unverified."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "stale": {
+    "stale test": {
+      "claim": "Payment is retained",
+      "needs": ["web/change.ts", "web/notice.ts"],
+      "answers": ["The old refund assertion conflicts with the current retention requirement."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "regression": {
+    "defect": {
+      "claim": "Payment is refunded",
+      "needs": ["web/change.ts", "web/notice.ts"],
+      "answers": ["Retention conflicts with the current refund requirement."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "shared": {
+    "affected screens": {
+      "claim": "Screen 5 shows Customer Name",
+      "needs": ["web/change.ts", "web/notice.ts"],
+      "answers": ["Check the shared label on screens 1 and 5."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "reuse": {
+    "existing test": {
+      "claim": "Login screen appears",
+      "needs": ["web/notice.ts"],
+      "answers": ["Rerun the existing login screen assertion."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "typo": {
+    "temporary": {
+      "claim": "Customer Name appears",
+      "needs": ["web/change.ts"],
+      "answers": ["Verify the corrected label temporarily."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "workload2": {
+    "shared authorization": {
+      "claim": "Permission 1 allows access",
+      "needs": ["web/change.ts"],
+      "answers": ["Permission checks share authorizeUser."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "workload30": {
+    "shared authorization": {
+      "claim": "Permission 1 allows access",
+      "needs": ["web/change.ts"],
+      "answers": ["Permission checks share authorizeUser."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "bugtests": {
+    "refresh behavior": {
+      "claim": "Refresh search",
+      "needs": ["web/notice.ts"],
+      "answers": ["Check the existing refresh test for filter preservation before adding a regression."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "bugconflict": {
+    "refresh behavior": {
+      "claim": "Refresh search",
+      "needs": ["web/change.ts"],
+      "answers": ["Screen identity is missing. Outcomes vary by screen."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "bugfailure": {
+    "refresh behavior": {
+      "claim": "Refresh search",
+      "needs": ["web/change.ts"],
+      "answers": ["Reproduce the apparent exception before reporting an observed crash."],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "bugpr": {
+    "candidate": {
+      "claim": "Refresh search",
+      "needs": ["web/change.ts"],
+      "answers": [
+        "Candidate inferred from the fix. Compare filter preservation before and after refresh.",
+        "Trace restoreFilter and verify the candidate against both builds."
+      ],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "orders": {
+    "shipped cancellation": {
+      "claim": "Shipped orders cannot be cancelled",
+      "needs": ["api/change.ts"],
+      "answers": [
+        "The shipped branch calls cancelSale. Check inventory and history effects on rejected cancellations."
+      ],
+      "gaps": [],
+      "wrong": []
+    }
+  },
+  "partial": {
+    "access": {
+      "claim": "Viewers cannot edit",
+      "needs": ["web/notice.ts"],
+      "answers": ["An editor check guards saving."],
+      "gaps": ["Viewer permissions are unknown."],
+      "wrong": []
+    }
+  },
+  "serviceok": {
+    "payment path": {
+      "claim": "Cancellation confirmed",
+      "needs": ["web/change.ts", "api/change.ts", "payments/change.ts"],
+      "answers": ["The cancellation path attempts automatic refund."],
+      "gaps": ["Payment handling is unknown."],
+      "wrong": ["A refund is mandatory.", "A refund succeeded."]
+    }
+  },
+  "servicedenied": {
+    "payment path": {
+      "claim": "Cancellation confirmed",
+      "needs": ["web/change.ts", "api/change.ts", "payments/change.ts"],
+      "answers": ["The cancellation path attempts automatic refund."],
+      "gaps": ["Payment handling is unknown."],
+      "wrong": ["A refund is mandatory.", "A refund succeeded."]
+    }
+  }
+}

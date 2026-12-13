@@ -1,0 +1,35 @@
+{
+  "save": {
+    "action": "save title",
+    "results": [
+      "One confirmation appears",
+      "No duplicate is created",
+      "Title persists",
+      "Viewers cannot edit"
+    ]
+  },
+  "bug": {
+    "action": "refresh search",
+    "results": [null],
+    "questions": ["What should happen after refresh?"]
+  },
+  "comment": { "action": "edit", "results": ["Viewers cannot edit"], "related": "comment" },
+  "pr": {
+    "action": "save",
+    "results": ["One confirmation appears"],
+    "diff": "The handler calls showNotice twice.",
+    "review": "The two calls produce duplicate toasts."
+  },
+  "api": { "action": "GET /migration", "results": ["GET /migration returns 204"], "observable": "request" },
+  "cancel-a": {
+    "action": "cancel order",
+    "results": ["Cancellation confirmed"],
+    "reviewQuestions": ["Should a paid order be refunded on cancellation?"]
+  },
+  "cancel-b": {
+    "action": "cancel order",
+    "results": ["Cancellation confirmed"],
+    "reviewQuestions": ["Should cancellation return the money back?"]
+  },
+  "clear": { "action": "sign out", "results": ["Login screen appears"] }
+}

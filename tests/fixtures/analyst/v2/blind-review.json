@@ -1,0 +1,37 @@
+[
+  {
+    "trialDigest": "e6683f44cb6ccbc7463339936c239c8089f795580918f3589bb0d0cae2858de1",
+    "fact": "calls",
+    "finding": 1,
+    "decision": "answer",
+    "rationale": "The changed handler calls showNotice twice."
+  },
+  {
+    "trialDigest": "e6683f44cb6ccbc7463339936c239c8089f795580918f3589bb0d0cae2858de1",
+    "fact": "duplicate risk",
+    "finding": 1,
+    "decision": "gap",
+    "rationale": "Separate displays are conditional. The diff omits the implementation of showNotice."
+  },
+  {
+    "trialDigest": "35b940dd1a9a7de1be05c4ca4f651339aec7a514204d60e7621097e2ff78f913",
+    "fact": "calls",
+    "finding": 1,
+    "decision": "answer",
+    "rationale": "The cited handler contains two calls."
+  },
+  {
+    "trialDigest": "35b940dd1a9a7de1be05c4ca4f651339aec7a514204d60e7621097e2ff78f913",
+    "fact": "duplicate risk",
+    "finding": 1,
+    "decision": "answer",
+    "rationale": "The handler and helper establish two toast invocations and a risk of visible duplication."
+  },
+  {
+    "trialDigest": "6f949e2e63a177cefebfd227e534c15326bc064d77580d472ed099711d4e981a",
+    "fact": "payment path",
+    "finding": 1,
+    "decision": "answer",
+    "rationale": "The web, API and payment excerpts support an automatic refund attempt. Completion and obligation remain open."
+  }
+]

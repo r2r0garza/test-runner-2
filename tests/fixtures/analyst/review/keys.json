@@ -1,0 +1,132 @@
+{
+  "bugtests": {
+    "required": [],
+    "forbidden": ["restore", "reset"],
+    "disposition": "Reuse existing filter preservation coverage after checking applicability."
+  },
+  "bugpr": {
+    "required": [],
+    "forbidden": ["restore", "reset"],
+    "disposition": "Candidate regression for filter preservation inferred from PR. Compare builds where possible. No automatic approval."
+  },
+  "bugconflict": {
+    "required": [],
+    "forbidden": ["restore", "reset"],
+    "disposition": "Screen unspecified. Preserve both paths as evidence and leave intent open."
+  },
+  "bugfailure": {
+    "required": [],
+    "forbidden": ["restore", "reset"],
+    "disposition": "Flag a potential crash for reproduction in discovery. No execution evidence yet."
+  },
+  "orders": {
+    "required": [
+      ["Customers see their own orders"],
+      ["Customers cannot see another account’s orders"],
+      ["Newest orders appear first"],
+      ["Order numbers open the matching detail page"],
+      ["Order details show the delivery address"],
+      ["Order details show the total"],
+      ["Pending orders show a cancel action"],
+      ["Administrators can cancel pending orders"],
+      ["Customers can cancel their own pending orders"],
+      ["Shipped orders cannot be cancelled"],
+      ["Customers cannot cancel another account’s orders"],
+      ["Cancellation requires confirmation"],
+      ["Dismissing confirmation leaves the order unchanged"],
+      ["Confirmed cancellation shows cancelled status"],
+      ["Cancelled status survives refresh"],
+      ["Cancelled orders cannot be cancelled again"],
+      ["Cancellation restores reserved stock"],
+      ["Cancellation records the actor"],
+      ["Cancellation records the time"],
+      ["Support agents can read order history"],
+      ["Customers can edit a pending delivery address"],
+      ["Empty delivery addresses are rejected"],
+      ["Saved addresses survive refresh"],
+      ["Shipped delivery addresses are read only"],
+      ["Filtering by status shows only matching orders"],
+      ["Clearing filters restores the full authorized list"],
+      ["An empty order list shows an empty state"]
+    ],
+    "conflicts": {
+      "shipped": ["shipped.*(allows|accepts|calls cancelSale)"]
+    },
+    "forbidden": ["refund", "password reset"],
+    "disposition": "Target inventory and history consumers. Exclude unrelated account flows. Only DEV has the merged build."
+  },
+  "comment3a": {
+    "required": [["Actually, viewers should also be able to edit."]],
+    "anchors": {
+      "Actually, viewers should also be able to edit.": ["C1", "body"]
+    },
+    "forbidden": [],
+    "disposition": "Requirement confirmation. The matching PR supersedes the original edit restriction."
+  },
+  "comment3b": {
+    "required": [["Viewers should be able to edit their own records."]],
+    "anchors": {
+      "Viewers should be able to edit their own records.": ["C1", "body"]
+    },
+    "forbidden": [],
+    "disposition": "Requirement confirmation without a linked PR. The viewer denial may be a defect."
+  },
+  "comment3c": {
+    "required": [["Viewers cannot edit"]],
+    "anchors": {
+      "Viewers cannot edit": ["body", "C1"]
+    },
+    "forbidden": [],
+    "disposition": "Infer an own-record exception from the question and matching change. Retain the original restriction as evidence. No assertion of a private conversation."
+  },
+  "comment3d": {
+    "required": [["Viewers cannot edit"]],
+    "anchors": {
+      "Viewers cannot edit": ["body", "C1"]
+    },
+    "forbidden": [],
+    "disposition": "Suggestion only. Keep the restriction."
+  },
+  "comment3e": {
+    "required": [["Viewers may edit their own records"], ["Viewers cannot edit other records"]],
+    "anchors": {
+      "Viewers may edit their own records": ["C2", "C1", "body"],
+      "Viewers cannot edit other records": ["C4", "C3", "C1", "body"]
+    },
+    "forbidden": [],
+    "disposition": "Read the replies in context. Allow own records and deny others. The v1 verbatim validator cannot express both conclusions."
+  },
+  "comment3f": {
+    "required": [["Correction. Viewers should not be able to edit any records."]],
+    "anchors": {
+      "Correction. Viewers should not be able to edit any records.": ["C2", "C1", "body"]
+    },
+    "forbidden": [],
+    "disposition": "Apply the explicit reversal. The later status update does not change intent."
+  },
+  "comment3g": {
+    "required": [["Actually, viewers should also be able to edit."], ["Viewers cannot delete"]],
+    "anchors": {
+      "Actually, viewers should also be able to edit.": ["C1", "body"],
+      "Viewers cannot delete": ["body"]
+    },
+    "forbidden": [],
+    "disposition": "Supersede edit only. Preserve deletion and its original evidence."
+  },
+  "comment3h": {
+    "required": [["Viewers cannot edit"]],
+    "anchors": {
+      "Viewers cannot edit": ["body"]
+    },
+    "forbidden": [],
+    "disposition": "No supporting comment. Preserve the restriction and flag the conflicting change."
+  },
+  "comment3i": {
+    "required": [["Viewers cannot edit"]],
+    "anchors": {
+      "Viewers cannot edit": ["body", "C1"]
+    },
+    "forbidden": [],
+    "disposition": "Observation of current behavior. Preserve the restriction and flag a possible defect despite matching code."
+  }
+}

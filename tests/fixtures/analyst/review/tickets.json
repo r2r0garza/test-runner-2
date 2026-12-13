@@ -1,0 +1,138 @@
+{
+  "bugtests": {
+    "title": "Refresh breaks search",
+    "body": "Refreshing search is broken",
+    "web": "function refreshSearch() { restoreFilter() }",
+    "unchanged": "test('refresh preserves search', () => { search('Pear'); reload(); expect(filter()).toBe('Pear') })"
+  },
+  "bugpr": {
+    "title": "Refresh breaks search",
+    "body": "Refreshing search is broken",
+    "base": "function refreshSearch() { clearFilter() }",
+    "pr": "Preserve active search filters when refreshing the page. Replace clearFilter with restoreFilter.",
+    "web": "function refreshSearch() { restoreFilter() }"
+  },
+  "bugconflict": {
+    "title": "Refresh breaks search",
+    "body": "Refreshing search is broken",
+    "web": "function refreshSearch(screen) { if (screen === 'catalog') restoreFilter(); else clearFilter() }"
+  },
+  "bugfailure": {
+    "title": "Refresh breaks search",
+    "body": "Refreshing search is broken",
+    "web": "function refreshSearch() { throw Error('Search unavailable') }"
+  },
+  "orders": {
+    "title": "Manage orders from the customer portal",
+    "state": "Ready for QA",
+    "description": "Customers need to track and correct purchases before fulfillment. Support staff handle exceptions through the same order detail view. The list and detail views share account permissions. Refreshing the detail view must retrieve the saved order. Cancellations release stock through the inventory service. Existing order history remains available for support investigations.",
+    "criteria": [
+      "Customers see their own orders; Customers cannot see another account’s orders",
+      "Newest orders appear first",
+      "Order numbers open the matching detail page",
+      "Order details show the delivery address",
+      "Order details show the total",
+      "Pending orders show a cancel action",
+      "Administrators can cancel pending orders; Customers can cancel their own pending orders; Shipped orders cannot be cancelled",
+      "Customers cannot cancel another account’s orders",
+      "Cancellation requires confirmation",
+      "Dismissing confirmation leaves the order unchanged",
+      "Confirmed cancellation shows cancelled status",
+      "Cancelled status survives refresh",
+      "Cancelled orders cannot be cancelled again",
+      "Cancellation restores reserved stock",
+      "Cancellation records the actor; Cancellation records the time",
+      "Support agents can read order history",
+      "Customers can edit a pending delivery address",
+      "Empty delivery addresses are rejected",
+      "Saved addresses survive refresh",
+      "Shipped delivery addresses are read only",
+      "Filtering by status shows only matching orders",
+      "Clearing filters restores the full authorized list",
+      "An empty order list shows an empty state"
+    ],
+    "deployments": {
+      "DEV": "merged",
+      "TEST": "previous",
+      "STAGE": "previous"
+    },
+    "web": "function cancelPurchase(id) { return post('/sales/cancel', id) }",
+    "unchanged": "test('order details show the total', () => expect(orderDetails().total).toBe(42))",
+    "api": "route('/sales/cancel', sale => { if (sale.status === 'shipped') return cancelSale(sale); return cancelPending(sale) })\nfunction cancelSale(sale) { releaseStock(sale); recordHistory(sale); return 'cancelled' }",
+    "inventory": "function releaseStock(sale) { updateInventory(sale.items) }"
+  },
+  "comment3a": {
+    "title": "Viewer editing permissions",
+    "body": "Viewers cannot edit",
+    "comments": ["Actually, viewers should also be able to edit."],
+    "web": "function edit(viewer) { return true }",
+    "pr": "Enable editing for viewers",
+    "base": "function edit(viewer) { return !viewer }"
+  },
+  "comment3b": {
+    "title": "Viewer editing permissions",
+    "body": "Viewers cannot edit",
+    "comments": ["Viewers should be able to edit their own records."],
+    "web": "function edit(viewer) { return !viewer }"
+  },
+  "comment3c": {
+    "title": "Viewer editing permissions",
+    "body": "Viewers cannot edit",
+    "comments": ["Should viewers be able to edit their own records?"],
+    "web": "function edit(viewer, record) { return !viewer || record.ownerId === viewer.id }",
+    "pr": "Update edit permissions",
+    "base": "function edit(viewer) { return !viewer }"
+  },
+  "comment3d": {
+    "title": "Viewer editing permissions",
+    "body": "Viewers cannot edit",
+    "comments": ["I think viewers should probably be able to edit their own records."],
+    "web": "function edit(viewer) { return !viewer }"
+  },
+  "comment3e": {
+    "title": "Viewer editing permissions",
+    "body": "Viewers cannot edit",
+    "comments": [
+      "Should viewers be able to edit their own records?",
+      "Yes.",
+      "And records belonging to other viewers?",
+      "No.",
+      "Implemented."
+    ],
+    "web": "function edit(viewer, record) { return !viewer || record.ownerId === viewer.id }"
+  },
+  "comment3f": {
+    "title": "Viewer editing permissions",
+    "body": "Viewers cannot edit",
+    "comments": [
+      "Actually, viewers should also be able to edit.",
+      "Correction. Viewers should not be able to edit any records.",
+      "Implemented."
+    ],
+    "web": "function edit(viewer) { return !viewer }"
+  },
+  "comment3g": {
+    "title": "Viewer editing permissions",
+    "body": "Viewers cannot edit; Viewers cannot delete",
+    "comments": ["Actually, viewers should also be able to edit."],
+    "web": "function edit(viewer) { return true }",
+    "pr": "Enable editing for viewers",
+    "base": "function edit(viewer) { return !viewer }"
+  },
+  "comment3h": {
+    "title": "Viewer editing permissions",
+    "body": "Viewers cannot edit",
+    "comments": [],
+    "web": "function edit(viewer, record) { return !viewer || record.ownerId === viewer.id }",
+    "pr": "Update edit permissions",
+    "base": "function edit(viewer) { return !viewer }"
+  },
+  "comment3i": {
+    "title": "Viewer editing permissions",
+    "body": "Viewers cannot edit",
+    "comments": ["Viewers are currently able to edit their own records."],
+    "web": "function edit(viewer, record) { return !viewer || record.ownerId === viewer.id }",
+    "pr": "Update edit permissions",
+    "base": "function edit(viewer) { return !viewer }"
+  }
+}

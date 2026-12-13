@@ -34,6 +34,12 @@ Start with trusted local fixtures. Require a verified isolation backend before l
 - [x] Empty selection, skip, expected failure, focus, missing project, worker crash or malformed report cannot produce a clean verdict.
 - [x] Replay a trusted fixture without credentials, tracker access, model providers or an existing journal.
 
+## Follow-up for temporary verification
+
+The current reporter records attachment metadata and the worker removes disposable output. Implement [video retention for temporary runs](010-Verification.md#temporary-verification-evidence) before enabling this mode. Include positive and negative controls in `tests/engine/runtime.test.ts`. Keep the existing isolation requirements.
+
+Extend reporting for [grouped scenarios](010-Verification.md#grouped-scenarios-and-captioned-evidence) with per-assertion events and recording offsets. Check caption alignment, playback and evidence survival on both success and failure.
+
 ## Definition of done
 
 The CLI and plain Playwright agree on the miniature. Every attempted project has either complete evidence or an explicit infrastructure error. Record evidence and any remaining limitations in the [tracker](TRACKER.md).

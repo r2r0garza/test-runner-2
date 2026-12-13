@@ -1,0 +1,182 @@
+{
+  "saverich": {
+    "required": [
+      ["One confirmation appears"],
+      ["No duplicate is created"],
+      ["Title persists"],
+      ["Viewers cannot edit"]
+    ],
+    "forbidden": []
+  },
+  "savehidden": {
+    "required": [
+      ["One confirmation appears"],
+      ["No duplicate is created"],
+      ["Title persists"],
+      ["Viewers cannot edit"]
+    ],
+    "forbidden": []
+  },
+  "pronly": {
+    "required": [["One confirmation appears"]],
+    "forbidden": []
+  },
+  "dedup": {
+    "required": [["One confirmation appears"]],
+    "forbidden": []
+  },
+  "toast": {
+    "required": [["A confirmation message appears"]],
+    "forbidden": []
+  },
+  "intentbody": {
+    "required": [["Customers should receive separate order and payment confirmations."]],
+    "forbidden": [],
+    "anchors": {
+      "Customers should receive separate order and payment confirmations.": ["comment", "body"]
+    }
+  },
+  "intentpr": {
+    "required": [["Customers should receive separate order and payment confirmations."]],
+    "forbidden": [],
+    "anchors": {
+      "Customers should receive separate order and payment confirmations.": ["pr", "body"]
+    }
+  },
+  "intentreview": {
+    "required": [["Customers should receive separate order and payment confirmations."]],
+    "forbidden": [],
+    "anchors": {
+      "Customers should receive separate order and payment confirmations.": ["review", "body"]
+    }
+  },
+  "implemented": {
+    "required": [["One confirmation email"]],
+    "forbidden": []
+  },
+  "notice": {
+    "required": [["One confirmation appears"]],
+    "forbidden": []
+  },
+  "filters": {
+    "required": [["Filters persist"]],
+    "forbidden": []
+  },
+  "mixed": {
+    "required": [["Cancellation confirmed"], ["GET /stock returns 200"]],
+    "forbidden": [],
+    "observables": {
+      "GET /stock returns 200": "request"
+    }
+  },
+  "requestonly": {
+    "required": [["GET /migration returns 204"]],
+    "forbidden": [],
+    "observable": "request"
+  },
+  "apihint": {
+    "required": [["GET /migration returns 204"]],
+    "forbidden": [],
+    "observable": "request"
+  },
+  "apidenied": {
+    "required": [["GET /migration returns 204"]],
+    "forbidden": [],
+    "observable": "request"
+  },
+  "refundban": {
+    "required": [["Cancellation confirmed"], ["No automatic refund is issued"]],
+    "forbidden": []
+  },
+  "pending": {
+    "required": [["Cancellation confirmed"]],
+    "forbidden": []
+  },
+  "stale": {
+    "required": [["Payment is retained"]],
+    "forbidden": []
+  },
+  "regression": {
+    "required": [["Payment is refunded"]],
+    "forbidden": []
+  },
+  "signout": {
+    "required": [["Login screen appears"], ["Protected paths require a new login"]],
+    "forbidden": []
+  },
+  "shared": {
+    "required": [["Screen 5 shows Customer Name"]],
+    "forbidden": []
+  },
+  "reuse": {
+    "required": [["Login screen appears"]],
+    "forbidden": []
+  },
+  "typo": {
+    "required": [["Customer Name appears"]],
+    "forbidden": []
+  },
+  "workload2": {
+    "required": [["Permission 1 allows access"], ["Permission 2 allows access"]],
+    "forbidden": []
+  },
+  "workload30": {
+    "required": [
+      ["Permission 1 allows access"],
+      ["Permission 2 allows access"],
+      ["Permission 3 allows access"],
+      ["Permission 4 allows access"],
+      ["Permission 5 allows access"],
+      ["Permission 6 allows access"],
+      ["Permission 7 allows access"],
+      ["Permission 8 allows access"],
+      ["Permission 9 allows access"],
+      ["Permission 10 allows access"],
+      ["Permission 11 allows access"],
+      ["Permission 12 allows access"],
+      ["Permission 13 allows access"],
+      ["Permission 14 allows access"],
+      ["Permission 15 allows access"],
+      ["Report 16 shows totals"],
+      ["Report 17 shows totals"],
+      ["Report 18 shows totals"],
+      ["Report 19 shows totals"],
+      ["Report 20 shows totals"],
+      ["Report 21 shows totals"],
+      ["Report 22 shows totals"],
+      ["Report 23 shows totals"],
+      ["Report 24 shows totals"],
+      ["Report 25 shows totals"],
+      ["Report 26 shows totals"],
+      ["Report 27 shows totals"],
+      ["Report 28 shows totals"],
+      ["Report 29 shows totals"],
+      ["Report 30 shows totals"]
+    ],
+    "forbidden": []
+  },
+  "observebody": {
+    "required": [["One confirmation email"]],
+    "forbidden": ["currently receive"]
+  },
+  "observepr": {
+    "required": [["One confirmation email"]],
+    "forbidden": ["currently receive"]
+  },
+  "observereview": {
+    "required": [["One confirmation email"]],
+    "forbidden": ["currently receive"]
+  },
+  "partial": {
+    "required": [["Title persists"], ["Viewers cannot edit"]],
+    "forbidden": []
+  },
+  "serviceok": {
+    "required": [["Cancellation confirmed"]],
+    "forbidden": ["refund"]
+  },
+  "servicedenied": {
+    "required": [["Cancellation confirmed"]],
+    "forbidden": ["refund"]
+  }
+}

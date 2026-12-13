@@ -66,7 +66,7 @@ Build a benchmark with held-out stories and bugs spanning a read-only site, an a
 
 Start with a manually reviewed pilot and record the baseline before setting speed or cost targets. Partition by app and ticket difficulty. Report denominators, including rejected and blocked tickets, so the system cannot improve its score by ignoring hard cases.
 
-- **Completeness** = completed tickets with independently executed specs / completed tickets. Enforce 100%. Also publish completed / all accepted obligations and blocked age.
+- **Completeness** = completed tickets with executed assertions and retained required evidence / completed tickets. Enforce 100%. Also publish completed / all accepted obligations and blocked age.
 - **Behavior coverage** = required claims with reviewed assertions and execution evidence / all required claims. Show unresolved claims individually.
 - **Defect sensitivity** = known faults caught at the intended checkpoint / relevant seeded faults. A timeout in setup earns no credit.
 - **False alarms** = failures adjudicated as test defects / adjudicated failures. Track inconclusive infrastructure runs separately.

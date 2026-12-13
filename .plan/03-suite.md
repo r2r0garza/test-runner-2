@@ -44,14 +44,14 @@ Tracker and AI provider routing belong to phases 004 and 005. Profile loading ch
 3. Keep an app map of verified paths and their provenance. Revalidate on use. A candidate selector matching two elements is a request for context, never permission to click the first.
 4. When browser discovery stalls, accept a user-recorded journey with secrets removed. Convert it into a readable draft with explicit assertions. A recording documents actions. It cannot decide what the user should have seen.
 
-## A spec is a promise with a stable address
+## Tests and durable evidence
 
-One file per canonical ticket, one or more named tests per file. Include stable claim IDs in titles or annotations. Store the sanitized intent next to the suite. Generate the reverse index from calls and metadata. Keep sensitive ticket content in access-controlled storage.
+Use [automation selection](009-Spec-generation.md#automation-selection) to choose existing, extended, new or temporary checks. Link the ticket to the exact assertions and retained evidence. Permanent files may serve several tickets. Include stable claim IDs in titles or annotations. Store the sanitized intent next to the suite. Generate the reverse index from calls and metadata. Keep sensitive ticket content in access-controlled storage.
 
 - A story with AC1–AC4 can have several tests for AC2. The review must show each required assertion, including negative cases and role boundaries. A linked file alone is insufficient.
-- A duplicate ticket imports a shared scenario and registers its own named test. Never import another spec for side effects. Both files must run alone. A deliberate full-suite deduplication mode may reuse evidence only for identical inputs and must label that reuse.
-- A bug gets the shortest reliable reproducer plus the expected correct behavior. Preserve a reported failing build if available. A story gets the user journey plus the most consequential counterexample. Add boundaries where they alter the decision.
-- If a ticket is blocked, reserve the file path and preserve the contract and missing prerequisite. Never fabricate a passing placeholder. No ticket reaches “worked and complete” until its own real spec exists, is collected and executes. A genuinely unobservable issue remains open for a decision.
+- An already covered ticket can select and rerun an existing test directly. Avoid duplicate wrappers and imports of specs for side effects.
+- A bug gets the shortest reliable reproducer plus the expected correct behavior. Preserve a reported failing build if available. A story gets its required journey and any evidenced shared-path checks.
+- If a ticket is blocked, preserve the contract and missing prerequisite. Never fabricate a passing placeholder. Completion requires real execution and retained assertion evidence for every required behavior. A genuinely unobservable issue remains open for a decision.
 
 Example coverage ledger for the miniature:
 
@@ -69,6 +69,8 @@ Start inline. Extract when two journeys share a meaningful action, or earlier wh
 For example, the first search test needs three lines. The second needs the same three. The author asks for a search capability with a Page and literal string, expected navigation, allowed side effects and a list of callers. The coordinator searches names, signatures and behavior examples. It finds [this action](example/support/library.ts) or starts a helper session.
 
 A helper proposal must include the smallest typed API, observed selectors, preconditions, side effects, cleanup, one successful call and a failure case. Run its focused checks and every dependent spec before acceptance. If two authors propose it concurrently, reconcile the first accepted version and regenerate the second caller. Keep helpers inside the app until reuse across applications is demonstrated.
+
+For [ticket verification](01-intake.md#full-ticket-verification-and-targeted-regression), include every ticket behavior and only path-linked regressions. Apply the broader selection rules below to suite maintenance and CI.
 
 Keep a generated dependency graph from imports plus explicitly declared dynamic fixtures. Unknown dynamic dependencies widen selection to the whole suite. Changing a helper triggers all transitive callers. Changing a contract triggers its ticket. Changing global config, auth, data lifecycle or an unmapped route triggers the full relevant project. Run a periodic full suite to detect selection misses.
 
@@ -100,7 +102,7 @@ Keep a generated dependency graph from imports plus explicitly declared dynamic 
 
 ### Failure is a useful deliverable
 
-A run packet contains a copyable replay command, spec and build digests, fixture seed, project, claim ID, expected and observed result, first failing step, last good run, redacted screenshot and restricted trace link. Group related failures by first broken prerequisite while retaining all affected ticket IDs.
+A run packet contains a replay command when the test is retained, a [private evidence reference](010-Verification.md#temporary-verification-evidence) for temporary runs, spec and build digests, fixture seed, project, claim ID, expected and observed result, first failing step, last good run, redacted screenshot and restricted trace link. Group related failures by first broken prerequisite while retaining all affected ticket IDs.
 
 For confirmed open defects, store an owner, exact failing assertion signature, review date and issue link outside the spec. Run these specs unchanged in a separate lane. Unexpected success requests removal from that lane. A different failure or expired exception demands triage. The dashboard must show genuine failures, skipped work and incomplete evidence separately.
 

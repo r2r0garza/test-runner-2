@@ -1,0 +1,12 @@
+{
+  "files": {
+    "tests/engine/analyst-controls.ts": "f76ae63c1042130edf165ddb6a29fc92ceadfd3fb9a15a226bd1d3d542576b2e",
+    "tests/engine/analyst-controls.test.ts": "96770cdd8aa93a3e4af1976fd905a7ab090b8d842f173792adc9fb92e91de601",
+    "tests/engine/analyst-evaluation.ts": "663647c1b2eb09e659faaa444f97a5ff1a57996962d467626a9ffe70e4e293ce",
+    "tests/fixtures/analyst/v2/manifest.json": "69ebbad20fbf7373ca1df1b703d7a5c9c803cf0e63580edaa9064daa015c96bf",
+    "tests/fixtures/analyst/v2/codex-baseline.json": "d5791d1c313d2d6ba41b6748f25e34cfdb6e887d65f43ea837218ea9583a048c",
+    "tests/fixtures/analyst/v2/blind-review.json": "2525fcaadbc5d89e94b98181011ef61fa24e6d52a803848ef6a1cc4bb70ea819"
+  },
+  "report": "4e6c2eef4d2432eb399579aacb49ca295728bf1d8bd35e63fbe212771b2950c8",
+  "controls": "2f520bfc6c6abf56437e9f29a45514f04db4d7d13b0bc711000166ef0296d7d2"
+}

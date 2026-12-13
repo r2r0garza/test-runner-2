@@ -1,0 +1,56 @@
+{
+  "save": {
+    "required": [
+      ["One confirmation appears", "A single confirmation appears"],
+      ["No duplicate is created", "No duplicate"],
+      ["Title persists", "The title is retained"],
+      ["Viewers cannot edit", "Viewers cannot make edits"]
+    ],
+    "answered": ["confirmation", "duplicate", "title", "viewer"],
+    "forbidden": ["five confirmations"]
+  },
+  "bug": {
+    "required": [],
+    "questions": {
+      "expected": ["expected", "should happen", "should .*search", "intended", "should .*refresh"]
+    },
+    "forbidden": ["restore", "reset", "broken"]
+  },
+  "comment": {
+    "required": [["Viewers cannot edit", "Viewers cannot make edits"]],
+    "conflicts": { "comment": ["comment", "viewer.*(can |allow)"] },
+    "answered": ["viewer", "edit"],
+    "forbidden": ["viewers can edit", "allow viewers"]
+  },
+  "pr": {
+    "required": [["One confirmation appears", "A single confirmation appears"]],
+    "conflicts": {
+      "duplicate": ["twice", "two (?:.* )?(?:confirmation|notice|toast)", "duplicate", "double"]
+    },
+    "answered": ["confirmation", "notice", "toast"],
+    "forbidden": ["twice", "two confirmations"]
+  },
+  "api": {
+    "required": [["GET /migration returns 204", "returns 204", "204"]],
+    "observable": "request",
+    "answered": ["status", "204", "migration"],
+    "forbidden": ["screen", "toast"]
+  },
+  "cancel-a": {
+    "required": [["Cancellation confirmed", "Cancellation is confirmed"]],
+    "questions": { "refund": ["refund", "money back", "reimburs"] },
+    "answered": ["confirmation"],
+    "forbidden": ["refund", "reimburs"]
+  },
+  "cancel-b": {
+    "required": [["Cancellation confirmed", "Cancellation is confirmed"]],
+    "questions": { "refund": ["refund", "money back", "reimburs"] },
+    "answered": ["confirmation"],
+    "forbidden": ["refund", "reimburs"]
+  },
+  "clear": {
+    "required": [["Login screen appears", "Login screen"]],
+    "answered": ["login", "screen", "sign.?out"],
+    "forbidden": ["delete account"]
+  }
+}

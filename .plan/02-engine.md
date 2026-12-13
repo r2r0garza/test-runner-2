@@ -46,15 +46,15 @@ Each plugin declares protocol version, capabilities and a compatibility probe. R
 
 | Stage | Durable output | Exit check |
 |---|---|---|
-| Register | Ticket identity and spec obligation | Unique path and owner assigned |
+| Register | Ticket identity and verification obligation | Unique obligation and owner assigned |
 | Capture | Snapshot and access gaps | Required evidence available or explicitly unresolved |
 | Interpret | Behavior contract and coverage plan | Every requirement mapped, conflicts routed |
 | Discover | Observed routes, locators, roles, data prerequisites | Each planned action supported or blocked |
-| Author | Candidate patch, helper dependencies, baseline file hashes | Changes confined to allowed files |
+| Author | Test selection, optional patch or temporary bundle, dependencies and hashes | Claims mapped and writes confined to allowed files |
 | Check | Type-check, lint, test inventory and isolated run bundle | Exact expected test IDs collected, no skips |
 | Prove | Per-project attempts, failure anchors, build IDs and cleanup receipts | Evidence meets lane-specific rules |
 | Review | Contract diff, test diff, run evidence and decision | Inputs still current and review recorded |
-| Promote | Atomic file update and ticket-to-test index | Entry point replayed from clean checkout |
+| Promote | Ticket-to-evidence index and any approved file changes | Evidence persisted before cleanup, permanent changes replayed from clean checkout |
 
 Each stage can stop as **needs decision**, **needs access**, **needs environment**, **budget exhausted** or **failed**. Resume from the earliest invalidated input. Store independent axes for authoring state, execution verdict and publication. A confirmed defect can have an accepted spec, a failing verdict and no external publication.
 

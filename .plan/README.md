@@ -41,7 +41,7 @@ Change         1 new spec  ·  reused search(page, title)  ·  0 helper edits
 Decision       accept spec  /  correct requirement  /  request more evidence
 ```
 
-If the bug still exists, keep the reproducer red and runnable in a separate known-failure lane. If evidence is missing, show the smallest question that changes the test. Never train the system to turn everything green.
+If the bug still exists, keep the reproducer red and runnable in a separate known-failure lane. Resolve [open questions from evidence](01-intake.md#resolve-questions-without-user-input) automatically. Report remaining gaps and continue independent work. Never train the system to turn everything green.
 
 ## The design in one picture
 
@@ -73,6 +73,6 @@ A deterministic coordinator owns state, access, budgets and verdicts. Optional A
 
 ## Three product decisions I'd protect
 
-- **One durable entry point per ticket.** Every accepted work item must leave a discoverable, independently runnable spec. Similar tickets can import the same scenario. A lack of testable behavior stays visible as unfinished work.
+- **Durable evidence for every ticket.** Reuse, extend or create maintainable tests where appropriate. A [temporary verification](010-Verification.md#temporary-verification-evidence) can satisfy a one-off need without adding a permanent spec. A lack of testable behavior stays visible as unfinished work.
 - **Separate the claim from the implementation.** A PR helps locate a change. A stakeholder-approved requirement determines what should happen. A test that merely copies the current page can preserve a defect forever.
 - **Spend AI on uncertainty.** If a ticket already has an unchanged contract, replay immediately. If an app already has a good login fixture, use it. A clean replay should cost zero model calls and zero tracker calls.

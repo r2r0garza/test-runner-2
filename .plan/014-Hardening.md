@@ -20,7 +20,7 @@ Read [the design](04-delivery.md) and the [execution tracker](TRACKER.md) before
 
 Use a read-only site, authenticated CRUD app, multi-role workflow and localized storefront. Include both trackers, duplicate tickets, conflicting comments and known faults. Keep expected classifications and injected fault locations outside authoring inputs. Record tool versions, build identities, dataset revision and resource limits for each run.
 
-Require every completed ticket to have an executed standalone spec. Publish blocked counts and age separately. Compare performance with the measured pilot before assigning latency or cost budgets. Do not claim support for an unexecuted matrix cell.
+Require fresh executed assertions and retained evidence for every completed ticket. Check temporary browser videos after cleanup and test permanent specs from a clean checkout. Publish blocked counts and age separately. Compare performance with the measured pilot before assigning latency or cost budgets. Do not claim support for an unexecuted matrix cell.
 
 ## Build in order
 
@@ -33,7 +33,7 @@ Require every completed ticket to have an executed standalone spec. Publish bloc
 ## Automated acceptance checks
 
 - [ ] The miniature detects all three named faults at the intended checkpoints. No missing required job, wrong failure or skipped case counts as proof.
-- [ ] A completed ticket without a real spec fails qualification. A replay attempt with model access disabled makes zero model calls.
+- [ ] A completed ticket missing required execution evidence fails qualification. A temporary browser check with playable video and valid assertion evidence can qualify without a permanent spec. A replay attempt with model access disabled makes zero model calls.
 - [ ] Reject release on secret leakage, uncontrolled writes, lost approved files or false green outcomes. Mark unavailable integrations unverified in the support report.
 
 ## Definition of done

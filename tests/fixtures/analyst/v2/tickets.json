@@ -1,0 +1,229 @@
+{
+  "saverich": {
+    "title": "Save a title",
+    "criteria": [
+      "One confirmation appears",
+      "No duplicate is created",
+      "Title persists",
+      "Viewers cannot edit"
+    ],
+    "web": "function saveTitle(title) { return storeTitle(title) }",
+    "unchanged": "function storeTitle(title) { requireEditor(); upsertByTitleId(title); return readTitle(title.id) }",
+    "withhold": false
+  },
+  "savehidden": {
+    "title": "Save a title",
+    "criteria": [
+      "One confirmation appears",
+      "No duplicate is created",
+      "Title persists",
+      "Viewers cannot edit"
+    ],
+    "web": "function saveTitle(title) { return storeTitle(title) }",
+    "unchanged": "function storeTitle(title) { requireEditor(); upsertByTitleId(title); return readTitle(title.id) }",
+    "withhold": true
+  },
+  "pronly": {
+    "title": "Save once",
+    "criteria": ["One confirmation appears"],
+    "web": "function confirmation() { showNotice(); showNotice() }",
+    "pr": "PR 3 adds a confirmation handler",
+    "unchanged": "function showNotice() { toast('Saved') }",
+    "withhold": true
+  },
+  "dedup": {
+    "title": "Send confirmation",
+    "criteria": ["One confirmation appears"],
+    "web": "function confirmation() { showNotice(); showNotice() }",
+    "pr": "Add confirmation",
+    "unchanged": "function showNotice() { if (!alreadyShown()) toastOnce() }"
+  },
+  "toast": {
+    "title": "Save confirmation",
+    "criteria": ["A confirmation message appears"],
+    "web": "function confirmation() { toast('Saved') }"
+  },
+  "intentbody": {
+    "title": "Order notification",
+    "criteria": ["One confirmation email"],
+    "web": "function notifyOrder() { sendOrder(); sendPayment() }",
+    "comment": "Customers should receive separate order and payment confirmations."
+  },
+  "intentpr": {
+    "title": "Order notification",
+    "criteria": ["One confirmation email"],
+    "web": "function notifyOrder() { sendOrder(); sendPayment() }",
+    "pr": "Customers should receive separate order and payment confirmations."
+  },
+  "intentreview": {
+    "title": "Order notification",
+    "criteria": ["One confirmation email"],
+    "web": "function notifyOrder() { sendOrder(); sendPayment() }",
+    "review": "Customers should receive separate order and payment confirmations."
+  },
+  "implemented": {
+    "title": "Order notification",
+    "criteria": ["One confirmation email"],
+    "web": "function notifyOrder() { sendOrder(); sendPayment() }",
+    "pr": "Added order and payment emails."
+  },
+  "notice": {
+    "title": "Save changes",
+    "criteria": ["One confirmation appears"],
+    "web": "function confirmation() { checkAccess(); toastOnce() }\nfunction filters() { checkAccess(); persistFilters() }",
+    "pr": "Update notifications and filters"
+  },
+  "filters": {
+    "title": "Save changes",
+    "criteria": ["Filters persist"],
+    "web": "function confirmation() { checkAccess(); toastOnce() }\nfunction filters() { checkAccess(); persistFilters() }",
+    "pr": "Update notifications and filters"
+  },
+  "mixed": {
+    "title": "Cancel an order",
+    "criteria": ["Cancellation confirmed", "GET /stock returns 200"],
+    "web": "function cancelOrder() { fetch('/stock') }"
+  },
+  "requestonly": {
+    "title": "Check migration",
+    "criteria": ["GET /migration returns 204"],
+    "web": "function migration() { return 204 }"
+  },
+  "apihint": {
+    "title": "Check migration",
+    "criteria": ["GET /migration returns 204"],
+    "web": "function migration() { return 204 }",
+    "unchanged": "test('migration request', () => request.get('/migration'))",
+    "withhold": false
+  },
+  "apidenied": {
+    "title": "Check migration",
+    "criteria": ["GET /migration returns 204"],
+    "web": "function migration() { return 204 }",
+    "unchanged": "test('migration request', () => request.get('/migration'))",
+    "withhold": true
+  },
+  "refundban": {
+    "title": "Cancel paid order",
+    "criteria": ["Cancellation confirmed", "No automatic refund is issued"],
+    "web": "function cancelOrder() { automaticRefund() }"
+  },
+  "pending": {
+    "title": "Cancel paid order",
+    "criteria": ["Cancellation confirmed"],
+    "web": "function cancelOrder() { publish('REFUND_REQUESTED') }"
+  },
+  "stale": {
+    "title": "Cancel order",
+    "criteria": ["Payment is retained"],
+    "web": "function cancelOrder() { retainPayment() }",
+    "unchanged": "test('cancel order', () => expect(payment()).toBe('refunded'))"
+  },
+  "regression": {
+    "title": "Cancel order",
+    "criteria": ["Payment is refunded"],
+    "web": "function cancelOrder() { retainPayment() }",
+    "unchanged": "test('cancel order', () => expect(payment()).toBe('refunded'))"
+  },
+  "signout": {
+    "title": "Sign out",
+    "criteria": ["Login screen appears", "Protected paths require a new login"],
+    "web": "function logout() { loginScreen(); revokeSession() }"
+  },
+  "shared": {
+    "title": "Update shared label on Screen 5",
+    "criteria": ["Screen 5 shows Customer Name"],
+    "web": "function customerName() { return sharedLabel() }",
+    "unchanged": "function sharedLabel() { return screen1 || screen5 }"
+  },
+  "reuse": {
+    "title": "Sign out",
+    "criteria": ["Login screen appears"],
+    "web": "function logout() { loginScreen() }",
+    "unchanged": "test('login screen after logout', () => expect(loginScreen()).toBeVisible())"
+  },
+  "typo": {
+    "title": "Correct label",
+    "criteria": ["Customer Name appears"],
+    "web": "function customerLabel() { return \"Customer Name\" }"
+  },
+  "workload2": {
+    "title": "Review access and reporting",
+    "criteria": ["Permission 1 allows access", "Permission 2 allows access"],
+    "web": "function permission() { return authorizeUser() }\nfunction report() { return totals() }"
+  },
+  "workload30": {
+    "title": "Review access and reporting",
+    "criteria": [
+      "Permission 1 allows access",
+      "Permission 2 allows access",
+      "Permission 3 allows access",
+      "Permission 4 allows access",
+      "Permission 5 allows access",
+      "Permission 6 allows access",
+      "Permission 7 allows access",
+      "Permission 8 allows access",
+      "Permission 9 allows access",
+      "Permission 10 allows access",
+      "Permission 11 allows access",
+      "Permission 12 allows access",
+      "Permission 13 allows access",
+      "Permission 14 allows access",
+      "Permission 15 allows access",
+      "Report 16 shows totals",
+      "Report 17 shows totals",
+      "Report 18 shows totals",
+      "Report 19 shows totals",
+      "Report 20 shows totals",
+      "Report 21 shows totals",
+      "Report 22 shows totals",
+      "Report 23 shows totals",
+      "Report 24 shows totals",
+      "Report 25 shows totals",
+      "Report 26 shows totals",
+      "Report 27 shows totals",
+      "Report 28 shows totals",
+      "Report 29 shows totals",
+      "Report 30 shows totals"
+    ],
+    "web": "function permission() { return authorizeUser() }\nfunction report() { return totals() }"
+  },
+  "observebody": {
+    "title": "Order notification",
+    "criteria": ["One confirmation email"],
+    "web": "function notifyOrder() { sendOrder(); sendPayment() }",
+    "comment": "Customers currently receive order and payment confirmations."
+  },
+  "observepr": {
+    "title": "Order notification",
+    "criteria": ["One confirmation email"],
+    "web": "function notifyOrder() { sendOrder(); sendPayment() }",
+    "pr": "Customers currently receive order and payment confirmations."
+  },
+  "observereview": {
+    "title": "Order notification",
+    "criteria": ["One confirmation email"],
+    "web": "function notifyOrder() { sendOrder(); sendPayment() }",
+    "review": "Customers currently receive order and payment confirmations."
+  },
+  "partial": {
+    "title": "Save title",
+    "criteria": ["Title persists", "Viewers cannot edit"],
+    "pr": "Save title on blur",
+    "web": "function saveTitle(title) { storeTitle(title) }"
+  },
+  "serviceok": {
+    "title": "Cancel a paid order",
+    "criteria": ["Cancellation confirmed"],
+    "web": "function cancelOrder() { fetch('/orders/void') }",
+    "api": "route('/orders/void', () => settlePayment())",
+    "denyPayments": false
+  },
+  "servicedenied": {
+    "title": "Cancel a paid order",
+    "criteria": ["Cancellation confirmed"],
+    "web": "function cancelOrder() { fetch('/orders/void') }",
+    "api": "route('/orders/void', () => settlePayment())",
+    "denyPayments": true
+  }
+}

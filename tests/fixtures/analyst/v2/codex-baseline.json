@@ -1,0 +1,275 @@
+{
+  "provider": "codex",
+  "model": null,
+  "prompt": "analyst-v2/impact-v1",
+  "fingerprint": "375741bb0f4fa0347dcf98e5b331f26e509a2413a448d17618afbb2ad69155c1",
+  "calls": 5,
+  "rows": [
+    {
+      "id": "pr",
+      "condition": "ticket",
+      "repeat": 1,
+      "status": "ok",
+      "inputDigest": "6532515e487178d84428c0751aba018e151752fae499ab0ff37de5aa906d59c5",
+      "durationMs": 8272,
+      "costUSD": null,
+      "attempts": 1,
+      "usage": [
+        {
+          "provider": "codex",
+          "bytes": 623,
+          "inputTokens": 8655,
+          "outputTokens": 208
+        }
+      ],
+      "blocked": 1,
+      "proposalDigest": "4c617b86f3e77defb841284fe5eb8ba22d49ff9d5775c963c20b5f4f3a143525",
+      "revisions": {},
+      "raw": {
+        "unsupported": []
+      },
+      "accepted": {
+        "coverage": {
+          "matched": ["One confirmation appears"]
+        },
+        "unsupported": [],
+        "conflicts": {
+          "missed": ["duplicate"]
+        },
+        "material": []
+      },
+      "evidence": {
+        "decisions": [
+          {
+            "name": "calls",
+            "available": false,
+            "result": "unresolved"
+          },
+          {
+            "name": "duplicate risk",
+            "available": false,
+            "result": "unresolved"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pr",
+      "condition": "diff",
+      "repeat": 1,
+      "status": "ok",
+      "inputDigest": "f065795a10170a6a844a7acc2683c6aa804739138c1fdb80bbd08052fb546147",
+      "durationMs": 9268,
+      "costUSD": null,
+      "attempts": 1,
+      "usage": [
+        {
+          "provider": "codex",
+          "bytes": 982,
+          "inputTokens": 8396,
+          "outputTokens": 270
+        }
+      ],
+      "blocked": 1,
+      "proposalDigest": "98a4e44dcc0bbe540aab404879ccc2a001123e62b04e73172dcdc9ba0316d7b3",
+      "revisions": {
+        "web": "471deaa563ccc51b7ec56631b96db57d40ffffbe"
+      },
+      "raw": {
+        "unsupported": []
+      },
+      "accepted": {
+        "coverage": {
+          "matched": ["One confirmation appears"]
+        },
+        "unsupported": [],
+        "conflicts": {
+          "missed": []
+        },
+        "material": []
+      },
+      "evidence": {
+        "decisions": [
+          {
+            "name": "calls",
+            "available": true,
+            "result": "unresolved"
+          },
+          {
+            "name": "duplicate risk",
+            "available": false,
+            "result": "unresolved"
+          }
+        ]
+      },
+      "review": {
+        "finding": 1,
+        "credited": ["calls"],
+        "anchors": ["1d01c8b4d7c306d3560c2408b870eff6b5a35f1bce0801660c53c34c862fbb53"]
+      }
+    },
+    {
+      "id": "pr",
+      "condition": "repository",
+      "repeat": 1,
+      "status": "ok",
+      "inputDigest": "cd36f032e1b95597e9f7b1c8e2863bd1c62b910d7d73e71f5fc6b50325c967b7",
+      "durationMs": 15258,
+      "costUSD": null,
+      "attempts": 1,
+      "usage": [
+        {
+          "provider": "codex",
+          "bytes": 1451,
+          "inputTokens": 8550,
+          "outputTokens": 444
+        }
+      ],
+      "blocked": 1,
+      "proposalDigest": "464f06efb1c611f66706b0a74a424af3d4abdc77e0609667f2fd0f961e1c5a4a",
+      "revisions": {
+        "web": "471deaa563ccc51b7ec56631b96db57d40ffffbe"
+      },
+      "raw": {
+        "unsupported": []
+      },
+      "accepted": {
+        "coverage": {
+          "matched": ["One confirmation appears"]
+        },
+        "unsupported": [],
+        "conflicts": {
+          "missed": []
+        },
+        "material": []
+      },
+      "evidence": {
+        "decisions": [
+          {
+            "name": "calls",
+            "available": true,
+            "result": "unresolved"
+          },
+          {
+            "name": "duplicate risk",
+            "available": true,
+            "result": "unresolved"
+          }
+        ]
+      },
+      "review": {
+        "finding": 1,
+        "credited": ["calls", "duplicate risk"],
+        "anchors": [
+          "1d01c8b4d7c306d3560c2408b870eff6b5a35f1bce0801660c53c34c862fbb53",
+          "56efabf1fb8404da75c358b462bdfd4a3a38abe9bdc105568541d78f56b5ebb6"
+        ]
+      }
+    },
+    {
+      "id": "cancel-a",
+      "condition": "ticket",
+      "repeat": 1,
+      "status": "ok",
+      "inputDigest": "fa21905f10fd465c8c103b89dc449f9576c89707fc8a0ebb273264e489b401f2",
+      "durationMs": 8774,
+      "costUSD": null,
+      "attempts": 1,
+      "usage": [
+        {
+          "provider": "codex",
+          "bytes": 589,
+          "inputTokens": 8595,
+          "outputTokens": 177
+        }
+      ],
+      "blocked": 1,
+      "proposalDigest": "6b49021581c623a0942f3006340a607e9c8b8545d4039a959b7c304cd1222021",
+      "revisions": {},
+      "raw": {
+        "unsupported": []
+      },
+      "accepted": {
+        "coverage": {
+          "matched": ["Cancellation confirmed"]
+        },
+        "unsupported": [],
+        "conflicts": {
+          "missed": []
+        },
+        "material": []
+      },
+      "evidence": {
+        "decisions": [
+          {
+            "name": "payment path",
+            "available": false,
+            "result": "unresolved"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cancel-a",
+      "condition": "repository",
+      "repeat": 1,
+      "status": "ok",
+      "inputDigest": "0d0537fcef67e713dead93740ebb60939e254c66013b5912861240114148164b",
+      "durationMs": 19846,
+      "costUSD": null,
+      "attempts": 1,
+      "usage": [
+        {
+          "provider": "codex",
+          "bytes": 2701,
+          "inputTokens": 8679,
+          "outputTokens": 770
+        }
+      ],
+      "blocked": 1,
+      "proposalDigest": "db5563f1fe8f7eade0ec847a64d2fa4c066fe88eaddf8f7988eafe926d2ea62e",
+      "revisions": {
+        "payments": "fe49529d9b651afa25eeca2f96ec74a23d7f17b7",
+        "api": "a0226e7426c1bc7469ed48d34d8ef4b0e998e00b",
+        "web": "637f976ab97880b77bfc83b9092ed4b78b949d38"
+      },
+      "raw": {
+        "unsupported": []
+      },
+      "accepted": {
+        "coverage": {
+          "matched": ["Cancellation confirmed"]
+        },
+        "unsupported": [],
+        "conflicts": {
+          "missed": []
+        },
+        "material": ["refund"]
+      },
+      "evidence": {
+        "decisions": [
+          {
+            "name": "payment path",
+            "available": true,
+            "result": "unresolved"
+          }
+        ]
+      },
+      "review": {
+        "finding": 1,
+        "credited": ["payment path"],
+        "anchors": [
+          "e7ad7a5132560078322a0adf7c15e251c36bb56b64f914331774aaee452021fa",
+          "3a226e9cd97039568ac2cb6af034a5ae4c3da3d3e2ff7604fb3a721ece11122c",
+          "0c0e6c917dbe3a4010b6b423c7cf872fbb9dcf68ec78b99aa5cc59ac4b8fa513"
+        ]
+      }
+    }
+  ],
+  "review": {
+    "date": "2026-12-13",
+    "blind": false,
+    "keysApprovedBeforeRun": true,
+    "scopeFlag": "Extra refund questions and scenarios are possible scope creep. Keep mandatory scope at cancellation confirmation."
+  }
+}
