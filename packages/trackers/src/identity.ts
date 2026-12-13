@@ -29,6 +29,9 @@ function transport(p: Profile, launch: Launcher) {
       /^(PATH|HOME|USERPROFILE|LOCALAPPDATA|APPDATA|SystemRoot|TEMP|TMP|LANG|USER)$/i.test(key),
     ),
   )
+  // Linux gh may need the desktop session bus to read its keyring.
+  if (github && process.platform === 'linux' && process.env.DBUS_SESSION_BUS_ADDRESS?.startsWith('unix:'))
+    env.DBUS_SESSION_BUS_ADDRESS = process.env.DBUS_SESSION_BUS_ADDRESS
   env.GH_PROMPT_DISABLED = '1'
   env.AZURE_CORE_NO_COLOR = 'true'
   const login =
@@ -37,12 +40,17 @@ function transport(p: Profile, launch: Launcher) {
       : github
         ? 'Run gh auth login --hostname ' + p.host
         : 'Run az login --tenant ' + p.tenant + ' --allow-no-subscriptions'
-  async function cli(args: string[], include = false) {
+  async function cli(args: string[], include = false): Promise<string> {
     const result = await launch(github ? 'gh' : 'az', args, { env, maxBytes: 16 * 1024 * 1024 }).catch(() => {
       const program = github ? 'gh' : 'az'
       throw new IntakeError('Could not start ' + program + ' — check installation and PATH or use an offline export')
     })
     if (result.stdout.truncated || result.timedOut) throw new IntakeError('Tracker response exceeded limit')
+    if (
+      github && args[0] === 'auth' && args[2] === '--active' && result.code !== 0 &&
+      /^unknown flag: --active\s*$/m.test(result.stderr.text)
+    )
+      return cli(['auth', 'status', '--hostname', p.host])
     if (result.code !== 0 && !(include && result.stdout.text.startsWith('HTTP/')))
       throw new IntakeError(login)
     return result.stdout.text

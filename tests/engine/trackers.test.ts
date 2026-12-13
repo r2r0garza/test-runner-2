@@ -364,6 +364,31 @@ test(
   },
 )
 
+test('legacy gh retries only an unsupported --active flag and still pins the principal', { skip: !!process.env.CI }, async () => {
+  const calls: string[][] = []
+  const probe = (message: string) => connect(Profile.parse(gh), undefined, async (program, args) => {
+    calls.push(args)
+    assert.equal(program, 'gh')
+    assert.equal(args[args.indexOf('--hostname') + 1], 'github.com')
+    const failed = args.includes('--active')
+    return {
+      code: failed ? 1 : 0,
+      timedOut: false,
+      stdout: { text: args[0] === 'api' ? 'HTTP/2.0 200 OK\r\n\r\n{"id":8}' : '', truncated: false },
+      stderr: { text: failed ? message : '', truncated: false },
+    }
+  })
+  await assert.rejects(probe('unknown flag: --active\n\nUsage: gh auth status [flags]'), /principal mismatch/)
+  assert.deepEqual(calls, [
+    ['auth', 'status', '--active', '--hostname', 'github.com'],
+    ['auth', 'status', '--hostname', 'github.com'],
+    ['api', '--hostname', 'github.com', '--include', 'user'],
+  ])
+  calls.length = 0
+  await assert.rejects(probe('Invalid credentials'), /gh auth login/)
+  assert.equal(calls.length, 1)
+})
+
 test('scoped search freezes IDs, refuses foreign URLs and records a text boundary', async () => {
   const calls: string[] = []
   const provider = tracker(gh, async (path) => {
