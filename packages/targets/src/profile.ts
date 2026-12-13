@@ -13,7 +13,11 @@ export function resolveURL(config: TargetConfig, path = config.baseURL) {
 }
 
 export function loadProfile(root: string) {
-  const profile = TargetProfile.parse(JSON.parse(readFileSync(workspacePath(root, 'testing/project.json'), 'utf8')))
+  return validateProfile(root, JSON.parse(readFileSync(workspacePath(root, 'testing/project.json'), 'utf8')))
+}
+
+export function validateProfile(root: string, input: unknown) {
+  const profile = TargetProfile.parse(input)
   for (const config of Object.values(profile.targets)) {
     resolveURL(config)
     resolveURL(config, config.control)

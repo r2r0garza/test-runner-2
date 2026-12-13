@@ -22,3 +22,5 @@ export type Diagnostic = z.infer<typeof Diagnostic>
 export * from './run.js'
 export * from './session.js'
 export * from './behavior.js'
+export * from './workspace.js'
+export * from './repository.js'

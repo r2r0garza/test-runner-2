@@ -1,10 +1,11 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { Journal } from '@tickettest/core'
+import { connection, type AppContext } from './workspace.js'
 import { Profile } from '@tickettest/contracts'
 import { exportFile, fileTracker, intake, tracker, IntakeError } from '@tickettest/trackers'
 
-export async function tickets(command: string, root: string, args: string[]) {
+export async function tickets(command: string, root: string, args: string[], context?: AppContext) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -16,7 +17,9 @@ export async function tickets(command: string, root: string, args: string[]) {
   })
   if (Boolean(values.file) === Boolean(values.tracker) || positionals.length !== (values.file ? 0 : 1))
     throw new IntakeError('Use --file export.json or --tracker profile.json <ticket>')
-  const profile = values.tracker ? Profile.parse(JSON.parse(readFileSync(values.tracker, 'utf8'))) : undefined
+  const profile = !values.tracker ? undefined : context
+    ? connection(context, values.tracker, positionals[0]!)
+    : Profile.parse(JSON.parse(readFileSync(values.tracker, 'utf8')))
   const provider = profile ? tracker(profile) : fileTracker(readFileSync(values.file!, 'utf8'))
   const input = positionals[0] ?? ''
   if (command === 'doctor') {

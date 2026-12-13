@@ -3,6 +3,7 @@ import { dirname } from 'node:path'
 import { parseArgs } from 'node:util'
 import { TargetProfile } from '@tickettest/contracts'
 import { atomicWrite, workspacePath } from '@tickettest/platform'
+import { teamRoot } from './workspace.js'
 
 export function init(args: string[]) {
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: {
@@ -11,6 +12,7 @@ export function init(args: string[]) {
   } })
   if (!values.target || positionals.length > 1) throw new Error()
   const root = positionals[0] ?? process.cwd()
+  if (teamRoot(root)) throw new Error()
   const url = new URL(values.target)
   const template = (path: string) => readFileSync(new URL('../templates/' + path, import.meta.url), 'utf8')
   const config = 'testing/project.json'

@@ -130,6 +130,8 @@ export function ado(p: Azure, fixture?: Request): Tracker {
       if (item.id !== ref.number || f['System.TeamProject'] !== p.project)
         throw new IntakeError('Project or item mismatch')
       const c = new Capture(ref, session)
+      for (const field of ['System.Tags', 'System.AreaPath'])
+        if (item.deniedFields?.includes(field)) c.gaps.push({ resource: 'field:' + field, reason: 'denied' })
       for (const [name, key] of Object.entries({ ...mapping, ...p.fields })) {
         const resource = 'field:' + key
         if (f[key] == null) {

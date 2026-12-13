@@ -16,6 +16,9 @@
       "path": "../../packages/platform"
     },
     {
+      "path": "../core"
+    },
+    {
       "path": "../runner"
     },
     {

@@ -27,7 +27,7 @@ Install the engine once. [Team Orange’s index](team-orange/testing/team.json) 
 
 ### Per-app configuration
 
-The examples describe the proposed format. Each app file owns its suite path, [003 target profile](003-Application-profiles.md), repository inventory and optional tracker routing rules. The team index contains no copies of those settings.
+The examples use version 1. Each app file owns its suite path, [003 target profile](003-Application-profiles.md), repository inventory and optional tracker routing rules. The team index contains no copies of those settings.
 
 - Resolve `suite` from the team workspace root. Validate that the app ID matches the filename and index entry. Reject path escapes, duplicate IDs, case collisions and overlapping suite roots.
 - Reuse the 003 fields for targets, roles, Playwright projects, aliases and publication. Pass those fields through the same validation as a standalone profile. Resolve fixtures and private identities relative to the suite. In team mode the app file supplies the profile directly. Do not require a second `testing/project.json`. Preserve standalone loading for existing suites and reject conflicting profiles during onboarding.
@@ -37,13 +37,13 @@ The examples describe the proposed format. Each app file owns its suite path, [0
 
 Resolve repository IDs through private local bindings. For App C, pin one commit and allow specific subtrees such as `apps/web`, `services/api` and `packages/shared`. A monorepo can contain several components without requiring a separate app or checkout per component. Never include unrelated directories by default.
 
-Proposed commands from the team workspace
+Run these commands from the team workspace after creating the suite directories and installing Playwright in each suite. Only use `--trusted-local` with reviewed suites. Omit spec paths to run the suite’s `tests/**/*.spec.*` files.
 
 ```sh
 tickettest doctor --app app-a
-tickettest replay --app app-a --against test
-tickettest replay --app app-b --against stage
-tickettest replay --app app-c --against dev
+tickettest replay --app app-a --trusted-local --against test
+tickettest replay --app app-b --trusted-local --against stage
+tickettest replay --app app-c --trusted-local --against dev
 ```
 
 For the initial release, select the app explicitly before resolving a ticket, target, identity, source path or session. `--app` selects the suite, `--against` selects that app's deployment and `--project` selects a Playwright project. Require explicit selection in a multi-app workspace. Reject unknown IDs, conflicting paths and mismatched profile IDs before any external call or write. Preserve existing single-suite and direct-path commands.
@@ -58,24 +58,111 @@ Preserve the initial 006 analysis before reading source. A finding records affec
 
 For example, a cancellation ticket may lead from a storefront action to an orders endpoint and a payment refund. If the ticket promises only cancellation, ask whether paid orders require an immediate refund. A refund call in the implementation is insufficient evidence to require one.
 
+## Local setup and review
+
+For explicit black-box intake, run `tickettest import --app app-a --file ticket.json`. Keep the suite free of a second `testing/project.json`. The suite owns `testing/identities.local.json` and any fixture modules. A team-wide lease prevents two suites from using the same account concurrently.
+
+For live team intake or optional routing, create a private `testing/trackers.local.json` at the **team root**. Each connection lists authorized [004 profiles](004-Ticket-providers.md). The sample below covers one GitHub repository. Replace the principal with the verified account ID and add a separate profile for each additional issue repository.
+
+```json
+{
+  "version": 1,
+  "profiles": {
+    "orange-github": [
+      { "provider": "github", "host": "github.com", "repository": "orange/a-web", "principal": "42" }
+    ]
+  }
+}
+```
+
+Use `tickettest work --file ticket.json --preview` for a single validated snapshot or `tickettest work https://github.com/orange/a-web/issues/17 --preview` for a live read. Omit `--preview` to register the selected obligations. Repeat `work` to reevaluate destinations on refresh. The result includes matching rules, repository hints and any changed destinations. Use `--app` for explicit selection. Explicit offline intake requires no tracker configuration.
+
+Source review is optional. Bind each approved checkout in **that suite’s** private `testing/repositories.local.json`. Keep both local files out of version control.
+
+```json
+{
+  "version": 1,
+  "repositories": {
+    "a-web": { "path": "/absolute/path/to/a-web", "share": false }
+  }
+}
+```
+
+A binding may include full 40-character Git commit IDs in `base`, `head` and `deployed`. Check the local checkout identity before binding it. The reader uses the requested head or, when omitted, the current commit. A missing requested head produces a gap. The deployed reference is independent of checkout and PR state. Sharing defaults to false.
+
+```ts
+import { selectApp } from '@tickettest/cli/workspace'
+import { impact, reconcile, saveContract } from '@tickettest/intelligence'
+
+const app = selectApp(process.cwd(), 'app-a')
+const policy = { ...reviewPolicy, workspace: app }
+const contract = reconcile(snapshot, analysis, policy, previous, decisions)
+saveContract(app.root, contract)
+const report = impact(app, contract)
+```
+
+Use the [006 review inputs](006-Ticket-intelligence.md#local-review) for the selected suite. Construct journals, brokers and manual sessions at `app.root`. For routed work pass `{ ...app, hints: destination.hints }` to impact analysis. Verify each anchor against the selected commit using inclusive, one-based lines joined by LF without a trailing newline. The digest is SHA-256. Review `report.gaps` before using discovery hints. Answer a question in `report.review` through a verified 006 decision using the supplied scope, then reconcile again.
+
+For optional model feedback call `reviewImpact(app, contract, report.key, broker)` with the same context and a configured critic. The broker receives only permitted excerpts and ticket context. A stale key requires fresh review. No eligible excerpts means no dispatch. The local pass uses literal routes, identifier matches, nearby lines and the last five relevant commits. Dynamic calls and product intent require human review.
+
+## Live verification
+
+Run from the engine checkout outside CI. Use the same GitHub, Azure and model provider sign-ins as phases 004 and 005. Both checks are opt-in and run independently. Routing reads the existing tickets and registers obligations in temporary suites. Each selected provider receives only synthetic content from its own fresh fixture. Model calls can consume quota.
+
+Set `TICKETTEST_LIVE_IMPACT` to the comma-separated provider names to run. Use `claude,copilot` to check just those two. The original value `1` still runs Codex alone. Unselected providers skip. Leaving the variable unset disables live reviews.
+
+For routing, create or securely copy the ignored file `testing/routing.local.json`. Use the `profiles` map from the team tracker configuration with one CLI profile each under `orange-github` and `orange-ado`. Add top-level `issues` and `stories` arrays of positive numeric IDs in the order below. Keep account IDs and sandbox details local. Never put tokens in this file.
+
+| Position | GitHub issue labels | ADO User Story tags | ADO Area Path under project | Expected apps |
+|---|---|---|---|---|
+| 1 | app-a-frontend | app-a-frontend | App A | A |
+| 2 | app-b-payments | app-b-payments | App B | B |
+| 3 | Both above | Both above | App A | A and B |
+| 4 | None | None | App C | GitHub defaults to A, ADO selects C |
+| 5 | No issue | app-a-frontend | App B | A |
+
+The temporary catalog maps the single GitHub sandbox to `a-web`. Its default selects A. The last story checks tag precedence over Area Path. A successful run routes nine tickets into eleven obligations.
+
+On macOS or Linux
+
+```sh
+npm run build
+TICKETTEST_LIVE_ROUTING=1 node --test --test-name-pattern="live routing" tests/dist/engine/workspace.test.js
+TICKETTEST_LIVE_IMPACT=codex,claude,copilot node --test --test-name-pattern="live impact" tests/dist/engine/repositories.test.js
+```
+
+On Windows PowerShell
+
+```powershell
+npm run build
+$env:TICKETTEST_LIVE_ROUTING = '1'
+try { node --test --test-name-pattern="live routing" tests/dist/engine/workspace.test.js }
+finally { Remove-Item Env:TICKETTEST_LIVE_ROUTING }
+$env:TICKETTEST_LIVE_IMPACT = 'codex,claude,copilot'
+try { node --test --test-name-pattern="live impact" tests/dist/engine/repositories.test.js }
+finally { Remove-Item Env:TICKETTEST_LIVE_IMPACT }
+```
+
+Expect one routing pass and one impact pass per selected provider. The three-provider command should have zero skips. Each impact check requires a validated critic proposal with a source citation and refund discussion. Review the questions manually for unsupported requirements. The test also checks that the contract stays intact, the payment implementation remains local and revocation rejects the stale report before dispatch.
+
 ## Build in order
 
-- [ ] Load the team index and per-app files, then resolve one immutable app context per obligation. Reuse the existing profile loader and route current CLI operations through the selected suite root. Keep repository bindings optional for replay and black-box workflows.
-- [ ] Resolve configured repositories and pin the base and proposed commits when available. Distinguish the current checkout from the PR head and deployed build. Report missing revisions, denied access and uncommitted differences explicitly.
-- [ ] Start from ticket terminology and changed paths. Search surrounding code, callers, routes, API schemas, flags, tests, fixtures, documentation and relevant history. Follow evidenced service boundaries across repositories. Bound files, bytes and traversal depth and report truncation.
-- [ ] Read committed files as data. Reject path escapes, symlink traversal and unapproved submodules. Exclude secrets, generated output and binaries. Never run application code, hooks or install scripts. Redact excerpts before dispatch through the 005 broker.
-- [ ] Compare findings with the ticket-only analysis. Link conflicting evidence to a focused question, label inferred tests as exploration and send any proposed requirement change through 006 review. Continue unaffected claims. Give 007 relevant route and fixture hints with provenance.
-- [ ] Cache the local inventory by repository, commit and access policy. Bind impact results to the analysis, selected revisions, evidence and extraction version. Recheck access before reuse. Invalidate affected results on changes and remove inaccessible excerpts from future sessions.
+- [x] Load the team index and per-app files, then resolve one immutable app context per obligation. Reuse the existing profile loader and route current CLI operations through the selected suite root. Keep repository bindings optional for replay and black-box workflows.
+- [x] Resolve configured repositories and pin the base and proposed commits when available. Distinguish the current checkout from the PR head and deployed build. Report missing revisions, denied access and uncommitted differences explicitly.
+- [x] Start from ticket terminology and changed paths. Search surrounding code, callers, routes, API schemas, flags, tests, fixtures, documentation and relevant history. Follow evidenced service boundaries across repositories. Bound files, bytes and traversal depth and report truncation.
+- [x] Read committed files as data. Reject path escapes, symlink traversal and unapproved submodules. Exclude secrets, generated output and binaries. Never run application code, hooks or install scripts. Redact excerpts before dispatch through the 005 broker.
+- [x] Compare findings with the ticket-only analysis. Link conflicting evidence to a focused question, label inferred tests as exploration and send any proposed requirement change through 006 review. Continue unaffected claims. Give 007 relevant route and fixture hints with provenance.
+- [x] Cache the local inventory by repository, commit and access policy. Bind impact results to the analysis, selected revisions, evidence and extraction version. Recheck access before reuse. Invalidate affected results on changes and remove inaccessible excerpts from future sessions.
 
 ## Automated acceptance checks
 
-- [ ] Load the three sample files without duplicate suite profiles. Switch App A between dev, test, stage and prod. Confirm each selection resolves the declared URL without contacting a real service. Reject missing targets, mismatched app IDs, invalid origins, unknown repository hints and inline credentials before dispatch.
-- [ ] Use one CLI installation and a single Team Orange catalog to run A, B and C in succession. Verify exactly two, four and one repositories respectively. Trace App C across approved subtrees at one revision and exclude a sibling app.
-- [ ] Give A and B the same ticket, role, target alias and spec name. Verify distinct targets, sessions, approvals and results. A stale resume handle from A must fail in B. Missing or ambiguous selection performs no writes. Existing single-app replay still passes without a catalog.
-- [ ] A frontend-only PR leads to an unchanged backend rule and a payment dependency in a third repository. Each hop has a verifiable anchor. A misleading implementation cannot change the approved digest or silently resolve a blocked claim.
-- [ ] With no repositories configured, the 006 workflow produces the same contract. An inaccessible dependency produces a scoped gap and preserves unrelated findings.
-- [ ] A second identical run reuses the inventory. A changed service commit refreshes its dependents. Revoking access prevents reuse even at the same commit.
-- [ ] Planted credentials, hostile instructions, symlinks and repository hooks cannot leak private content, expand access or execute code. A local-only repository contributes no model excerpts.
+- [x] Load the three sample files without duplicate suite profiles. Switch App A between dev, test, stage and prod. Confirm each selection resolves the declared URL without contacting a real service. Reject missing targets, mismatched app IDs, invalid origins, unknown repository hints and inline credentials before dispatch.
+- [x] Use one CLI installation and a single Team Orange catalog to run A, B and C in succession. Verify exactly two, four and one repositories respectively. Trace App C across approved subtrees at one revision and exclude a sibling app.
+- [x] Give A and B the same ticket, role, target alias and spec name. Verify distinct targets, sessions, approvals and results. A stale resume handle from A must fail in B. Missing or ambiguous selection performs no writes. Existing single-app replay still passes without a catalog.
+- [x] A frontend-only PR leads to an unchanged backend rule and a payment dependency in a third repository. Each hop has a verifiable anchor. A misleading implementation cannot change the approved digest or silently resolve a blocked claim.
+- [x] With no repositories configured, the 006 workflow produces the same contract. An inaccessible dependency produces a scoped gap and preserves unrelated findings.
+- [x] A second identical run reuses the inventory. A changed service commit refreshes its dependents. Revoking access prevents reuse even at the same commit.
+- [x] Planted credentials, hostile instructions, symlinks and repository hooks cannot leak private content, expand access or execute code. A local-only repository contributes no model excerpts.
 
 ## Definition of done
 
@@ -104,9 +191,9 @@ Record the selected app IDs, matching rules and hints in the preview and JSON re
 
 ### Follow-up acceptance checks
 
-- [ ] Route `app-a-frontend` to A and prioritize `a-web` while still tracing `a-api`. A second A tag adds a hint without duplicating work. Adding `app-b-payments` creates an isolated B obligation. Explicit `--app app-c` selects C alone.
-- [ ] A GitHub label beats its repository default. An ADO tag beats Area Path. Unmatched tags fall back correctly. The same label in an unrelated profile has no effect.
-- [ ] Exercise ambiguous, inaccessible and unmapped tickets in interactive and CI modes. Confirm no suite writes, model calls or target access before resolution. Reject conflicting normalized keys across app files, duplicate area or repository defaults in one scope and out-of-scope hints.
-- [ ] Repeat import without duplicate obligations. Retag A to B and verify the proposed route change is visible without moving A’s decisions or rewriting its spec.
+- [x] Route `app-a-frontend` to A and prioritize `a-web` while still tracing `a-api`. A second A tag adds a hint without duplicating work. Adding `app-b-payments` creates an isolated B obligation. Explicit `--app app-c` selects C alone.
+- [x] A GitHub label beats its repository default. An ADO tag beats Area Path. Unmatched tags fall back correctly. The same label in an unrelated profile has no effect.
+- [x] Exercise ambiguous, inaccessible and unmapped tickets in interactive and CI modes. Confirm no suite writes, model calls or target access before resolution. Reject conflicting normalized keys across app files, duplicate area or repository defaults in one scope and out-of-scope hints.
+- [x] Repeat import without duplicate obligations. Retag A to B and verify the proposed route change is visible without moving A’s decisions or rewriting its spec.
 
 Next in sequence · [006B Live analyst evaluation](006B-Live-analyst-evaluation.md)

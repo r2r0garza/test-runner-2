@@ -16,6 +16,7 @@ import type { analyze } from './analyst.js'
 
 type Analysis = Awaited<ReturnType<typeof analyze>>
 export interface Policy {
+  workspace?: { team: string, profile: { app: string } }
   projects: string[]
   criteria: string[]
   verifiedOwners: string[]
@@ -48,6 +49,8 @@ export function reconcile(
   exportFile([snapshot])
   if (previous) previous = verifyContract(previous)
   const ticket = snapshot.ref.canonical
+  const workspace = policy.workspace
+  const scopeId = workspace ? [workspace.team, workspace.profile.app] : []
   if (
     ticket !== analysis.ticket ||
     snapshot.revision !== analysis.revision ||
@@ -142,6 +145,7 @@ export function reconcile(
       }))
       // Bind the quoted clause, not sibling criteria in the same edited description.
       const scope = hash([
+        ...scopeId,
         id,
         primary.id,
         context,

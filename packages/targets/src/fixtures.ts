@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs'
 import { TargetLease, type BuildAndPolicy, type CleanupReceipt, type DataPlan, type FixtureHandles,
   type Identity, type Target, type TargetConfig, type TargetProfile } from '@tickettest/contracts'
 import { hash, Ledger } from './ledger.js'
-import { identityFor, loadProfile, match, moduleURL, verifyBuild } from './profile.js'
+import { identityFor, loadProfile, match, moduleURL, validateProfile, verifyBuild } from './profile.js'
 
 type Binding = { url: string, tenant: string, role: string, identity: Identity, allowedOrigins: string[] }
 export type Operation = { lease: string, id: string }
@@ -29,6 +29,12 @@ type Active = {
   handles: FixtureHandles
 }
 
+export interface TeamTarget {
+  workspace: string
+  team: string
+  profile: TargetProfile
+}
+
 export class ApplicationTarget implements Target {
   readonly #profile: TargetProfile
   readonly #config: TargetConfig
@@ -38,11 +44,11 @@ export class ApplicationTarget implements Target {
   readonly #active = new Map<string, Active>()
   #verified?: BuildAndPolicy
 
-  constructor(private root: string, private name: string, private factory?: FixtureFactory) {
-    this.#profile = loadProfile(root)
+  constructor(private root: string, private name: string, private factory?: FixtureFactory, private team?: TeamTarget) {
+    this.#profile = team ? validateProfile(root, team.profile) : loadProfile(root)
     if (!Object.hasOwn(this.#profile.targets, name)) throw new Error('Unknown target')
     this.#config = this.#profile.targets[name]!
-    this.#ledger = new Ledger(root)
+    this.#ledger = new Ledger(team?.workspace ?? root)
   }
 
   async verify(plan?: DataPlan) {
@@ -65,8 +71,8 @@ export class ApplicationTarget implements Target {
     const policy = this.#verified!
     const identity = identityFor(this.root, this.name, role)
     const tenant = this.#config.tenant!
-    const account = hash([new URL(policy.url).origin, tenant, identity.account])
-    const scope = hash([policy.url, this.name, tenant, role, account])
+    const account = hash(this.team ? [identity.account] : [new URL(policy.url).origin, tenant, identity.account])
+    const scope = hash([policy.url, this.name, tenant, role, account, ...(this.team ? [this.team.team, this.#profile.app] : [])])
     return { account, scope, binding: { url: policy.url, allowedOrigins: [...policy.allowedOrigins], tenant, role, identity } }
   }
 

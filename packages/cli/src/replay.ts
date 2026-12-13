@@ -1,20 +1,27 @@
 import { randomUUID } from 'node:crypto'
 import { parseArgs } from 'node:util'
 import { pinLocal, PlaywrightRunner } from '@tickettest/runner'
-import { ApplicationTarget } from '@tickettest/targets'
+import { workspacePath } from '@tickettest/platform'
+import { globSync, statSync } from 'node:fs'
+import { ApplicationTarget, type TeamTarget } from '@tickettest/targets'
 
-export async function replay(root: string, args: string[]) {
+export async function replay(root: string, args: string[], context?: TeamTarget) {
   const { values, positionals: paths } = parseArgs({ args, allowPositionals: true, options: {
     project: { type: 'string', multiple: true }, against: { type: 'string' },
     role: { type: 'string' }, record: { type: 'string', multiple: true },
   } })
+  if (context && !paths.length && values.against) {
+    paths.push(...globSync('tests/**/*.spec.{ts,js,mts,mjs,cts,cjs}', { cwd: root }).map(p => p.replaceAll('\\','/')))
+  }
+  if (context && (!values.against || !paths.length ||
+      paths.some(p => !statSync(workspacePath(root, p)).isFile()))) throw new Error('Select target and specs')
   const bundle = pinLocal(root)
   const matrix = { paths, projects: values.project ?? [], timeoutMs: 60000 }
   if (values.against === undefined) {
     if (values.role || values.record) throw new Error()
     return new PlaywrightRunner().run(bundle, { build: null }, matrix)
   }
-  const target = new ApplicationTarget(root, values.against)
+  const target = new ApplicationTarget(root, values.against, undefined, context)
   const plan = { projects: matrix.projects, role: values.role, records: values.record }
   const { url, build, projects } = await target.verify(plan)
   const lease = target.lease(randomUUID(), 0, 1, plan.role)
