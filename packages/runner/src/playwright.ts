@@ -83,6 +83,12 @@ function keys(items: Inventory[]) {
   return items.map(({ path, project, id, browser }) => JSON.stringify([path, project, id, browser])).sort()
 }
 
+export function qualified(attempt: Attempt) {
+  const { status, assertion, errors, retry, expectedStatus } = attempt
+  return retry === 0 && expectedStatus === 'passed' &&
+    ((status === 'passed' && !errors.length) || (status === 'failed' && !!assertion && errors.length > 0))
+}
+
 function reconcile(report: RunReport, inventory: Inventory[], end: string | undefined, code: number | null | string) {
   const expected = keys(report.expected)
   if (!isDeepStrictEqual(keys(inventory), expected))
@@ -91,10 +97,8 @@ function reconcile(report: RunReport, inventory: Inventory[], end: string | unde
     report.errors.push('Missing, duplicate or unexpected attempts')
   let failed = false
   for (const attempt of report.attempts) {
-    const { status, assertion, errors, retry, expectedStatus } = attempt
-    const clean = status === 'passed' && errors.length === 0
-    const assertionFailure = status === 'failed' && assertion && errors.length > 0
-    if (retry || expectedStatus !== 'passed' || (!clean && !assertionFailure))
+    const { status } = attempt
+    if (!qualified(attempt))
       report.errors.push(`Unqualified result for ${attempt.project}/${attempt.id} (${status})`)
     if (status === 'failed') failed = true
   }
@@ -108,7 +112,17 @@ export type PrepareSession = (file: string) => Promise<number>
 export class PlaywrightRunner implements Runner {
   constructor(private prepareSession?: PrepareSession, private signal?: AbortSignal, private capture?: Capture) {}
 
-  async run(bundle: ImmutableBundle, target: TargetRef, matrix: Matrix): Promise<RunReport> {
+  async list(bundle: ImmutableBundle, target: TargetRef, matrix: Matrix) {
+    const report = await this.execute(bundle, target, matrix, true)
+    if (report.errors.length) throw new Error(report.errors.join('\n'))
+    return report.expected
+  }
+
+  run(bundle: ImmutableBundle, target: TargetRef, matrix: Matrix) {
+    return this.execute(bundle, target, matrix, false)
+  }
+
+  private async execute(bundle: ImmutableBundle, target: TargetRef, matrix: Matrix, listOnly: boolean): Promise<RunReport> {
     bundle = ImmutableBundle.parse(bundle)
     const report: RunReport = {
       version: 1, digest: bundle.digest, target: TargetRef.parse(target), matrix: Matrix.parse(matrix),
@@ -167,7 +181,7 @@ export class PlaywrightRunner implements Runner {
                 projects.some(p => !inventory.some(i => i.project === p)) ||
                 inventory.some(i => !paths.includes(i.path) || (projects.length && !projects.includes(i.project))))
               report.errors.push('Empty, duplicate or unexpected selection')
-            if (report.errors.length) return
+            if (report.errors.length || listOnly) return
           } else {
             if (pinLocal(root).digest !== digest) report.errors.push('Bundle changed during execution')
             reconcile(report, inventory, end, code)

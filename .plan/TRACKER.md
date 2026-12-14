@@ -1,6 +1,6 @@
 # Implementation tracker
 
-**Next session** — Start [013 CI and scaling](013-CI-and-scaling.md) using the [012 CLI workflow](../docs/quickstart.md). Preserve the [010A local decision and limitations](010A-Verification-pilot.md#local-decision).
+**Next session** — Start [014 Hardening](014-Hardening.md) using the [CI replay examples](../examples/ci/README.md). Preserve the [010A local decision and limitations](010A-Verification-pilot.md#local-decision).
 
 Use the numbered plans for execution order. The [architecture](README.md) explains the design and the [delivery outline](04-delivery.md) groups capabilities into broader releases. The phase numbers below take precedence for scheduling.
 
@@ -25,8 +25,8 @@ Use the numbered plans for execution order. The [architecture](README.md) explai
 | [010A Verification pilot](010A-Verification-pilot.md) | 010 | Done | Three platforms passed at `8b47d0c`. Six blind submissions frozen and reviewed. One historical comparison qualified locally. Five cases incomplete. |
 | [011 Maintenance](011-Maintenance.md) | 008, 010A | Done | Scoped impact, restricted first-failure packets, known-defect triage and reviewed repair proposals. Chromium exposed the regression after locator repair on macOS, Linux and Windows. |
 | [012 Developer experience](012-Developer-experience.md) | 010, 011 | Done | The [local quickstart](../docs/quickstart.md) produced a reviewed spec and replayed it in Chromium. The [CLI contract](../tests/engine/cli.test.ts) covers all six exits and offline review. |
-| [013 CI and scaling](013-CI-and-scaling.md) | 012 | Ready | Both CI templates run the same deterministic suite and aggregate identical verdicts. A failed or cancelled worker cannot manufacture a green build. |
-| [014 Hardening](014-Hardening.md) | 013 | Planned | The release record includes reproducible evidence, confirmed support boundaries, unresolved limitations and a tested recovery path. |
+| [013 CI and scaling](013-CI-and-scaling.md) | 012 | Done | Both template commands passed the same local Chromium inventory. [Recovery checks](../tests/engine/ci.test.ts) rejected incomplete and cancelled runs and reconciled a lost comment response. |
+| [014 Hardening](014-Hardening.md) | 013 | Ready | The release record includes reproducible evidence, confirmed support boundaries, unresolved limitations and a tested recovery path. |
 
 Follow table order for a single implementer. Schedule 006A, 006B and 006C before 007. Repository access and live benchmarks remain optional at runtime. After 003, 004 and 005 can proceed independently. Both must finish before 006. The prerequisites identify direct inputs. Earlier phases also supply their transitive dependencies.
 
@@ -53,6 +53,8 @@ Follow table order for a single implementer. Schedule 006A, 006B and 006C before
 5. When a shared interface changes, update its owning phase and all affected plans together. Keep design decisions and evidence in files a fresh session can read.
 
 ## Handoff log
+
+**2026-12-14 · 013 CI and scaling** — macOS ARM64 with Node 24.21.0. `npm run check` passed. With loopback enabled, `npm test` passed 166 with 23 skipped and `npm run test:browser` passed 46/46. The [CI checks](../tests/engine/ci.test.ts) passed 6/6 including both templates' full commands. Local PR, full and release modes passed both Library tests on their first attempts. See `ci-results/run-*/` for manifests, shard summaries and verdicts, `.tickettest/ci/` for restricted raw reports and `.tickettest/ci-engine-final.log` for engine results. The [host contract](../examples/ci/README.md) describes single-writer ownership and optional publication. Simulated account contention, cancelled cleanup, inventory corruption and a lost comment response. No external comment sent. Hosted GitHub and Azure jobs, live ADO delivery, shared deployments and other platforms remain unverified for 013.
 
 **2026-12-14 · 012 Developer experience** — macOS ARM64, Node 24.21.0. `npm run check` passed, `npm test` passed 161 with 22 skipped and `npm run test:browser` passed 40/40 with loopback enabled. The [quickstart](../docs/quickstart.md) ran from a fresh demo directory with a synthetic offline ticket. The local Chromium fixture passed three primary attempts, clean promotion replay, ticket replay and unchanged work replay. No historical comparison was supplied. The [black-box test](../tests/engine/cli.test.ts) uses synthetic proof outcomes for error cases, interrupts staging before qualification, and confirms one proposal after resume. Chromium opened both reports offline. Private reports and recordings stay under the suite's `.tickettest/reviews` directory. The separate workplace export omits free text, stable IDs and media. A trusted suite must supply an isolation and verification host. Owner identity is a local attestation. Live providers, workplace targets, independent teammate onboarding and Windows/Linux reruns remain unverified for 012. Publishing remains disabled.
 

@@ -53,6 +53,9 @@
     },
     {
       "path": "../packages/maintenance"
+    },
+    {
+      "path": "../packages/ci"
     }
   ]
 }

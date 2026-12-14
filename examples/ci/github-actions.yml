@@ -1,0 +1,41 @@
+name: Library CI
+'on':
+  workflow_call:
+    inputs:
+      mode:
+        type: string
+        default: full
+  pull_request:
+  schedule:
+    - cron: '17 3 * * *'
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm ci --prefix .plan/example
+      - run: npm run build
+      - run: node node_modules/@playwright/test/cli.js install --with-deps chromium
+      - run: node examples/ci/run.mjs pr
+        if: github.event_name == 'pull_request' || inputs.mode == 'pr'
+      - run: node examples/ci/run.mjs release
+        if: github.event_name != 'pull_request' && inputs.mode != 'pr' && (github.event_name == 'release' || inputs.mode == 'release')
+      - run: node examples/ci/run.mjs full
+        if: github.event_name != 'pull_request' && github.event_name != 'release' && inputs.mode != 'pr' && inputs.mode != 'release'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: library-ci
+          path: ci-results/
+          if-no-files-found: error

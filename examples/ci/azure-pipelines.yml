@@ -1,0 +1,25 @@
+# Include as a jobs template. See README.md for the triggering pipeline.
+parameters:
+  - name: mode
+    type: string
+    default: full
+    values: [pr, full, release]
+jobs:
+  - job: replay
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+      - checkout: self
+        persistCredentials: false
+        fetchDepth: 2
+      - task: UseNode@1
+        inputs:
+          version: '24.x'
+      - script: npm ci
+      - script: npm ci --prefix .plan/example
+      - script: npm run build
+      - script: node node_modules/@playwright/test/cli.js install --with-deps chromium
+      - script: node examples/ci/run.mjs ${{ parameters.mode }}
+      - publish: ci-results
+        artifact: library-ci
+        condition: always()

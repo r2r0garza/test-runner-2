@@ -27,3 +27,4 @@ playwright/.auth/
 # Local verification evidence
 *.webm
 *.trace.zip
+ci-results/
