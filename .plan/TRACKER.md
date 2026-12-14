@@ -1,6 +1,6 @@
 # Implementation tracker
 
-**Next session** — Start [011 Maintenance](011-Maintenance.md). Preserve the [010A local decision and limitations](010A-Verification-pilot.md#local-decision).
+**Next session** — Start [012 Developer experience](012-Developer-experience.md) using the [maintenance handoff](011-Maintenance.md#local-maintenance). Preserve the [010A local decision and limitations](010A-Verification-pilot.md#local-decision).
 
 Use the numbered plans for execution order. The [architecture](README.md) explains the design and the [delivery outline](04-delivery.md) groups capabilities into broader releases. The phase numbers below take precedence for scheduling.
 
@@ -23,7 +23,7 @@ Use the numbered plans for execution order. The [architecture](README.md) explai
 | [009 Spec generation](009-Spec-generation.md) | 006, 007, 008 | Done | Sealed reuse, extension, creation and temporary selections with assertion bindings, separate blockers and standalone Chromium replays. |
 | [010 Verification](010-Verification.md) | 002, 009 | Done | Each ticket has assertion evidence and a verdict. Temporary browser checks retain playable video. No unfinished ticket counts as covered. |
 | [010A Verification pilot](010A-Verification-pilot.md) | 010 | Done | Three platforms passed at `8b47d0c`. Six blind submissions frozen and reviewed. One historical comparison qualified locally. Five cases incomplete. |
-| [011 Maintenance](011-Maintenance.md) | 008, 010A | Planned | Each incident has reproducible evidence and a next experiment, with no silent muting, expectation changes or loss of failure history. |
+| [011 Maintenance](011-Maintenance.md) | 008, 010A | Done | Scoped impact, restricted first-failure packets, known-defect triage and reviewed repair proposals. Chromium reached the genuine regression after a locator change. |
 | [012 Developer experience](012-Developer-experience.md) | 010, 011 | Planned | A fresh teammate can import, review and replay a ticket using the quickstart alone. CI can distinguish every incomplete or failed outcome. |
 | [013 CI and scaling](013-CI-and-scaling.md) | 012 | Planned | Both CI templates run the same deterministic suite and aggregate identical verdicts. A failed or cancelled worker cannot manufacture a green build. |
 | [014 Hardening](014-Hardening.md) | 013 | Planned | The release record includes reproducible evidence, confirmed support boundaries, unresolved limitations and a tested recovery path. |
@@ -53,6 +53,8 @@ Follow table order for a single implementer. Schedule 006A, 006B and 006C before
 5. When a shared interface changes, update its owning phase and all affected plans together. Keep design decisions and evidence in files a fresh session can read.
 
 ## Handoff log
+
+**2026-12-14 · 011 Maintenance** — macOS, Node 24.21.0. `npm run check` passed. `npm test` passed 159 with 22 skipped after enabling loopback for local fixtures. `npm run test:browser` passed 38/38. The final [maintenance checks](../tests/engine/maintenance.test.ts) passed 6/6 with Chromium. A missing button stopped the first run before the assertion. One staged helper change exposed the incorrect heading in three fresh attempts. The original report survived and a changed expectation and second proposal were rejected. [Host API and limits](011-Maintenance.md#local-maintenance) cover private evidence retention, normalized inputs, scoped declarations and exact role locators. Identity and requirement applicability require host evidence. Synthetic local execution and fake diagnostician only. Live providers, workplace deployments, Windows and Linux unverified for 011. CLI integration follows in 012.
 
 **2026-12-14 · 010A local decision** — At `8b47d0c`, macOS, Linux with init and Windows passed [platform replay](010A-Verification-pilot.md#platform-replay). Six authorized single-case sessions produced five partial blind results and one recording blocker. Independent review found 7/31 criteria evidenced blind. Fresh local Chromium checks satisfied 18/31, with two negative observations, five partial and six unreached. Only C completed all criteria. Its historical parent failed at the intended assertion and three fixed-build trials passed with zero retries. No unresolved false pass, lost edit, unauthorized execution or exposure identified. General isolation and workplace targets remain unverified. See [limitations](010A-Verification-pilot.md#local-decision) and [private replay](010A-Verification-pilot.md#private-replay).
 

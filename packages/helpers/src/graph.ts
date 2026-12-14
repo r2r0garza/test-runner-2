@@ -9,7 +9,7 @@ export interface Suite {
   fixtures?: { caller: string; dependency: string }[]
 }
 
-export function affected(suite: Suite, changed: string) {
+export function dependencies(suite: Suite) {
   const reverse = new Map<string, Set<string>>()
   let all = false
   function edge(caller: string, dependency: string) {
@@ -56,9 +56,19 @@ export function affected(suite: Suite, changed: string) {
     }
     visit(file)
   }
-  const seen = new Set([changed])
-  for (const file of seen) for (const caller of reverse.get(file) ?? []) seen.add(caller)
-  return { all, specs: suite.specs.filter((path) => all || seen.has(path)) }
+  return {
+    all,
+    callers(changed: string) {
+      const seen = new Set([changed])
+      for (const file of seen) for (const caller of reverse.get(file) ?? []) seen.add(caller)
+      return suite.specs.filter((path) => seen.has(path))
+    },
+  }
+}
+
+export function affected(suite: Suite, changed: string) {
+  const { all, callers } = dependencies(suite)
+  return { all, specs: all ? suite.specs : callers(changed) }
 }
 
 // Widening the test set says nothing about whether a caller uses the winning export.

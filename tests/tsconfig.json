@@ -47,6 +47,9 @@
     },
     {
       "path": "../packages/verification"
+    },
+    {
+      "path": "../packages/maintenance"
     }
   ]
 }
