@@ -19,6 +19,11 @@ export interface RepositoryContext {
   root: string
   repositories: Repositories
   hints?: readonly string[]
+  revision?: 'deployed' | 'base'
+  deployment?: { target: string; build: string | null }
+  historyTicket?: number
+  signal?: AbortSignal
+  deadline?: number
 }
 interface File {
   path: string
@@ -52,6 +57,10 @@ function inspect(
   binding: RepositoryBinding,
   scope: string,
   gaps: RepositoryGap[],
+  target?: RepositoryContext['revision'],
+  historyTicket?: number,
+  signal?: AbortSignal,
+  deadline = Infinity,
 ) {
   const gap = (reason: RepositoryGap['reason']) => gaps.push({ repository, reason })
   if (!isAbsolute(binding.path)) throw new Error()
@@ -72,7 +81,10 @@ function inspect(
       GIT_LITERAL_PATHSPECS: '1',
     }
     function git(args: string[], input?: string) {
-      const result = spawnSync('git', args, { env, cwd: dir, input, timeout: 5000, maxBuffer: 4_000_000 })
+      signal?.throwIfAborted()
+      const timeout = Math.min(5000, deadline - Date.now())
+      if (timeout <= 0) throw new Error('Repository deadline reached')
+      const result = spawnSync('git', args, { env, cwd: dir, input, timeout, maxBuffer: 4_000_000 })
       if ((result.error as NodeJS.ErrnoException)?.code === 'ENOBUFS') gap('truncated')
       if (result.status !== 0) throw new Error('Git unavailable')
       return result.stdout
@@ -107,11 +119,12 @@ function inspect(
         gap(`missing-${kind}`)
       }
     }
-    if (binding.head && !revision.head) {
+    const requested = target && binding[target] ? target : 'head'
+    if (binding[requested] && !revision[requested]) {
       cache.delete(scope)
       return { revision, files: [], reused: false }
     }
-    const selected = (revision.selected = revision.head ?? checkout)
+    const selected = (revision.selected = revision[requested] ?? checkout)
     if (revision.base) {
       revision.changed = git([
         'diff-tree',
@@ -128,9 +141,24 @@ function inspect(
         .split('\0')
         .filter((p) => safe(p, paths))
     }
+    if (historyTicket && Number.isSafeInteger(historyTicket)) {
+      try {
+        // Ticket mentions are leads only. Keep commit messages out of stored evidence.
+        const recent = git(['log', '-50', '--format=%H%x00%s', selected, '--', ...paths]).toString()
+        const mention = new RegExp('(?:#|AB#|[A-Z]+-)' + historyTicket + '\\b', 'i')
+        revision.candidates = recent
+          .split('\n')
+          .filter((line) => sha.test(line.slice(0, 40)) && mention.test(line.slice(41)))
+          .map((line) => line.slice(0, 40))
+      } catch {
+        gap('history-unavailable')
+      }
+    }
     const tree = git(['ls-tree', '-rlz', selected, '--', ...paths])
     const changed = new Set(revision.changed)
-    const key = digest(JSON.stringify([policy, root, selected, revision.base, binding.share, digest(tree)]))
+    const key = digest(
+      JSON.stringify([policy, root, binding.path, selected, revision.base, binding.share, digest(tree)]),
+    )
     const hit = cache.get(scope)
     const reused = hit?.key === key
     let inventory = reused ? hit.inventory : undefined
@@ -201,13 +229,33 @@ function inspect(
     revision.changed = revision.changed.filter((path) => included.has(path))
     if (inventory.truncated) gap('truncated')
     if (inventory.unsafe) gap('unsafe')
-    return { revision, files: inventory.files, reused }
+    return { revision, files: inventory.files, reused, key }
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
 }
 
-export function inventory(context: RepositoryContext) {
+// A resolver pass can search one pinned inventory repeatedly. Dispatch always captures a fresh one.
+const captured = Symbol('inventory')
+export function captureInventory(context: RepositoryContext) {
+  const current = readInventory(context)
+  const key = digest(
+    JSON.stringify([
+      context.repositories,
+      context.hints,
+      current.gaps,
+      current.results.map((r) => [r.revision, r.key, r.share]),
+    ]),
+  )
+  return { current, key, pinned: { ...context, [captured]: current } }
+}
+
+export function inventory(context: RepositoryContext & { [captured]?: ReturnType<typeof readInventory> }) {
+  const current = context[captured]
+  return current ? { results: current.results, gaps: [...current.gaps] } : readInventory(context)
+}
+
+function readInventory(context: RepositoryContext) {
   const repositories = Repositories.parse(context.repositories)
   const gaps: RepositoryGap[] = []
   const results = []
@@ -217,18 +265,44 @@ export function inventory(context: RepositoryContext) {
     ? RepositoryBindings.parse(JSON.parse(readFileSync(file, 'utf8'))).repositories
     : {}
   for (const [repository, policy] of Object.entries(repositories)) {
+    context.signal?.throwIfAborted()
+    if (context.deadline !== undefined && Date.now() >= context.deadline) break
     const scope = JSON.stringify([
       WorkspaceId.parse(context.team),
       WorkspaceId.parse(context.profile.app),
       realpathSync(context.root),
       repository,
+      context.revision,
     ])
     try {
       if (!Object.hasOwn(bindings, repository)) throw new Error()
       const binding = bindings[repository]!
-      const result = inspect(repository, policy, binding, scope, gaps)
+      if (context.deployment) {
+        const { target, build } = context.deployment
+        const matches = binding.deployments?.filter((d) => d.target === target && d.build === build) ?? []
+        // A legacy pin has no environment or build identity.
+        binding.deployed = matches.length === 1 ? matches[0]!.commit : undefined
+        if (!binding.deployed && context.revision === 'deployed')
+          gaps.push({
+            repository,
+            reason: !build ? 'unknown-build' : matches.length ? 'ambiguous-build' : 'unmapped-build',
+          })
+      }
+      const result = inspect(
+        repository,
+        policy,
+        binding,
+        scope,
+        gaps,
+        context.revision,
+        context.historyTicket,
+        context.signal,
+        context.deadline,
+      )
       results.push({ ...result, share: binding.share, role: policy.role })
     } catch {
+      context.signal?.throwIfAborted()
+      if (context.deadline !== undefined && Date.now() >= context.deadline) break
       cache.delete(scope)
       gaps.push({ repository, reason: 'denied' })
     }

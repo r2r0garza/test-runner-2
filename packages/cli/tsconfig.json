@@ -9,6 +9,8 @@
     "src/**/*.ts"
   ],
   "references": [
+    { "path": "../intelligence" },
+    { "path": "../sessions" },
     {
       "path": "../../packages/contracts"
     },

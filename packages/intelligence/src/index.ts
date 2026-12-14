@@ -1,4 +1,6 @@
 export * from './analyst.js'
-export * from './reconcile.js'
+export { reconcile, saveContract, semanticDiff, verifyContract, type Policy } from './reconcile.js'
 export * from './impact.js'
 export type { RepositoryContext } from './repositories.js'
+export { resolveEvidence } from './resolution.js'
+export { ownership } from './ownership.js'

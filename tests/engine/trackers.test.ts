@@ -480,3 +480,59 @@ esac
     await assert.rejects(connect(Profile.parse(az)), /denied access to https:\/\/dev.azure.com\/org\//)
   },
 )
+
+test('review parents, missing replies and pinned revisions survive offline transfer', async (t) => {
+  const { request } = githubFixture()
+  for (const [profile, input, transport] of [
+    [gh, 'sample/books#17', request],
+    [az, 'org/Team A#17', azureFixture],
+  ] as const) {
+    const provider = tracker(profile, async (path, query) => {
+      if (path.includes('/pulls/83/comments?'))
+        return {
+          status: 200,
+          body: [
+            {
+              id: 9,
+              in_reply_to_id: 8,
+              body: 'Yes.',
+              commit_id: 'abc',
+              created_at: '2026-01-02T10:00:00Z',
+              updated_at: '2026-01-02T11:00:00Z',
+            },
+          ],
+        }
+      if (path.includes('/threads?'))
+        return {
+          status: 200,
+          body: {
+            value: [
+              {
+                id: 5,
+                comments: [
+                  { id: 8, isDeleted: true },
+                  {
+                    id: 9,
+                    parentCommentId: 8,
+                    content: 'Yes.',
+                    publishedDate: '2026-01-02T10:00:00Z',
+                    lastUpdatedDate: '2026-01-02T11:00:00Z',
+                  },
+                ],
+              },
+            ],
+          },
+        }
+      return transport(path, query)
+    })
+    const { snapshots } = await intake(workspace(t), provider, input)
+    const offline = fileTracker(exportFile(snapshots))
+    const saved = await offline.capture(snapshots[0]!.ref)
+    const reply = saved.evidence.find((e) => e.text === 'Yes.')!
+    assert.ok(reply.thread)
+    assert.match(reply.parent!, /:8$/)
+    assert.equal(reply.head, 'abc')
+    assert.notEqual(reply.created, reply.updated)
+    assert.ok(saved.gaps.some((g) => g.resource === reply.parent && g.reason === 'missing'))
+  }
+})

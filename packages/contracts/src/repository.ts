@@ -28,6 +28,15 @@ export const RepositoryBindings = z.strictObject({
       base: commit.optional(),
       head: commit.optional(),
       deployed: commit.optional(),
+      deployments: z
+        .array(
+          z.strictObject({
+            target: z.string().min(1),
+            build: z.string().min(1),
+            commit,
+          }),
+        )
+        .optional(),
     }),
   ),
 })
@@ -41,10 +50,22 @@ export interface Revision {
   deployed?: string
   dirty: boolean
   changed: string[]
+  candidates?: string[]
 }
 export interface RepositoryGap {
   repository: string
-  reason: 'denied' | 'missing-base' | 'missing-head' | 'missing-deployed' | 'dirty' | 'truncated' | 'unsafe'
+  reason:
+    | 'denied'
+    | 'missing-base'
+    | 'missing-head'
+    | 'missing-deployed'
+    | 'unknown-build'
+    | 'unmapped-build'
+    | 'ambiguous-build'
+    | 'history-unavailable'
+    | 'dirty'
+    | 'truncated'
+    | 'unsafe'
 }
 export interface EvidenceAnchor {
   repository: string
@@ -52,6 +73,8 @@ export interface EvidenceAnchor {
   path: string
   start: number
   end: number
+  startColumn?: number
+  endColumn?: number
   digest: string
 }
 export interface ImpactFinding {

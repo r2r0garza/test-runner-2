@@ -321,17 +321,24 @@ test('offline work validates scope, merges tag hints and preserves original obli
   writeFileSync(join(cwd, 'ticket.json'), exportFile([unmapped]))
   assert.equal((await invoke('work', '--file', 'ticket.json')).code, 2)
   assert.ok(catalog(cwd).every((c) => !existsSync(join(c.root, '.tickettest'))))
+  writeFileSync(join(cwd, 'ticket.json'), exportFile([seal({ ...snapshot, title: 'Application: app-b' })]))
+  const wrong = await invoke('work', '--app', 'app-a', '--file', 'ticket.json')
+  assert.equal(wrong.code, 2)
+  assert.equal(JSON.parse(wrong.stdout.text).owner, 'app-b')
+  assert.ok(catalog(cwd).every((c) => !existsSync(join(c.root, '.tickettest'))))
   const first = (await route([tags[0]!])).results[0]
   const original = join(cwd, 'suites/a', first.path)
   mkdirSync(join(original, '..'), { recursive: true })
   writeFileSync(original, 'approved')
   assert.equal((await route([tags[0]!])).results[0].id, first.id)
-  const retag = await route([tags[2]!])
+  assert.ok((await route([tags[2]!], '--preview')).blocked)
+  const retag = await route([tags[2]!], '--app', 'app-b')
   assert.deepEqual(retag.previous, ['app-a'])
   assert.ok(retag.review)
   assert.equal(retag.results[0].app, 'app-b')
   assert.equal(readFileSync(original, 'utf8'), 'approved')
-  const both = await route(tags)
+  assert.ok(preview.blocked)
+  const both = await route(tags, '--multi-app')
   assert.deepEqual(
     both.results.map((r: { id: string }) => r.id),
     [first.id, retag.results[0].id],
@@ -383,7 +390,7 @@ test(
       for (const [i, destinations] of expected.entries()) {
         const id = ids[i]
         assert.ok(Number.isSafeInteger(id) && id > 0)
-        const result = await invoke('work', base + id)
+        const result = await invoke('work', base + id, ...(destinations.length > 1 ? ['--multi-app'] : []))
         assert.equal(result.code, 0, result.stderr.text)
         const { destinations: actual, results } = JSON.parse(result.stdout.text)
         assert.deepEqual(
@@ -398,3 +405,81 @@ test(
     }
   },
 )
+
+test('work probes only the explicitly selected target after routing and ticket validation', async (t) => {
+  const { cwd, read, put, invoke } = workspace(t)
+  let probes = 0
+  const server = createServer((req, res) => {
+    probes++
+    res.setHeader('x-build-id', 'test-build-37')
+    res.end()
+  }).listen(0, '127.0.0.1')
+  t.after(() => {
+    server.close()
+  })
+  await once(server, 'listening')
+  const address = server.address()
+  assert.ok(address && typeof address !== 'string')
+  const app = read('a')
+  app.targets.test.baseURL = 'http://127.0.0.1:' + address.port
+  put('a', app)
+  const { ticketFor, recorded } = await import('./analyst-evaluation.js')
+  const { analystRequest } = await import('@tickettest/intelligence')
+  const { project } = await import('@tickettest/sessions')
+  const { snapshot: ticket } = ticketFor('clear')
+  const root = selectApp(cwd, 'app-a').root
+  const job = project(root, analystRequest(ticket))
+  const inbox = join(root, '.tickettest/inbox', job.inputDigest)
+  mkdirSync(inbox, { recursive: true })
+  writeFileSync(
+    join(inbox, 'proposal.json'),
+    JSON.stringify(recorded(job, { action: 'sign out', results: ['Login screen appears'] }, 'ticket')),
+  )
+  writeFileSync(join(cwd, 'ticket.json'), exportFile([ticket]))
+  const args = ['work', '--file', 'ticket.json', '--app', 'app-a', '--analyst', 'manual']
+  assert.equal((await invoke(...args, '--against', 'unknown')).code, 2)
+  assert.equal((await invoke(...args, '--against', 'test', '--preview')).code, 0)
+  assert.equal((await invoke(...args)).code, 0)
+  assert.equal(probes, 0)
+  const result = await invoke(...args, '--against', 'test')
+  assert.equal(result.code, 0, result.stderr.text)
+  const resolution = JSON.parse(result.stdout.text).results[0].resolution
+  assert.deepEqual(resolution.deployment, { target: 'test', build: 'test-build-37' })
+  assert.equal(resolution.summary.length, 1)
+  assert.equal(probes, 1)
+})
+
+test('ownership declarations block contradictory routes before suite reads and writes', async (t) => {
+  const { cwd, invoke } = workspace(t)
+  writeFileSync(
+    join(cwd, 'testing/trackers.local.json'),
+    JSON.stringify({
+      version: 1,
+      profiles: { 'orange-github': [{ provider: 'github', repository: ref.alias, principal: '42' }] },
+    }),
+  )
+  async function check(description: string, ...args: string[]) {
+    writeFileSync(
+      join(cwd, 'ticket.json'),
+      exportFile([
+        seal({ ...snapshot, tags: ['app-a-frontend', 'app-b-payments'], fields: { description } }),
+      ]),
+    )
+    const result = await invoke('work', '--file', 'ticket.json', ...args)
+    return { code: result.code, ...JSON.parse(result.stdout.text) }
+  }
+  const mismatch = await check('See app-a for comparison.\nThis issue only affects APP-B.', '--multi-app')
+  assert.equal(mismatch.code, 2)
+  assert.equal(mismatch.owner, 'app-b')
+  assert.deepEqual(mismatch.evidence, [{ id: 'fields.description', line: 2, app: 'app-b' }])
+  assert.match(mismatch.recommendation, /app-b/)
+  const conflict = await check('App: app-a\nApplication: app-b', '--app', 'app-a')
+  assert.equal(conflict.code, 2)
+  assert.equal(conflict.owner, undefined)
+  assert.equal(conflict.evidence.length, 2)
+  const incidental = await check('Compare with app-b.', '--app', 'app-a', '--preview')
+  assert.equal(incidental.code, 0)
+  assert.equal(incidental.blocked, undefined)
+  assert.ok(catalog(cwd).every((c) => !existsSync(join(c.root, '.tickettest'))))
+  assert.equal(existsSync(join(cwd, '.tickettest/routes')), false)
+})

@@ -29,6 +29,8 @@ async function pull(c: Capture, repository: string, number: number) {
     ...metadata(pr),
     url,
     paths,
+    thread: id,
+    base: pr.base?.sha,
     head: pr.head?.sha,
     merge: pr.merged ? pr.merge_commit_sha : undefined,
   })
@@ -40,6 +42,8 @@ async function pull(c: Capture, repository: string, number: number) {
     for (const row of discussion)
       c.add(id + '/discussion:' + row.id, 'comment', row.body ?? '', {
         ...metadata(row),
+        thread: id,
+        head: pr.head?.sha,
         url: url + '#issuecomment-' + row.id,
       })
   }
@@ -49,7 +53,14 @@ async function pull(c: Capture, repository: string, number: number) {
         id + '/' + name + ':' + review.id,
         'review',
         [review.state, review.body].filter(Boolean).join('\n'),
-        { ...metadata(review), url, paths: review.path ? [c.text(review.path, id)] : undefined },
+        {
+          ...metadata(review),
+          url,
+          head: review.commit_id ?? pr.head?.sha,
+          thread: name === 'comments' ? id + '/comments:' + (review.in_reply_to_id ?? review.id) : id,
+          parent: review.in_reply_to_id ? id + '/comments:' + review.in_reply_to_id : undefined,
+          paths: review.path ? [c.text(review.path, id)] : undefined,
+        },
       )
     }
   }
@@ -157,6 +168,7 @@ export function github(p: GitHub, fixture?: Request): Tracker {
         const id = 'comment:' + row.id
         const text = c.add(id, 'comment', row.body ?? '', {
           ...metadata(row),
+          parent: row.in_reply_to_id ? 'comment:' + row.in_reply_to_id : undefined,
           url: ref.url + '#issuecomment-' + row.id,
         })
         mentions(text, id)

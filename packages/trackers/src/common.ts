@@ -38,7 +38,12 @@ export class Capture {
     id: string,
     kind: Evidence['kind'],
     text: string,
-    meta: Partial<Pick<Evidence, 'url' | 'author' | 'created' | 'updated' | 'head' | 'merge' | 'paths'>> = {},
+    meta: Partial<
+      Pick<
+        Evidence,
+        'url' | 'author' | 'created' | 'updated' | 'parent' | 'thread' | 'base' | 'head' | 'merge' | 'paths'
+      >
+    > = {},
   ) {
     const item = evidence({ id, kind, text: this.text(text, id), url: this.ref.url, anchor: id, ...meta })
     this.items.push(item)
@@ -85,6 +90,10 @@ export class Capture {
     extensions: Record<string, string>,
     previous?: Snapshot,
   ) {
+    const ids = new Set(this.items.map((e) => e.id))
+    for (const { parent } of this.items)
+      if (parent && !ids.has(parent) && !this.gaps.some((g) => g.resource === parent))
+        this.gaps.push({ resource: parent, reason: 'missing' })
     const aliases = [...new Set([...(previous?.aliases ?? []), this.ref.alias])]
     const normalized = this.text(title, 'title')
     return seal({

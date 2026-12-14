@@ -6,6 +6,8 @@ Turn evidence into reviewable behavior claims before a browser or code generator
 
 Read [the design](01-intake.md) and the [execution tracker](TRACKER.md) before starting. Paths below are relative to the repository root.
 
+**006C update** — [Resolution](006C-Autonomous-evidence-resolution.md#implementation-and-replay) retains the v1 contract and returns a separate interpretation. Its opt-in reconciliation policy admits quoted intent in a linked description or review with an applicable criterion. It binds relevant discussion changes to approval scopes and preserves independent decisions for [explicitly disjoint roles](006C-Autonomous-evidence-resolution.md#permission-corroboration). The original reconciliation mode remains available for the frozen comparison.
+
 ## Deliverables
 
 - `packages/contracts/src/behavior.ts` — Claim, BehaviorContract, Decision, Conflict and CoveragePlan.

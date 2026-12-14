@@ -20,14 +20,28 @@ export function analystRequest(snapshot: Snapshot): Request {
       }),
     ],
   ])
-  for (const { id, kind, text } of snapshot.evidence) {
-    sources.set(digest(JSON.stringify([ticket, id])), JSON.stringify({ id, kind, text }))
+  for (const { id, kind, text, parent, thread, created, updated, author, head } of snapshot.evidence) {
+    sources.set(
+      digest(JSON.stringify([ticket, id])),
+      JSON.stringify({
+        id,
+        kind,
+        text,
+        ...((thread || parent) && { parent, thread, created, updated, author, head }),
+      }),
+    )
   }
   return { ticket, role: 'analyst', sources, allowedInputs: [...sources.keys()] }
 }
 
-export async function analyze(broker: Broker, snapshot: Snapshot, signal?: AbortSignal) {
+export async function analyze(
+  broker: Broker,
+  snapshot: Snapshot,
+  signal?: AbortSignal,
+  beforeDispatch?: () => void,
+) {
   const request = analystRequest(snapshot)
+  if (beforeDispatch) request.beforeDispatch = beforeDispatch
   const revision = snapshot.revision
   const draft = await broker.propose(request, signal)
   const findings = draft.findings.map(({ text, citations }) => {

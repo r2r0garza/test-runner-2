@@ -12,11 +12,13 @@ import {
 import { digest } from '@tickettest/core'
 import { atomicWrite, workspacePath } from '@tickettest/platform'
 import { clean, exportFile } from '@tickettest/trackers'
+import { applicableRows, conversation, interpret, related as applies } from './conversation.js'
 import type { analyze } from './analyst.js'
 
 type Analysis = Awaited<ReturnType<typeof analyze>>
 export interface Policy {
-  workspace?: { team: string, profile: { app: string } }
+  workspace?: { team: string; profile: { app: string } }
+  investigate?: boolean
   projects: string[]
   criteria: string[]
   verifiedOwners: string[]
@@ -63,6 +65,8 @@ export function reconcile(
     if (!item) throw new Error('Unknown source')
     return item
   }
+  const discussion = policy.investigate ? conversation(snapshot, policy.criteria) : []
+  const rows = new Map(discussion.map((r) => [r.item.id, r]))
   const criteria = new Set(policy.criteria)
   const projects = [...new Set(policy.projects)].sort()
   const claims: Claim[] = []
@@ -102,8 +106,32 @@ export function reconcile(
       .filter((o) => o.coverage === 'required')
     const lines = new Set(clauses(e))
     if (!lines.size && !covered.length) missingClaim(id, id)
-    for (const line of lines)
-      if (!covered.some((o) => o.expectation && line.includes(o.expectation))) missingClaim(id, line)
+    for (const line of lines) {
+      if (covered.some((o) => o.expectation && line.includes(o.expectation))) continue
+      // Only replace the omission marker when a cited amendment maps back to this clause alone.
+      const confirmed = discussion.length
+        ? interpret(line, discussion, false).outcomes.filter((o) => o.basis === 'confirmed')
+        : []
+      const mapped =
+        confirmed.length &&
+        findings.some((f) => {
+          if (
+            !f.sources.includes(id) ||
+            !confirmed.every((o) => o.citations.every((c) => f.sources.includes(c)))
+          )
+            return false
+          return f.outcomes.some((o) => {
+            if (o.coverage !== 'required') return false
+            const subject = o.expectation ?? f.action
+            if (!applies(line, subject) || [...lines].filter((l) => applies(l, subject)).length !== 1)
+              return false
+            return o.expectation
+              ? confirmed.some((c) => c.citations.includes(f.sources[0]!))
+              : f.sources[0] === id
+          })
+        })
+      if (!mapped) missingClaim(id, line)
+    }
   }
   if (!findings.some((f) => f.outcomes.some((o) => o.coverage === 'required'))) {
     const report = snapshot.evidence.find(product)
@@ -113,17 +141,38 @@ export function reconcile(
   for (const { sources, outcomes, ...context } of findings) {
     const [primary, ...related] = sources.map(lookup)
     if (!primary || new Set(sources).size !== sources.length) throw new Error('Invalid anchors')
-    if (context.observed && !sources.some((id) => lookup(id).text.includes(context.observed!)))
+    if (
+      context.observed &&
+      !sources.some((id) => {
+        const row = rows.get(id)
+        return row?.kind !== 'excluded' && (row?.item ?? lookup(id)).text.includes(context.observed!)
+      })
+    )
       throw new Error('Unsupported observation')
     related.sort((a, b) => (a.id < b.id ? -1 : 1))
     const anchors = [primary, ...related].map(({ id, anchor, hash }) => ({ id, anchor, hash }))
+    const statement = rows.get(primary.id)
     for (const outcome of outcomes) {
       const { expectation, key, coverage } = outcome
-      const support = expectation && clauses(primary).filter((line) => line.includes(expectation))
-      const unmapped = key.startsWith('unmapped-')
       if (
-        (expectation && (!product(primary) || !support?.length)) ||
-        outcome.excluded.some((s) => !product(primary) || !primary.text.includes(s))
+        statement &&
+        (statement.kind === 'excluded' || (expectation && !statement.item.text.includes(expectation)))
+      )
+        throw new Error('Unsupported expectation')
+      const support =
+        expectation && clauses(statement?.item ?? primary).filter((line) => line.includes(expectation))
+      const unmapped = key.startsWith('unmapped-')
+      const amendment = discussion.some(
+        (r) =>
+          r.item.id === primary.id &&
+          ['confirmation', 'correction'].includes(r.kind) &&
+          expectation &&
+          /\b(should|must|shall)\b/i.test(expectation) &&
+          related.some((e) => criteria.has(e.id) && applies(e.text, expectation)),
+      )
+      if (
+        (expectation && ((!product(primary) && !amendment) || !support?.length)) ||
+        outcome.excluded.some((s) => !product(primary) || !(statement?.item ?? primary).text.includes(s))
       )
         throw new Error('Unsupported expectation')
       const matches = previous?.claims.filter(
@@ -144,6 +193,7 @@ export function reconcile(
         question: implementation(e) ? null : `Does ${e.id} change the result of ${context.action}?`,
       }))
       // Bind the quoted clause, not sibling criteria in the same edited description.
+      const relevant = applicableRows(expectation ?? context.action, discussion)
       const scope = hash([
         ...scopeId,
         id,
@@ -155,8 +205,15 @@ export function reconcile(
         primary.kind === 'comment' ? primary.author : null,
         primary.anchor,
         criteria.has(primary.id),
-        support || primary.hash,
-        related.filter((e) => !implementation(e)).map((e) => [e.hash, criteria.has(e.id)]),
+        support || statement?.scopeHash || primary.hash,
+        ...(relevant.length ? [relevant.map((r) => r.scopeHash)] : []),
+        // Whole-review edits can change reply ordering even when the scoped words are unchanged.
+        ...(relevant.some((r) => r.scopeHash !== r.item.hash)
+          ? [interpret(expectation ?? context.action, relevant, false)]
+          : []),
+        related
+          .filter((e) => !implementation(e))
+          .map((e) => [rows.get(e.id)?.scopeHash ?? e.hash, criteria.has(e.id)]),
       ])
       let decision = pending.get(scope)
       pending.delete(scope)
@@ -172,11 +229,13 @@ export function reconcile(
           throw new Error('Unauthorized decision')
         if (source !== 'local') {
           const item = lookup(source)
+          const entry = rows.get(source)
           const authorized = item.kind === 'comment' ? item.author === owner : criteria.has(source)
           if (
             !authorized ||
             !sources.includes(source) ||
-            !item.text.includes(answer) ||
+            entry?.kind === 'excluded' ||
+            !(entry?.item ?? item).text.includes(answer) ||
             (source === primary.id && answer !== expectation)
           )
             throw new Error('Unauthorized decision')
@@ -316,4 +375,11 @@ export function saveContract(root: string, value: BehaviorContract) {
   if (!existsSync(notes) || readFileSync(notes, 'utf8') !== markdown) atomicWrite(notes, markdown)
   if (old !== data) atomicWrite(file, data)
   return { file, notes }
+}
+
+// Trace one representative of each shared lookup without changing the approved contract.
+export function traceSubset(contract: BehaviorContract, claims: Claim[]) {
+  const ids = new Set(claims.map((c) => c.id))
+  const coverage = contract.coverage.filter((s) => ids.has(s.claim))
+  return { ...contract, claims, coverage, digest: approvedDigest(contract.ticket, claims, coverage) }
 }

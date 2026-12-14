@@ -38,6 +38,8 @@ async function pull(c: Capture, project: string, repo: string, number: string) {
     paths,
     author: pr.createdBy?.id,
     created: iso(pr.creationDate),
+    thread: id,
+    base: pr.lastMergeTargetCommit?.commitId,
     head: pr.lastMergeSourceCommit?.commitId,
     merge: pr.status === 'completed' ? pr.lastMergeCommit?.commitId : undefined,
   })
@@ -51,6 +53,9 @@ async function pull(c: Capture, project: string, repo: string, number: string) {
       if (!row.isDeleted)
         c.add(id + '/threads:' + thread.id + ':' + row.id, 'review', row.content ?? '', {
           url,
+          thread: id + '/threads:' + thread.id,
+          parent: row.parentCommentId ? id + '/threads:' + thread.id + ':' + row.parentCommentId : undefined,
+          head: pr.lastMergeSourceCommit?.commitId,
           author: row.author?.id,
           created: iso(row.publishedDate),
           updated: iso(row.lastUpdatedDate),
@@ -156,6 +161,8 @@ export function ado(p: Azure, fixture?: Request): Tracker {
       for (const row of comments)
         if (!row.isDeleted)
           c.add('comment:' + row.id, 'comment', row.text ?? '', {
+            parent: row.parentCommentId ? 'comment:' + row.parentCommentId : undefined,
+            thread: row.threadId ? 'thread:' + row.threadId : undefined,
             author: row.createdBy?.id,
             created: iso(row.createdDate),
             updated: iso(row.modifiedDate),

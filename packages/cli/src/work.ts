@@ -1,11 +1,13 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { createInterface } from 'node:readline/promises'
+import { ownership, resolveEvidence, verifyContract } from '@tickettest/intelligence'
+import { Broker, ManualSession, SessionError, claude, codex, copilot } from '@tickettest/sessions'
+import { verifyBuild } from '@tickettest/targets'
 import { parseArgs } from 'node:util'
 import type { Snapshot } from '@tickettest/contracts'
 import { digest, Journal } from '@tickettest/core'
 import { atomicWrite, workspacePath } from '@tickettest/platform'
-import { IntakeError, exportFile, fileTracker, intake, tracker } from '@tickettest/trackers'
+import { IntakeError, exportFile, fileTracker, intake, latest, tracker } from '@tickettest/trackers'
 import { accepts, catalog, connections, type AppContext } from './workspace.js'
 
 type Destination = { app: string; rules: string[]; hints: string[] }
@@ -60,17 +62,70 @@ function lookup(apps: AppContext[], profiles: ReturnType<typeof connections>) {
   }
 }
 
-async function choose(apps: AppContext[]) {
-  if (!process.stdin.isTTY || process.env.CI)
-    throw new IntakeError('No unique route — retry with --app ID and --tracker ID or --file')
-  const prompt = createInterface({ input: process.stdin, output: process.stderr })
+async function investigate(
+  journal: Journal,
+  context: AppContext,
+  snapshot: Snapshot,
+  hints: string[],
+  route?: string,
+  target?: string,
+) {
+  const { root, profile } = context
+  const providers = { codex, claude, copilot, manual: () => new ManualSession(root) }
+  const session = route ? providers[route as keyof typeof providers]() : undefined
+  const broker = session && new Broker(root, { analyst: session, critic: session })
+  const file = workspacePath(root, 'testing/contracts/' + digest(snapshot.ref.canonical) + '.json')
+  const previous = existsSync(file) ? verifyContract(JSON.parse(readFileSync(file, 'utf8'))) : undefined
+  const criteria = snapshot.evidence
+    .filter(
+      (e) =>
+        e.kind === 'report' ||
+        (e.kind === 'field' && [snapshot.fields.acceptance, snapshot.fields.expected].includes(e.text)),
+    )
+    .map((e) => e.id)
   try {
-    const id = await prompt.question('Select --app (' + apps.map((a) => a.profile.app).join(', ') + ') ')
-    const app = apps.find((a) => a.profile.app === id.trim())
-    if (!app) throw new Error('Unknown app')
-    return app
-  } finally {
-    prompt.close()
+    const result = await resolveEvidence(
+      { ...context, hints },
+      snapshot,
+      {
+        criteria,
+        projects: profile.projects,
+        verifiedOwners: previous?.claims.flatMap((c) => (c.decision ? [c.decision.owner] : [])) ?? [],
+      },
+      {
+        broker,
+        previous,
+        review: !!session,
+        probeDeployment: target
+          ? async () => ({
+              target,
+              build: await verifyBuild(profile.targets[target]!).then(
+                (r) => r.build,
+                () => null,
+              ),
+            })
+          : undefined,
+        assertCurrent() {
+          if (latest(journal, snapshot.ref.canonical).snapshot?.revision !== snapshot.revision)
+            throw new Error('Stale ticket')
+        },
+      },
+    )
+    const { contract, ...resolution } = result
+    return { ...resolution, contractDigest: contract.digest }
+  } catch (error) {
+    return {
+      incomplete: true,
+      reason: error instanceof SessionError ? error.code : 'invalid_analysis',
+      summary: snapshot.evidence
+        .filter((e) => criteria.includes(e.id))
+        .flatMap((e) =>
+          e.text
+            .split(/[;\n]+/)
+            .filter(Boolean)
+            .map((original) => ({ original, source: e.id, status: 'unverified' })),
+        ),
+    }
   }
 }
 
@@ -81,10 +136,15 @@ export async function work(args: string[], explicit?: AppContext) {
     options: {
       tracker: { type: 'string' },
       file: { type: 'string' },
+      analyst: { type: 'string' },
+      against: { type: 'string' },
+      'multi-app': { type: 'boolean' },
       preview: { type: 'boolean' },
     },
   })
   if (positionals.length !== (values.file ? 0 : 1)) throw new Error('Expected one ticket')
+  if (values.analyst !== undefined && !['manual', 'codex', 'claude', 'copilot'].includes(values.analyst))
+    throw new IntakeError('Unknown analyst route')
   const apps = explicit ? [explicit] : catalog(process.cwd())
   const { team, workspace } = apps[0]!
   const offline = values.file ? fileTracker(readFileSync(values.file, 'utf8')) : undefined
@@ -107,8 +167,7 @@ export async function work(args: string[], explicit?: AppContext) {
       .map((profile) => ({ id, profile })),
   )
   if (!(explicit && offline) && candidates.length !== 1) {
-    if (explicit) throw new Error('Ambiguous connection')
-    return work(args, await choose(apps))
+    throw new IntakeError('No unique connection — retry with --app ID and --tracker ID or --file')
   }
   const provider = offline ?? tracker(candidates[0]!.profile)
   await provider.probe()
@@ -118,7 +177,8 @@ export async function work(args: string[], explicit?: AppContext) {
   const validated = fileTracker(exportFile([snapshot]))
   let destinations = explicit ? [] : route(snapshot, candidates[0]!.id)
   if (!destinations.length) {
-    const selected = explicit ?? (await choose(apps))
+    if (!explicit) throw new IntakeError('No unique route — retry with --app ID')
+    const selected = explicit
     destinations = [{ app: selected.profile.app, rules: ['explicit'], hints: [] }]
   }
   const ticket = snapshot.ref.canonical
@@ -129,14 +189,43 @@ export async function work(args: string[], explicit?: AppContext) {
   const previous = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : undefined
   const ids = destinations.map((d) => d.app).sort()
   const changed = previous && JSON.stringify(previous) !== JSON.stringify(ids)
-  const preview = { team, ticket, destinations, ...(changed && { previous, review: true }) }
+  const mismatch = ownership(snapshot, ids)
+  const blocked = mismatch || (ids.length > 1 ? !values['multi-app'] : changed && !explicit)
+  const preview = {
+    team,
+    ticket,
+    destinations,
+    ...(changed && { previous, review: true }),
+    ...(blocked && {
+      blocked: true,
+      review: true,
+      reason: 'Verify application ownership before dispatch',
+      ...mismatch,
+    }),
+  }
   if (values.preview) return console.log(JSON.stringify(preview))
+  if (blocked) {
+    process.exitCode = 2
+    return console.log(JSON.stringify(preview))
+  }
+  if (
+    values.against !== undefined &&
+    destinations.some(
+      (d) => !Object.hasOwn(apps.find((a) => a.profile.app === d.app)!.profile.targets, values.against!),
+    )
+  )
+    throw new IntakeError('Unknown target for selected application')
   const results = []
-  for (const { app } of destinations) {
-    const journal = new Journal(apps.find((a) => a.profile.app === app)!.root)
+  for (const { app, hints } of destinations) {
+    const context = apps.find((a) => a.profile.app === app)!
+    const journal = new Journal(context.root)
     try {
       const result = await intake(journal, validated, '')
-      results.push({ app, ...result.results[0] })
+      results.push({
+        app,
+        ...result.results[0],
+        resolution: await investigate(journal, context, snapshot, hints, values.analyst, values.against),
+      })
     } finally {
       journal.close()
     }

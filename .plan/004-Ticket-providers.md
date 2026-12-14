@@ -6,6 +6,8 @@ Resolve an ADO work item, GitHub issue or local export into a reproducible evide
 
 Read [the design](01-intake.md) and the [execution tracker](TRACKER.md) before starting. Paths below are relative to the repository root.
 
+**006C update** — Evidence can include stable parent and thread IDs and the PR base. GitHub review replies and Azure DevOps thread replies retain author, creation, edit and available commit context. Absent parents become explicit gaps. Offline hashes cover these optional fields. Legacy exports remain readable. See the recorded transport checks in [trackers.test.ts](../tests/engine/trackers.test.ts).
+
 ## Deliverables
 
 - `packages/contracts/src/tracker.ts` — Tracker, TicketRef, Snapshot, Evidence and Gap schemas.

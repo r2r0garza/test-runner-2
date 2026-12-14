@@ -102,3 +102,48 @@ export type Decision = z.infer<typeof Decision>
 export type Conflict = z.infer<typeof Conflict>
 export type CoveragePlan = z.infer<typeof CoveragePlan>
 export type BehaviorContract = z.infer<typeof BehaviorContract>
+
+// Independently versioned so approved v1 contracts retain their original digest.
+const SourceAnchor = z.strictObject({
+  repository: text,
+  commit: z.string().regex(/^[a-f0-9]{40}$/),
+  path: text,
+  start: z.int().positive(),
+  end: z.int().positive(),
+  startColumn: z.int().positive().optional(),
+  endColumn: z.int().positive().optional(),
+  digest: Digest,
+})
+export const Investigation = z.strictObject({
+  schema: z.literal(1),
+  key: Digest,
+  fact: text,
+  claims: z.array(z.strictObject({ id: Digest, scope: Digest })).min(1),
+  checked: list,
+  support: z.array(z.union([Anchor, SourceAnchor])),
+  maintenance: z
+    .strictObject({
+      applicability: z.enum(['unconditional', 'matches', 'mismatch', 'unknown']),
+      assessment: z.enum(['stale-test-candidate', 'possible-regression', 'unresolved']),
+      tests: z.array(SourceAnchor).min(1),
+      implementation: z.array(SourceAnchor).min(1),
+    })
+    .optional(),
+  conflicts: z.array(z.union([Anchor, SourceAnchor])),
+  conclusion: list,
+  hints: list,
+  gaps: list,
+  blockers: list.default([]),
+  stop: z.enum([
+    'sufficient',
+    'no-new-anchors',
+    'denied',
+    'truncated',
+    'cancelled',
+    'budget_exhausted',
+    'conflict',
+  ]),
+  attempts: z.int().nonnegative(),
+  elapsedMs: z.int().nonnegative(),
+})
+export type Investigation = z.infer<typeof Investigation>

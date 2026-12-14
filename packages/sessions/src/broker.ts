@@ -22,6 +22,7 @@ export interface Request {
   timeoutMs?: number
   maxUSD?: number
   repair?: boolean
+  beforeDispatch?: () => void | Promise<void>
 }
 
 export function project(root: string, request: Request): RedactedJob {
@@ -142,6 +143,7 @@ export class Broker {
       db.prepare('SELECT * FROM drafts WHERE input=? AND approved=1').get(job.inputDigest),
     )
     if (saved) {
+      if (request.beforeDispatch) await request.beforeDispatch()
       check(signal, job.deadline)
       if (digest(String(saved.data)) !== saved.hash) throw new SessionError('invalid_proposal')
       return decode(job, String(saved.data))
@@ -159,6 +161,8 @@ export class Broker {
       throw new SessionError('unsupported_capability')
     const offline = ['manual', 'fake'].includes(probe.data.provider)
     for (;;) {
+      check(signal, job.deadline)
+      if (request.beforeDispatch) await request.beforeDispatch()
       check(signal, job.deadline)
       const reservation = offline ? undefined : this.reserve(ticket, job, repair && !job.correction)
       const deadline = reservation?.deadline ?? job.deadline

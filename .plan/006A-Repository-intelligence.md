@@ -6,6 +6,8 @@ Use relevant source code to uncover dependencies, regression risks and better qu
 
 Read [the intake design](01-intake.md), [session boundaries](005-AI-providers.md) and the [execution tracker](TRACKER.md) before starting. Paths below are relative to the repository root.
 
+**006C update** — [Resolution](006C-Autonomous-evidence-resolution.md#implementation-and-replay) uses [target and build bindings](006C-Autonomous-evidence-resolution.md#verify-the-selected-build) per service with `work --against`, labels fallback source unverified and separates proposed heads. It checks excerpt digests against the scoped inventory and rechecks sharing before critic dispatch. Ticket references in the last 50 permitted commit subjects are leads only.
+
 ## Deliverables
 
 - `packages/contracts/src/workspace.ts` and `packages/cli/src/workspace.ts` — Versioned team index, per-app files and app selection. Share target validation with `packages/targets/src/profile.ts`.
@@ -60,7 +62,7 @@ For example, a cancellation ticket may lead from a storefront action to an order
 
 ## Follow-up in 006C
 
-[Correlate individual comments and repository evidence](006C-Autonomous-evidence-resolution.md#comment-interpretation-and-supersession) by affected behavior, actor, condition and revision. Report support, contradiction or insufficient evidence. Matching code alone cannot turn a report of actual behavior into intended behavior.
+[Case 3 corroboration](006C-Autonomous-evidence-resolution.md#permission-corroboration) compares direct permission guards at the pinned base and selected revision with the affected behavior, actor and comment. An ownership comparison in logging alone leaves a gap. Matching code alone cannot turn a report of actual behavior into intended behavior.
 
 ## Local setup and review
 
@@ -185,15 +187,17 @@ Bind each tracker profile to its verified host and project or repository scope. 
 ### Selection order
 
 1. An explicit `--app` selects only that app. Preserve explicit selection even if tags disagree.
-2. Otherwise use the authorized team tracker profile to read routing metadata, or a validated offline snapshot. Match ADO tags or GitHub labels. Combine hints for the same app. Distinct matching tags for different apps create one independent obligation per matched app.
+2. Otherwise use the authorized team tracker profile to read routing metadata, or a validated offline snapshot. Match ADO tags or GitHub labels. Combine hints for the same app. Distinct matching tags require routing review unless intentional fan-out was selected with `--multi-app`.
 3. Only when no tag or label matches, use an exact ADO Area Path mapping or the configured GitHub repository default. Missing access to routing metadata is a visible gap. Never guess from an incomplete read.
-4. If no route applies or the tracker profile is ambiguous, ask for explicit selection interactively. In CI return a blocked result with the missing selection and retry instructions.
+4. If no route applies or the tracker profile is ambiguous, return a blocked result without prompting. Use `--app` for corrected routing.
 
 Perform the read-only lookup before opening any app journal, loading application credentials, inspecting code or contacting a model. Validate all selected contexts before registration. Apply each suite’s own access policy. Hints prioritize relevant code while keeping other authorized dependencies in scope. A tag cannot grant permissions, choose credentials or authorize execution.
 
 Record the selected app IDs, matching rules and hints in the preview and JSON result. Deduplicate by team, app and canonical ticket. Reevaluate routing on refresh even when the behavior digest is unchanged. Surface changed destinations for review and preserve existing obligations, approvals and spec bytes in their original suites. Resume stays bound to the original app.
 
 ### Single-app ownership follow-up for 006C
+
+Implemented in [006C](006C-Autonomous-evidence-resolution.md#ownership-and-shared-changes). The offline routing checks cover conflicting declarations, an incidental comparison, a wrong destination, an explicit route correction and intentional fan-out.
 
 The implemented selection rules above support multiple destinations. For the [Case 7 pilot](006B-Live-analyst-evaluation.md#case-7-review-decisions), check ownership before dispatch. Multiple distinct destinations need routing review instead of automatic fan-out. If the description clearly contradicts the selected app, return a local handoff recommendation with evidence. Free text cannot grant access or select a new suite. Keep intentional multi-app routing available separately for projects that require it.
 
