@@ -24,6 +24,11 @@ export const Inventory = z.strictObject({
 })
 const location = z.strictObject({ file: name, line: z.int(), column: z.int() })
 export const Attempt = Inventory.extend({
+  title: name.optional(),
+  pages: z.array(z.int()).optional(),
+  steps: z.array(z.strictObject({
+    location, failed: z.boolean(), startMs: z.int(), endMs: z.int(),
+  })).optional(),
   status: z.enum(['passed', 'failed', 'timedOut', 'skipped', 'interrupted']),
   expectedStatus: z.enum(['passed', 'failed', 'skipped']),
   retry: z.int().nonnegative(),

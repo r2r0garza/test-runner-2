@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module'
 import { join, posix } from 'node:path'
 import ts from 'typescript'
-import { CollectedTest, type SpecProposal, type Matrix } from '@tickettest/contracts'
+import { CollectedTest, type CandidateBundle, type SpecProposal, type Matrix } from '@tickettest/contracts'
 import type { context, Job } from './author.js'
 
 type Context = ReturnType<typeof context>
@@ -105,10 +105,11 @@ function inspect(path: string, source: string, ctx: Context, fixtures: Job['fixt
         ts.isBlock(fn.body) &&
         fn.modifiers?.some((m) => m.kind === ts.SyntaxKind.AsyncKeyword) &&
         fn.parameters.length === 1 &&
-        /^\{\s*page\s*\}$/.test(fn.parameters[0]!.getText()),
+        /^\{\s*(page|request)\s*\}$/.test(fn.parameters[0]!.getText()),
     )
     const assertions = new Map<string, ts.Statement>()
-    const locals = new Set(['page'])
+    const api = fn.parameters[0]!.getText().includes('request')
+    const locals = new Set(api ? [] : ['page'])
     function observed(node: ts.Expression): boolean {
       if (ts.isIdentifier(node)) return locals.has(node.text)
       if (ts.isNewExpression(node))
@@ -143,6 +144,20 @@ function inspect(path: string, source: string, ctx: Context, fixtures: Job['fixt
       )
     }
     for (const line of fn.body.statements) {
+      if (api) {
+        // Only read a relative route and check its response status.
+        check(
+          ts.isExpressionStatement(line) &&
+            /^expect\(\(await request\.get\((['"])\/(?!\/)[\w/-]*\1\)\)\.status\(\)\)\.toBe\([1-5]\d\d\)$/.test(
+              line.expression.getText(),
+            ),
+          'Unsupported request assertion',
+        )
+        const expression = line.expression.getText()
+        check(!assertions.has(expression), 'Ambiguous assertion')
+        assertions.set(expression, line)
+        continue
+      }
       if (ts.isVariableStatement(line)) {
         const [v] = line.declarationList.declarations
         check(
@@ -237,6 +252,7 @@ function inspect(path: string, source: string, ctx: Context, fixtures: Job['fixt
 
 export function validate(job: Job, ctx: Context, proposal: SpecProposal, files: Map<string, string>) {
   const { selections, bindings, changes } = proposal
+  const sites: NonNullable<CandidateBundle['sites']> = []
   const paths = [...new Set(selections.map((s) => s.path))]
   const projects = [...new Set(ctx.scenarios.flatMap((c) => c.projects))]
   check(ctx.scenarios.length && proposal.input === ctx.input, 'Stale or empty proposal')
@@ -293,6 +309,18 @@ export function validate(job: Job, ctx: Context, proposal: SpecProposal, files: 
         const claim = ctx.scenarios.find((c) => c.claim === ref.claim)
         const line = assertions.get(ref.assertion)
         check(claim && line, 'Missing claim or assertion')
+        const approved = ctx.approved.find((c) => c.claim === ref.claim)
+        const api = ref.assertion.startsWith('expect((await request.get(')
+        if (api) check(approved?.observable === 'request', 'Unapproved request')
+        sites[bindings.indexOf(ref)] = {
+          start: line.getStart(),
+          end: line.end,
+          role: claim.role,
+          api,
+          ac: approved?.key ?? job.contract.claims.find((c) => c.id === ref.claim)!.key,
+          expected:
+            approved?.assertion ?? ctx.regressions.find((r) => r.claim === ref.claim)!.inferred!.expectation,
+        }
         states.add(JSON.stringify([claim.role, claim.preconditions]))
         if (ctx.blocked.includes(ref.claim))
           check(ref.impact && choice.mode === 'temporary', 'Inferred check must stay temporary')
@@ -325,7 +353,7 @@ export function validate(job: Job, ctx: Context, proposal: SpecProposal, files: 
     }
     check(tests.size === choices.length, 'Unaccounted test')
   }
-  return { paths, projects }
+  return { paths, projects, sites }
 }
 
 export function inventory(matrix: Matrix, proposal: SpecProposal, collected: CollectedTest[]) {

@@ -57,6 +57,10 @@ export const CandidateBundle = z.strictObject({
   target: TargetRef,
   matrix: Matrix,
   expected: z.array(CollectedTest).min(1),
+  source: Digest.optional(),
+  sites: z.array(z.strictObject({
+    start: z.int(), end: z.int(), role: text, ac: text, expected: text, api: z.boolean(),
+  })).optional(),
   review: text,
   bundle: ImmutableBundle.extend({ trust: z.literal('generated') }),
   digest: Digest,

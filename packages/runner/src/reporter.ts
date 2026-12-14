@@ -54,12 +54,32 @@ export default class EvidenceReporter implements Reporter {
     const firstLine = result.error?.message?.split('\n')[0]?.replace(/^Error: /, '').trim()
     const label = firstLine && assertion?.title.startsWith(firstLine) ? firstLine : assertion?.title
     const location = assertion?.location ?? result.error?.location ?? test.location
+    const steps = []
+    function* assertions(items: TestStep[]): Generator<TestStep> {
+      for (const step of items) {
+        if (step.category === 'expect' && step.location) yield step
+        yield* assertions(step.steps)
+      }
+    }
+    for (const step of assertions(result.steps)) {
+      const startMs = step.startTime.getTime() - result.startTime.getTime()
+      steps.push({ location: { ...step.location!, file: local(step.location!.file) },
+        failed: !!step.error, startMs, endMs: startMs + step.duration })
+    }
+    const videos = []
     const attachments = []
     for (const item of result.attachments) {
-      try { attachments.push(attachment(item)) }
+      try {
+        const ref = attachment(item)
+        attachments.push(ref)
+        if (item.contentType === 'video/webm' && item.path)
+          videos.push({ path: local(item.path, dirname(process.env.TICKETTEST_REPORT!)), digest: ref.digest })
+      }
       catch { emit({ error: 'Unsafe or unavailable attachment' }) }
     }
-    emit({ attempt: {
+    const pages = test.annotations.filter(a => a.type === 'recording-start')
+      .map(a => Number(a.description) - result.startTime.getTime())
+    emit({ videos, attempt: { title: test.title, steps, pages,
       ...identity(test), status: result.status, expectedStatus: test.expectedStatus,
       retry: result.retry, started: result.startTime.toISOString(), durationMs: result.duration,
       errors: result.errors.map(message), assertion: label,

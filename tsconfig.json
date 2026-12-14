@@ -47,6 +47,9 @@
     },
     {
       "path": "packages/authoring"
+    },
+    {
+      "path": "packages/verification"
     }
   ]
 }

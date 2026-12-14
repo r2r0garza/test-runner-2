@@ -52,7 +52,8 @@ export async function stage(job: Job, input: SpecProposal, host: Host, timeoutMs
   const metadata = JSON.stringify([proposal, ctx.target, ctx.regressions, ctx.helpers])
   if (redact(metadata) !== metadata) throw new Error('Unsafe candidate metadata')
   const files = new Map(job.files)
-  const matrix = Matrix.parse({ ...validate(job, ctx, proposal, files), timeoutMs })
+  const { sites, ...selection } = validate(job, ctx, proposal, files)
+  const matrix = Matrix.parse({ ...selection, timeoutMs })
   for (const [i, helper] of ctx.helpers.entries()) {
     const { descriptor, callers, base, decision } = helper
     const { path } = descriptor
@@ -112,6 +113,8 @@ export async function stage(job: Job, input: SpecProposal, host: Host, timeoutMs
       target,
       matrix,
       expected,
+      sites,
+      source: job.contract.revision,
       review,
       bundle,
       observations: ctx.observations.map((o) => digest(JSON.stringify(o))),

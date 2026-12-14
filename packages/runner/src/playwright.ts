@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { join, sep } from 'node:path'
+import { dirname, join, sep } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
@@ -31,13 +31,18 @@ export function pinLocal(root: string): ImmutableBundle {
 
 const Event = z.union([
   z.strictObject({ begin: z.array(Inventory) }),
-  z.strictObject({ attempt: Attempt }),
+  z.strictObject({ attempt: Attempt, videos: z.array(z.strictObject({ path: z.string(), digest: z.string() })) }),
   z.strictObject({ error: z.string().min(1) }),
   z.strictObject({ end: z.enum(['passed', 'failed', 'timedout', 'interrupted']) }),
 ])
 
+export interface Capture {
+  authorizedSynthetic: true
+  retain(video: Buffer): void
+}
+
 // Consume completed records even when a worker never wrote its final event.
-function collect(file: string, report: RunReport, listing: boolean) {
+function collect(file: string, report: RunReport, listing: boolean, capture?: Capture) {
   let inventory: Inventory[] | undefined
   let end: string | undefined
   try {
@@ -48,7 +53,22 @@ function collect(file: string, report: RunReport, listing: boolean) {
       if (end) throw new Error()
       if ('error' in event) report.errors.push(event.error)
       else if ('begin' in event && !inventory) inventory = event.begin
-      else if ('attempt' in event && inventory && !listing) report.attempts.push(event.attempt)
+      else if ('attempt' in event && inventory && !listing) {
+        report.attempts.push(event.attempt)
+        if (capture?.authorizedSynthetic === true) {
+          if (!event.videos.length) report.errors.push('Missing video')
+          for (const video of event.videos) {
+            try {
+              const path = workspacePath(dirname(file), video.path)
+              const stat = statSync(path)
+              if (!stat.isFile() || !stat.size || stat.nlink !== 1) throw new Error()
+              const bytes = readFileSync(path)
+              if (createHash('sha256').update(bytes).digest('hex') !== video.digest) throw new Error()
+              capture.retain(bytes)
+            } catch { report.errors.push('Video retention failed') }
+          }
+        }
+      }
       else if ('end' in event) end = event.end
       else throw new Error()
     }
@@ -86,7 +106,7 @@ function reconcile(report: RunReport, inventory: Inventory[], end: string | unde
 export type PrepareSession = (file: string) => Promise<number>
 
 export class PlaywrightRunner implements Runner {
-  constructor(private prepareSession?: PrepareSession, private signal?: AbortSignal) {}
+  constructor(private prepareSession?: PrepareSession, private signal?: AbortSignal, private capture?: Capture) {}
 
   async run(bundle: ImmutableBundle, target: TargetRef, matrix: Matrix): Promise<RunReport> {
     bundle = ImmutableBundle.parse(bundle)
@@ -136,7 +156,7 @@ export class PlaywrightRunner implements Runner {
           }
           const code = await launch(root, listing ? [...args, '--list'] : args, file,
             Math.max(1, until - Date.now()), report.target.url, session, this.signal)
-          const { inventory, end } = collect(file, report, listing)
+          const { inventory, end } = collect(file, report, listing, this.capture)
           if (code === 'cancelled') report.errors.push(stage + ' cancelled')
           if (code === 'timeout') report.errors.push(stage + ' timed out')
           if (listing) {

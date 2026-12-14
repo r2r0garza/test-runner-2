@@ -2,7 +2,7 @@
 
 Keep approved specs useful across releases. Preserve first-failure evidence and route repairs through the same checks as new work.
 
-**Requires** [008 Helper workshop](008-Helper-workshop.md), [010 Verification](010-Verification.md)
+**Requires** [008 Helper workshop](008-Helper-workshop.md), [010A Verification pilot](010A-Verification-pilot.md)
 
 Read [the design](03-suite.md) and the [execution tracker](TRACKER.md) before starting. Paths below are relative to the repository root.
 

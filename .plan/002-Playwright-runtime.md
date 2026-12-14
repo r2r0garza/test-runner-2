@@ -34,11 +34,9 @@ Start with trusted local fixtures. Require a verified isolation backend before l
 - [x] Empty selection, skip, expected failure, focus, missing project, worker crash or malformed report cannot produce a clean verdict.
 - [x] Replay a trusted fixture without credentials, tracker access, model providers or an existing journal.
 
-## Follow-up for temporary verification
+## Temporary verification
 
-The current reporter records attachment metadata and the worker removes disposable output. Implement [video retention for temporary runs](010-Verification.md#temporary-verification-evidence) before enabling this mode. Include positive and negative controls in `tests/engine/runtime.test.ts`. Keep the existing isolation requirements.
-
-Extend reporting for [grouped scenarios](010-Verification.md#grouped-scenarios-and-captioned-evidence) with per-assertion events and recording offsets. Check caption alignment, playback and evidence survival on both success and failure.
+The [verification host](010-Verification.md#local-verification) can opt in to retaining synthetic browser video before disposable output is removed. The reporter records test titles, assertion locations, outcomes, timings and page starts. Keep the existing trust boundary. Only pass a private synchronous storage callback for an authorized run. The [proof tests](../tests/engine/proof.test.ts) exercise playback, grouped assertion offsets, worker interruption and unavailable storage. Ordinary CLI replay keeps the same public summary.
 
 ## Definition of done
 

@@ -1,6 +1,6 @@
 # Implementation tracker
 
-**Next session** — Start [010 Verification](010-Verification.md) with the [candidate handoff](009-Spec-generation.md#local-authoring).
+**Next session** — Start [010A Verification pilot](010A-Verification-pilot.md) with the public GitHub issue shortlist and platform checks.
 
 Use the numbered plans for execution order. The [architecture](README.md) explains the design and the [delivery outline](04-delivery.md) groups capabilities into broader releases. The phase numbers below take precedence for scheduling.
 
@@ -21,8 +21,9 @@ Use the numbered plans for execution order. The [architecture](README.md) explai
 | [007 Application discovery](007-Application-discovery.md) | 003, 005, 006 | Done | Local Chromium verified framed search reuse, role and build changes, scoped locators, private handles, request observations, cleanup and explicit gaps. |
 | [008 Helper workshop](008-Helper-workshop.md) | 007 | Done | The catalog can explain a reuse decision, stage a missing capability and identify every caller that must be rechecked. |
 | [009 Spec generation](009-Spec-generation.md) | 006, 007, 008 | Done | Sealed reuse, extension, creation and temporary selections with assertion bindings, separate blockers and standalone Chromium replays. |
-| [010 Verification](010-Verification.md) | 002, 009 | Ready | Each ticket has assertion evidence and a verdict. Temporary browser checks retain playable video. No unfinished ticket counts as covered. |
-| [011 Maintenance](011-Maintenance.md) | 008, 010 | Planned | Each incident has reproducible evidence and a next experiment, with no silent muting, expectation changes or loss of failure history. |
+| [010 Verification](010-Verification.md) | 002, 009 | Done | Each ticket has assertion evidence and a verdict. Temporary browser checks retain playable video. No unfinished ticket counts as covered. |
+| [010A Verification pilot](010A-Verification-pilot.md) | 010 | Ready | Review real stories and bugs, Windows and Linux results, isolation and authorized target evidence. |
+| [011 Maintenance](011-Maintenance.md) | 008, 010A | Planned | Each incident has reproducible evidence and a next experiment, with no silent muting, expectation changes or loss of failure history. |
 | [012 Developer experience](012-Developer-experience.md) | 010, 011 | Planned | A fresh teammate can import, review and replay a ticket using the quickstart alone. CI can distinguish every incomplete or failed outcome. |
 | [013 CI and scaling](013-CI-and-scaling.md) | 012 | Planned | Both CI templates run the same deterministic suite and aggregate identical verdicts. A failed or cancelled worker cannot manufacture a green build. |
 | [014 Hardening](014-Hardening.md) | 013 | Planned | The release record includes reproducible evidence, confirmed support boundaries, unresolved limitations and a tested recovery path. |
@@ -52,6 +53,12 @@ Follow table order for a single implementer. Schedule 006A, 006B and 006C before
 5. When a shared interface changes, update its owning phase and all affected plans together. Keep design decisions and evidence in files a fresh session can read.
 
 ## Handoff log
+
+**2026-12-13 · 010A planned** — Public GitHub issue research is separate. Review the [shortlist handoff](010A-Verification-pilot.md#issue-shortlist-handoff) in the next session. No pilot runs yet.
+
+**2026-12-13 · 010 complete** — macOS, Node 24.21.0. `npm run check` passed. With loopback access, `npm test` passed 153 with 21 opt-in skips and `npm run test:browser` passed 31/31. The [proof suite](../tests/engine/proof.test.ts) detected all three named miniature faults, denied sensitivity credit for the weakened bookmark check and kept the known defect red on clean Chromium replay. Repeated AC links worked after workspace cleanup. Covered worker loss, unavailable storage, invalid recordings, invalid controls, late source edits and interrupted two-file recovery with a human edit. Rechecked type safety, offline proof cases and playback of both successful and failed attempts after the last changes.
+
+The [local handoff](010-Verification.md#local-verification) uses a private host-managed store and synchronized player captions. Sequential checks on one page share a recording. Isolated sessions have separate clips. Page timing is approximate. The host supplies trusted permissions, safe synthetic data, isolation, deployment probes and retention. Historical comparisons, API evidence and DEV/TEST/STAGE movement used recorded or synthetic inputs. Only reviewed local Chromium fixtures ran. No general isolation backend, workplace deployment, provider call, Windows or Linux run was verified. The recovery test constructs the interrupted journal state. Start 011 with the reviewed known-defect signature and retained first failure.
 
 **2026-12-13 · 009 complete** — macOS, Node 24.21.0. Type checking passed. With loopback access, `npm test` passed 146 with 19 opt-in skips and `npm run test:browser` passed 22/22. All eight [authoring checks](../tests/engine/authoring.test.ts) passed, including standalone Chromium runs of Books 42 and Library 17 from recorded proposals. Two tickets reused one test. Extension preserved existing assertions and temporary staging preserved the checkout. Rechecked the six offline cases after adding the input snapshot and empty-import guard. The [host](009-Spec-generation.md#local-authoring) supplies approved files, workshop decisions, semantic review and isolated collection. Only reviewed miniature sources ran locally. No general isolation backend, live provider, workplace target or other OS was verified. Generated checks remain unverified pending 010. Keep temporary browser execution gated on private evidence and playable video retention.
 
@@ -158,7 +165,7 @@ Append one entry per session. Keep private evidence, real credentials and raw cu
 
 - See [local replay](002-Playwright-runtime.md#local-replay) for commands. No verified isolation backend is installed. Generated and unfamiliar bundles stop before config import or listing. Process group cancellation does not contain deliberately detached processes.
 - Digest checks cover suite sources and lockfile before listing, before execution and after execution. Installed dependencies, Git, journal and standard output directories are excluded. Use a suite-local installation. Inputs remain writable on the trusted host.
-- Browser identity is the configured browser or channel with the Playwright version. Actual browser binary identity remains unverified. Profile replay reads the configured build header. Direct runner callers supply build labels. Only attachment hashes, sizes and metadata survive cleanup.
+- Browser identity is the configured browser or channel with the Playwright version. Actual browser binary identity remains unverified. Profile replay reads the configured build header. Direct runner callers supply build labels. Ordinary replay preserves attachment metadata. The [opt-in capture host](010-Verification.md#local-verification) retains private WebM files for verification.
 
 ## Engine handoff
 
