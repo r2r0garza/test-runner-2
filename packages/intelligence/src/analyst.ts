@@ -4,7 +4,7 @@ import { digest } from '@tickettest/core'
 import type { Broker, Request } from '@tickettest/sessions'
 import { clean, exportFile } from '@tickettest/trackers'
 
-const instructions = readFileSync(new URL('../prompts/analyst.md', import.meta.url), 'utf8')
+const instructions = readFileSync(new URL('../prompts/analyst.md', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
 
 export function analystRequest(snapshot: Snapshot): Request {
   exportFile([snapshot])

@@ -29,7 +29,7 @@ The research handoff is in `../test-runner-2-pilot/` relative to the engine chec
 ### 1. Portability
 
 - [ ] Use the same engine revision on Windows and Linux. Record OS, filesystem, Node, npm, Playwright and browser versions. Use Node 24 or later. On a clean checkout run `npm ci`, install the matching Chromium runtime and run `npm run check`, `npm test` and `npm run test:browser`. Compare with the [010 handoff](TRACKER.md#handoff-log). Repeat on macOS if the revision changes.
-- [ ] On Windows check paths containing spaces, file locks, hard links and cleanup after termination. On Linux check permissions, worker shutdown and headless playback. On both, interrupt a real promotion between replacements, restart recovery and verify that an intervening edit survives. Record this separately from the [constructed journal test](../tests/engine/proof.test.ts).
+- [x] On Windows check paths containing spaces, file locks, hard links and cleanup after termination. On Linux check permissions, worker shutdown and headless playback. On both, interrupt a real promotion between replacements, restart recovery and verify that an intervening edit survives. Record this separately from the [constructed journal test](../tests/engine/proof.test.ts).
 
 ### 2. Isolation and target readiness
 
@@ -89,11 +89,13 @@ Use a clean export of `d0d3b10f6efac062815d691b8f6ffd5fc519638e` plus the [pilot
 |---|---|---|---|---|---|
 | macOS 26.7 arm64, APFS | 24.21.0 / 11.19.0 | 1.58.2 / 145.0.7632.6 | pass | 154 / 21 / 0 | 32 / 0 |
 | Ubuntu 24.04.3 arm64, LinuxKit 7.0.14, overlayfs, Docker with init | 24.13.0 / 11.6.2 | 1.58.2 / 145.0.7632.0 | pass | 154 / 21 / 0 | 32 / 0 |
-| Windows | unverified | unverified | pending | pending | pending |
+| Windows 11 Pro build 26200, NTFS (C:) | 24.21.0 / 11.19.0 | 1.58.2 / 145.0.7632.6 | pass | 153 / 22 / 0 | 32 / 0 |
+
+Windows ran `847df76` in an existing checkout. The first engine run passed 151, skipped 22 and failed two analyst checks. Git reported `i/lf w/crlf` for the analyst prompt. After manual conversion to LF both checks and the full browser suite passed. Windows skips the Azure credential process fixture. The runtime tests used temporary consumer paths containing spaces and verified worker termination. The rerun confirms the LF workaround. The loader change was tested locally with simulated CRLF. Verify both supplied logs with `shasum -a 256 -c windows.sha256` in the private root.
 
 The unmodified macOS export matched 010 at 153 passes, 21 skips and 31 browser passes. A sandboxed installer stalled and was stopped after the host install succeeded. macOS used the offline npm cache. Linux used the matching Playwright Noble image as an unprivileged user, primed locked dependencies with scripts disabled and disconnected networking before the offline install and tests. The first Linux run with `sleep` as PID 1 passed 151, skipped 21 and failed three adapter cancellation checks. A separate orphan probe showed a zombie under PID 1. Docker `--init` reaped it. Use a reaping init for this setup. Worker timeout, restricted file permissions and offline headless playback passed with init.
 
-On both tested hosts the new drill exited a child inside real promotion after the first hard link, before the second replacement or normal cleanup. The parent edited the first file and reacquired the SQLite lock. Recovery reported the conflict, preserved the edit and untouched second file, then returned no conflicts on repeat. This uses synthetic qualification and is separate from the constructed journal test.
+On all three hosts the new drill exited a child inside real promotion after the first hard link, before the second replacement or normal cleanup. The parent edited the first file and reacquired the SQLite lock. Recovery reported the conflict, preserved the edit and untouched second file, then returned no conflicts on repeat. This uses synthetic qualification and is separate from the constructed journal test.
 
 ### Isolation and local controls
 
@@ -105,7 +107,7 @@ Private synthetic evidence includes `synthetic/player.html` and the video and AP
 
 ### Restart
 
-1. Run the platform replay above on an accessible Windows host. The local Windows 11 VM was stopped and this Parallels edition refused CLI startup. Verify locks, hard links, termination cleanup and recovery in a path with spaces. Retain the results privately.
+1. Complete the clean checkout replay for portability and verify the loader change with CRLF on Windows. Preserve the existing checkout results separately.
 2. Before any unfamiliar install, verify the actual execution backend and a separate fresh author environment. Probe from inside the author session for denial of parent, plan, sources, other builds, Git, reviewer files, archive, issue URLs and search. Allow only the neutral local target and requested data. Recreate dependencies from reviewed inputs in isolation and verify each deployment against its own frozen revision.
 3. Deliver only the approved standalone intake. Freeze all six attempts, including blockers, before releasing any comparison. Resume independent review and historical qualification in order. Record any exposure and exclude affected attempts from scoring.
 
