@@ -6,7 +6,8 @@
     "tsBuildInfoFile": "dist/build.tsbuildinfo"
   },
   "include": [
-    "engine/**/*.ts"
+    "engine/**/*.ts",
+    "qualification/*.ts"
   ],
   "references": [
     {

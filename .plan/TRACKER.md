@@ -1,6 +1,6 @@
 # Implementation tracker
 
-**Next session** — Start [014 Hardening](014-Hardening.md) using the [CI replay examples](../examples/ci/README.md). Preserve the [010A local decision and limitations](010A-Verification-pilot.md#local-decision).
+**Next session** — Continue [014 Hardening](014-Hardening.md) with the [release gates](../docs/release-checklist.md#gates-before-approval). Run the manual Qualification workflow on the reviewed commit. Preserve the [010A local decision and limitations](010A-Verification-pilot.md#local-decision).
 
 Use the numbered plans for execution order. The [architecture](README.md) explains the design and the [delivery outline](04-delivery.md) groups capabilities into broader releases. The phase numbers below take precedence for scheduling.
 
@@ -26,7 +26,7 @@ Use the numbered plans for execution order. The [architecture](README.md) explai
 | [011 Maintenance](011-Maintenance.md) | 008, 010A | Done | Scoped impact, restricted first-failure packets, known-defect triage and reviewed repair proposals. Chromium exposed the regression after locator repair on macOS, Linux and Windows. |
 | [012 Developer experience](012-Developer-experience.md) | 010, 011 | Done | The [local quickstart](../docs/quickstart.md) produced a reviewed spec and replayed it in Chromium. The [CLI contract](../tests/engine/cli.test.ts) covers all six exits and offline review. |
 | [013 CI and scaling](013-CI-and-scaling.md) | 012 | Done | Both template commands passed the same local Chromium inventory. [Recovery checks](../tests/engine/ci.test.ts) rejected incomplete and cancelled runs and reconciled a lost comment response. |
-| [014 Hardening](014-Hardening.md) | 013 | Ready | The release record includes reproducible evidence, confirmed support boundaries, unresolved limitations and a tested recovery path. |
+| [014 Hardening](014-Hardening.md) | 013 | In progress | [Three local browser manifests](../docs/compatibility.md) and [recovery drills](../docs/recovery.md) passed. Hosted matrix, live routes, effort measurements and independent onboarding remain open. |
 
 Follow table order for a single implementer. Schedule 006A, 006B and 006C before 007. Repository access and live benchmarks remain optional at runtime. After 003, 004 and 005 can proceed independently. Both must finish before 006. The prerequisites identify direct inputs. Earlier phases also supply their transitive dependencies.
 
@@ -53,6 +53,12 @@ Follow table order for a single implementer. Schedule 006A, 006B and 006C before
 5. When a shared interface changes, update its owning phase and all affected plans together. Keep design decisions and evidence in files a fresh session can read.
 
 ## Handoff log
+
+**2026-12-14 · 014 VM kit v2** — The first clean macOS run rejected a Chromium repeat when Playwright start plus duration exceeded the report receipt time by 51 ms. The scorer now bounds the start and elapsed duration separately. The original sample passed rescoring and a reused repeat failed. Type checking and all three focused tests passed. On clean standalone snapshot `2626686caa3c550b81c28f04502715ca2cc31c47`, all three browsers passed `node run.mjs --qualification-only` including 23 drills per browser. [Latest results](../docs/compatibility.md). The full engine, browser and approved live checks ran on v1. The only code differences are the timing guard and regression test. Use `.tickettest/vm014-gtCnNE/v2/phase014-v2.zip` on both VMs and compare the results directories. Neither snapshot was pushed.
+
+**2026-12-14 · 014 approved macOS checks** — The standalone VM snapshot `1c31ca7e0e39bf36aaad726a4fbe434c04f3d347` contains the 014 working files based on `56bac9b` with no private profiles or original Git history. Fresh checkout passed 169 engine tests with 23 skips and 46/46 browser tests. After explicit authorization, the first configured GitHub issue and Azure DevOps story each passed a scoped identity and item read. Codex, Claude and Copilot returned valid analyst proposals on one synthetic dispatch each. No additional model calls, linked ticket reads or external writes. See [versions and scope](../docs/compatibility.md#integrations). Compare the two VM results on the same snapshot. The official hosted workflow still requires a reviewed repository commit.
+
+**2026-12-14 · 014 Hardening** — macOS ARM64 with Node 24.21.0 and Playwright 1.58.2. Ran `npm run qualify -- chromium`, `webkit` and `firefox` on the working tree based on `56bac9b`. All three passed six jobs and 23 required drills with zero observed provider attempts on standalone replay. Per browser there were 3/3 correct faults, 5/5 evidenced completions, 21/22 checks covered, one conflict and one duplicate. After consumer deletion all nine videos decoded. Rechecked the private blobs and exercised missing, skipped and stale reports. See [sanitized manifests and support limits](../docs/compatibility.md) and [migration and prior-build restore](../docs/recovery.md). `npm run check` passed. `npm test` passed 169 with 23 skips. `npm run test:browser` passed 46/46. Logs are under `.tickettest/qualification-*.log`. Automatic approval review rejected a private GitHub issue read without explicit source authorization. No private reads or model dispatches during this initial run. See the subsequent authorized checks above. Keep the [release on hold](../docs/release-checklist.md).
 
 **2026-12-14 · 013 CI and scaling** — macOS ARM64 with Node 24.21.0. `npm run check` passed. With loopback enabled, `npm test` passed 166 with 23 skipped and `npm run test:browser` passed 46/46. The [CI checks](../tests/engine/ci.test.ts) passed 6/6 including both templates' full commands. Local PR, full and release modes passed both Library tests on their first attempts. See `ci-results/run-*/` for manifests, shard summaries and verdicts, `.tickettest/ci/` for restricted raw reports and `.tickettest/ci-engine-final.log` for engine results. The [host contract](../examples/ci/README.md) describes single-writer ownership and optional publication. Simulated account contention, cancelled cleanup, inventory corruption and a lost comment response. No external comment sent. Hosted GitHub and Azure jobs, live ADO delivery, shared deployments and other platforms remain unverified for 013.
 
@@ -197,9 +203,9 @@ Append one entry per session. Keep private evidence, real credentials and raw cu
 
 ## Release checklist
 
-- [ ] Every completed ticket maps required claims to executed assertions and retained evidence, including playable video for temporary browser checks.
-- [ ] A clean consumer checkout runs approved tests without the engine, tracker or model credentials.
+- [x] Every completed ticket maps required claims to executed assertions and retained evidence, including playable video for temporary browser checks.
+- [x] A clean consumer checkout runs approved tests without the engine, tracker or model credentials.
 - [ ] Every required project and test is accounted for. Known failures, missing evidence and unresolved tickets stay visible.
 - [ ] Cross-platform, identity, cleanup, isolation and recovery drills have recorded results.
 - [ ] The compatibility report lists independently verified provider and OS combinations.
-- [ ] External publication remains disabled unless explicitly configured and authorized.
+- [x] External publication remains disabled unless explicitly configured and authorized.

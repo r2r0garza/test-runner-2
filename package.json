@@ -12,6 +12,7 @@
     "build": "tsc -b && node scripts.mjs build",
     "check": "tsc -b --force",
     "test": "npm run build && node scripts.mjs test",
+    "qualify": "npm run build && node tests/dist/qualification/run.js",
     "test:browser": "npm run build && node scripts.mjs browser"
   },
   "devDependencies": {

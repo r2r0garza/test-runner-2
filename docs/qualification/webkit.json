@@ -1,0 +1,201 @@
+{
+  "commit": "2626686caa3c550b81c28f04502715ca2cc31c47",
+  "dirty": false,
+  "dataset": "f8af587d8c0c4e64659264a0e5da6928213254c66de4899cf6fbf509931dd0e4",
+  "started": 1797275024382,
+  "platform": "darwin",
+  "arch": "arm64",
+  "os": "25.6.0",
+  "node": "v24.21.0",
+  "npm": "npm/11.19.0",
+  "browser": "webkit",
+  "version": "26.0",
+  "timeoutMs": 60000,
+  "workers": 1,
+  "retries": 0,
+  "reviewIds": [],
+  "refs": {
+    "fixed": {
+      "version": 1,
+      "digest": "77b5a32c68b44b4f10b5f23deb7868a3759f70a8c7c0bf971f01a62f550806db",
+      "bytes": 2492
+    },
+    "repeat": {
+      "version": 1,
+      "digest": "4bdaba8d25aac4f63b464d3b98983891f37faa8674c737f2fe1a2d7818c3dfbd",
+      "bytes": 2492
+    },
+    "encoding": {
+      "version": 1,
+      "digest": "a4295620209ecc82dafad10447a2683d2a81a6cac9a39b926cf89d687ec9858e",
+      "bytes": 3178
+    },
+    "bookmark": {
+      "version": 1,
+      "digest": "bf4d30200b1f10007672e0c12a4e7d870ad72732e2abebd4ba02a9936147a4cc",
+      "bytes": 3506
+    },
+    "clear": {
+      "version": 1,
+      "digest": "822538a816161d9a83d0f8bf6b07737381764d81fdcb57060a82fd568231f8b1",
+      "bytes": 3299
+    },
+    "temporary": {
+      "version": 1,
+      "digest": "80ad721bd184363f18d2765b86fff3a65816bab3d6c9e03810ed9bd15b12772d",
+      "bytes": 3764
+    }
+  },
+  "selected": [
+    "tests/gh-library-17.spec.ts",
+    "tests/ado-books-42.spec.ts"
+  ],
+  "drills": [
+    "kill before every checkpoint",
+    "kill after every checkpoint",
+    "SQLite page limit",
+    "unsupported roles, wrong identities",
+    "parallel leases isolate",
+    "lost create responses",
+    "manual export, strict scope",
+    "unexpected capabilities stop",
+    "CLI review through promotion",
+    "promotion checks late edits",
+    "recovery between replacements",
+    "API contract, optional refund",
+    "GitHub pages",
+    "Azure saved query",
+    "scoped ADO preview",
+    "leased search, cache",
+    "codex projects the same job",
+    "claude projects the same job",
+    "copilot projects the same job",
+    "missing, duplicate, foreign",
+    "missing, mismatched and corrupt videos",
+    "copied journal",
+    "qualification rejects"
+  ],
+  "playwright": "1.58.2",
+  "harness": "35f145d3187361fea8af89b05c7a3070805c48aaabd075ae7e730c3990eff1da",
+  "standalone": true,
+  "approvedIntact": true,
+  "modelCalls": 0,
+  "providers": {
+    "gh": "unverified",
+    "az": "unverified",
+    "codex": "unverified",
+    "claude": "unverified",
+    "copilot": "unverified"
+  },
+  "outcomes": [
+    {
+      "id": "GH-17",
+      "app": "library",
+      "difficulty": "medium",
+      "status": "completed"
+    },
+    {
+      "id": "ADO-42",
+      "app": "library",
+      "difficulty": "easy",
+      "status": "completed"
+    },
+    {
+      "id": "GH-81",
+      "app": "notes",
+      "difficulty": "medium",
+      "status": "completed"
+    },
+    {
+      "id": "ADO-82",
+      "app": "approvals",
+      "difficulty": "medium",
+      "status": "completed"
+    },
+    {
+      "id": "GH-83",
+      "app": "store",
+      "difficulty": "easy",
+      "status": "completed"
+    },
+    {
+      "id": "GH-84",
+      "app": "store",
+      "difficulty": "hard",
+      "status": "blocked"
+    },
+    {
+      "id": "ADO-85",
+      "app": "library",
+      "difficulty": "easy",
+      "status": "rejected"
+    }
+  ],
+  "metrics": {
+    "passed": [
+      "fixed",
+      "repeat",
+      "encoding",
+      "bookmark",
+      "clear",
+      "temporary"
+    ],
+    "ok": true,
+    "completeness": {
+      "numerator": 5,
+      "denominator": 5
+    },
+    "completion": {
+      "numerator": 5,
+      "denominator": 6
+    },
+    "coverage": {
+      "numerator": 21,
+      "denominator": 22
+    },
+    "unresolved": [
+      "GH-84"
+    ],
+    "blocked": [
+      {
+        "id": "GH-84",
+        "ageMs": 42309
+      }
+    ],
+    "rejected": [
+      {
+        "id": "ADO-85",
+        "duplicateOf": "ADO-42"
+      }
+    ],
+    "sensitivity": {
+      "numerator": 3,
+      "denominator": 3
+    },
+    "falseAlarms": {
+      "numerator": 0,
+      "denominator": 3
+    },
+    "inconclusive": [],
+    "instability": {
+      "numerator": 0,
+      "denominator": 2
+    },
+    "selectionMisses": {
+      "numerator": 0,
+      "denominator": 3
+    },
+    "replay": {
+      "jobs": 6,
+      "p50Ms": 3090,
+      "p95Ms": 7578
+    },
+    "reviewed": 0,
+    "reviewerMinutes": null,
+    "authoringUSD": null,
+    "p50Ms": null,
+    "p95Ms": null
+  },
+  "ok": true,
+  "elapsedMs": 42309
+}

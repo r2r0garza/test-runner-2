@@ -1,0 +1,9 @@
+[
+  {"id":"GH-17","app":"library","difficulty":"medium","ticket":"Literal C++ & Me must survive submit and bookmark."},
+  {"id":"ADO-42","app":"library","difficulty":"easy","ticket":"Clearing a search restores all titles after reload."},
+  {"id":"GH-81","app":"notes","difficulty":"medium","ticket":"Only a signed-in editor can create, read, update and delete notes."},
+  {"id":"ADO-82","app":"approvals","difficulty":"medium","ticket":"A requester submits a draft. Only a reviewer may approve it."},
+  {"id":"GH-83","app":"store","difficulty":"easy","ticket":"Show the Mexican peso total in es-MX for a two-item cart."},
+  {"id":"GH-84","app":"store","difficulty":"hard","ticket":"Round tax on the cart.","comments":["Round each item first.","Keep the cart rule."]},
+  {"id":"ADO-85","app":"library","difficulty":"easy","ticket":"Duplicate of ADO-42. Clearing a search restores all titles after reload."}
+]

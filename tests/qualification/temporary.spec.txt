@@ -1,0 +1,34 @@
+import { test, expect } from './record'
+
+test('GH-81 notes', async ({ page, context, baseURL }) => {
+  await page.goto('/notes')
+  await expect(page.locator('body')).toHaveText('Unauthorized')
+  await context.addCookies([{ url: baseURL!, name: 'session', value: 'editor' }])
+  const notes = page.request
+  expect((await notes.post('/notes', { data: 'first' })).status()).toBe(201)
+  await page.reload()
+  await expect(page.locator('body')).toHaveText('first')
+  expect((await notes.put('/notes', { data: 'second' })).status()).toBe(200)
+  await page.reload()
+  await expect(page.locator('body')).toHaveText('second')
+  expect((await notes.delete('/notes')).status()).toBe(200)
+  await page.reload()
+  await expect(page.locator('body')).toHaveText('Empty')
+})
+
+test('ADO-82 review', async ({ page, context, baseURL }) => {
+  await context.addCookies([{ url: baseURL!, name: 'session', value: 'requester' }])
+  expect((await page.request.post('/draft')).status()).toBe(201)
+  expect((await page.request.put('/draft')).status()).toBe(403)
+  await page.goto('/draft')
+  await expect(page.locator('body')).toHaveText('Pending')
+  await context.addCookies([{ url: baseURL!, name: 'session', value: 'reviewer' }])
+  expect((await page.request.put('/draft')).status()).toBe(200)
+  await page.reload()
+  await expect(page.locator('body')).toHaveText('Approved')
+})
+
+test('GH-83 cart', async ({ page }) => {
+  await page.goto('/cart')
+  await expect(page.getByRole('heading')).toHaveText('Total $1,250.50')
+})

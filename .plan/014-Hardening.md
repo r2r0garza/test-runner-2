@@ -25,16 +25,22 @@ Require fresh executed assertions and retained evidence for every completed tick
 ## Build in order
 
 - [ ] Exercise Windows, macOS and Linux with the declared Node version, target browsers, Unicode paths, restricted networks and missing CLIs. Verify both CLI sign-in routes and manual fallback separately.
-- [ ] Run crash, storage exhaustion, expired identity, prompt injection, stale approval and cleanup drills. Plant synthetic secrets and check each export boundary.
+- [x] Run crash, storage exhaustion, expired identity, prompt injection, stale approval and cleanup drills. Plant synthetic secrets and check each export boundary.
 - [ ] Measure correct fault detection, claim coverage, selection misses, false alarms, instability, reviewer effort, authoring cost and p50/p95 elapsed time. Include blocked and rejected work in the report.
-- [ ] Rehearse migration on a copied journal, rollback to the previous release and restoration from version-controlled specs alone. Verify deterministic replay with all provider access disabled.
+- [x] Rehearse migration on a copied journal, rollback to the previous release and restoration from version-controlled specs alone. Verify deterministic replay with all provider access disabled.
 - [ ] Have another team onboard a new app using documented extension points. Record every core change required. Resolve release blockers and document remaining limits.
 
 ## Automated acceptance checks
 
-- [ ] The miniature detects all three named faults at the intended checkpoints. No missing required job, wrong failure or skipped case counts as proof.
-- [ ] A completed ticket missing required execution evidence fails qualification. A temporary browser check with playable video and valid assertion evidence can qualify without a permanent spec. A replay attempt with model access disabled makes zero model calls.
-- [ ] Reject release on secret leakage, uncontrolled writes, lost approved files or false green outcomes. Mark unavailable integrations unverified in the support report.
+- [x] The miniature detects all three named faults at the intended checkpoints. No missing required job, wrong failure or skipped case counts as proof.
+- [x] A completed ticket missing required execution evidence fails qualification. A temporary browser check with playable video and valid assertion evidence can qualify without a permanent spec. A replay attempt with model access disabled makes zero model calls.
+- [x] Reject release on secret leakage, uncontrolled writes, lost approved files or false green outcomes. Mark unavailable integrations unverified in the support report.
+
+## Local evidence · 2026-12-14
+
+See the [release record](../docs/release-checklist.md), [compatibility table](../docs/compatibility.md) and [recovery drill](../docs/recovery.md). All three macOS browser runs passed the automated checks. Replaying the retained Chromium reports with each job removed or skipped, a reused fixed run, missing playback or empty impact selection failed qualification. The prior-build rollback used 012 at `39e3392` because there is no tagged release.
+
+Keep this phase open for the clean hosted matrix, remaining platform checks, measured reviewer effort and authoring spend, and independent onboarding. The synthetic controls do not establish blind authoring performance.
 
 ## Definition of done
 
