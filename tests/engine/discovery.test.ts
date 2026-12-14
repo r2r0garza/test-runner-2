@@ -14,10 +14,9 @@ import { join } from 'node:path'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
 import { chromium } from '@playwright/test'
-import { ScoutAction, TargetConfig, type AnalystFinding, type RedactedJob } from '@tickettest/contracts'
-import { source, seal, evidence } from '@tickettest/trackers'
+import { ScoutAction, TargetConfig, type RedactedJob } from '@tickettest/contracts'
+import { approved } from './discovery-fixture.js'
 import { ApplicationTarget } from '@tickettest/targets'
-import { reconcile } from '@tickettest/intelligence'
 import { Broker, FakeSession } from '@tickettest/sessions'
 import { discover, inventory, type Plan, type Source } from '@tickettest/discovery'
 
@@ -103,53 +102,6 @@ test('Case 5 inventory uses only approved paths and keeps seed edit constraints'
   ])
     assert.ok(!ScoutAction.safeParse(action).success)
 })
-
-function approved(actor: string, number: number, observable: 'ui' | 'request') {
-  const ref = source({
-    provider: 'github',
-    host: 'github.com',
-    scope: 'library',
-    sourceId: String(number),
-    number,
-    alias: 'acme/library',
-  })
-  const text = observable === 'ui' ? 'Results appear' : 'Responds with 204'
-  const s = seal({
-    schema: 1,
-    ref,
-    aliases: [ref.alias],
-    title: 'Check',
-    captured: '2026-12-12T00:00:00Z',
-    kind: 'story',
-    state: 'open',
-    fields: {},
-    tags: [],
-    extensions: {},
-    gaps: [],
-    evidence: [evidence({ id: 'body', anchor: 'body', url: ref.url, kind: 'report', text, author: '7' })],
-  })
-  const finding: AnalystFinding = {
-    actor,
-    action: 'search',
-    observed: null,
-    priority: 'normal',
-    preconditions: [],
-    outcomes: [
-      { key: 'result', expectation: text, negative: false, excluded: [], coverage: 'required', observable },
-    ],
-  }
-  const analysis = {
-    ticket: ref.canonical,
-    revision: s.revision,
-    questions: [],
-    findings: [{ ...finding, sources: ['body'] }],
-  }
-  const policy = { projects: ['chromium'], criteria: ['body'], verifiedOwners: ['7'] }
-  const scope = reconcile(s, analysis, policy).claims[0]!.scope
-  return reconcile(s, analysis, policy, undefined, [
-    { scope, owner: '7', source: 'body', answer: text, observable },
-  ])
-}
 
 const browserTest = { skip: process.env.TICKETTEST_BROWSER !== '1' }
 test('leased search, cache revalidation, isolation and Case 5 requests', browserTest, async (t) => {

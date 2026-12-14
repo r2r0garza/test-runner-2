@@ -19,6 +19,8 @@ Read [the design](03-suite.md) and the [execution tracker](TRACKER.md) before st
 
 Reserve tests/tickets/<scope>/<id>.spec.ts only when creating a new permanent entry point. Scope includes the provider and a stable collision-safe resource identifier. A candidate binds contract digest, observations, helper hashes, target matrix, expected test IDs, claim-to-assertion references and file changes. Give each test a stable claim annotation or title.
 
+Use the [local workshop](008-Helper-workshop.md#local-workshop) decision and descriptor digest for each shared action. Bind generated callers to the winning export and carry the checked files into the candidate workspace. Seed setup supplies preconditions only.
+
 ### Automation selection
 
 Record the selected tests, rationale and claim bindings per ticket. Allow a combination of these outcomes.

@@ -1,0 +1,16 @@
+{
+  "name": "@tickettest/helpers",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./dist/index.js",
+  "dependencies": {
+    "@tickettest/contracts": "0.1.0",
+    "@tickettest/core": "0.1.0",
+    "@tickettest/platform": "0.1.0",
+    "@tickettest/sessions": "0.1.0",
+    "typescript": "5.9.3",
+    "@tickettest/targets": "0.1.0",
+    "@tickettest/discovery": "0.1.0"
+  }
+}

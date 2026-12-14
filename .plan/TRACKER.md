@@ -1,6 +1,6 @@
 # Implementation tracker
 
-**Next action** — Start [008 Helper workshop](008-Helper-workshop.md) with the [discovery handoff](007-Application-discovery.md#local-discovery) and reviewed seed permissions.
+**Next session** — Start [009 Spec generation](009-Spec-generation.md) with the [workshop handoff](008-Helper-workshop.md#local-workshop).
 
 Use the numbered plans for execution order. The [architecture](README.md) explains the design and the [delivery outline](04-delivery.md) groups capabilities into broader releases. The phase numbers below take precedence for scheduling.
 
@@ -19,8 +19,8 @@ Use the numbered plans for execution order. The [architecture](README.md) explai
 | [006B Live analyst evaluation](006B-Live-analyst-evaluation.md) | 005, 006, 006A | Done | Frozen cases and reviewed offline and live results establish the pre-006C baseline. |
 | [006C Autonomous evidence resolution](006C-Autonomous-evidence-resolution.md) | 006, 006A, 006B | Done | 52 matched offline ticket inputs, 107 investigations and zero automatic approvals. Nine authorized live calls completed, including three matched critic calls. See the [comparison and open limitations](006C-Autonomous-evidence-resolution.md#reviewed-findings). |
 | [007 Application discovery](007-Application-discovery.md) | 003, 005, 006 | Done | Local Chromium verified framed search reuse, role and build changes, scoped locators, private handles, request observations, cleanup and explicit gaps. |
-| [008 Helper workshop](008-Helper-workshop.md) | 007 | Ready | The catalog can explain a reuse decision, stage a missing capability and identify every caller that must be rechecked. |
-| [009 Spec generation](009-Spec-generation.md) | 006, 007, 008 | Planned | Reuse, extend, create or temporarily stage tests covering all required claims. Blocked obligations are counted separately. |
+| [008 Helper workshop](008-Helper-workshop.md) | 007 | Done | The catalog can explain a reuse decision, stage a missing capability and identify every caller that must be rechecked. |
+| [009 Spec generation](009-Spec-generation.md) | 006, 007, 008 | Ready | Reuse, extend, create or temporarily stage tests covering all required claims. Blocked obligations are counted separately. |
 | [010 Verification](010-Verification.md) | 002, 009 | Planned | Each ticket has assertion evidence and a verdict. Temporary browser checks retain playable video. No unfinished ticket counts as covered. |
 | [011 Maintenance](011-Maintenance.md) | 008, 010 | Planned | Each incident has reproducible evidence and a next experiment, with no silent muting, expectation changes or loss of failure history. |
 | [012 Developer experience](012-Developer-experience.md) | 010, 011 | Planned | A fresh teammate can import, review and replay a ticket using the quickstart alone. CI can distinguish every incomplete or failed outcome. |
@@ -52,6 +52,8 @@ Follow table order for a single implementer. Schedule 006A, 006B and 006C before
 5. When a shared interface changes, update its owning phase and all affected plans together. Keep design decisions and evidence in files a fresh session can read.
 
 ## Handoff log
+
+**2026-12-13 · 008 complete after review** — macOS, Node 24.21.0. `npm run check` passed. With loopback enabled, `npm test` passed 140 with 17 opt-in skips and `npm run test:browser` passed 14/14. All nine [workshop checks](../tests/engine/helpers.test.ts) passed in the browser suite. Chromium exercised both miniature tickets and a separate discovery-to-staging run with two callers and focused reuse. Regressions cover false caller bindings during dependency widening, crash recovery, duplicate proposals at different paths and redacted setup diagnostics with cleanup receipts. The host supplies complete sources, reviewed descriptors, caller binding and isolated execution. Static call resolution cannot prove runtime reachability. No general isolation backend, live author, workplace target or other OS was verified. Drafts stay private pending review. Phase 009 remains unstarted.
 
 **2026-12-13 · 007 complete** — On macOS with Node 24.21.0, `npm run check` passed. With loopback enabled, `npm test` passed 133 with 15 opt-in skips and `npm run test:browser` passed 5/5. Both [discovery checks](../tests/engine/discovery.test.ts) passed again after extracting the browser guard. The [workspace API](007-Application-discovery.md#local-discovery) returns observations and gaps per plan. Local checks used a fake scout, a multi-role Chromium fixture, static Bruno and TypeScript inputs, and owned test data. No live workplace site, provider or other platform was exercised. Routes and semantic labels require suite approval. Fixture modules remain trusted. No system-wide network isolation is claimed.
 

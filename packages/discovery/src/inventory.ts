@@ -240,5 +240,5 @@ export function inventory(binding: Binding, target: TargetConfig, sources: Sourc
       })
     }
   }
-  return { files, requests, fixtures, seeds, actions, routes: [...routes], conventions: [...conventions] }
+  return { binding: { suite: binding.suite, app: binding.app, role: binding.role }, files, requests, fixtures, seeds, actions, routes: [...routes], conventions: [...conventions] }
 }
