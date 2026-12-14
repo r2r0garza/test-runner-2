@@ -270,7 +270,7 @@ test('offline work validates scope, merges tag hints and preserves original obli
     })
     writeFileSync(join(cwd, 'ado.json'), exportFile([ticket]))
     const result = await invoke('work', '--file', 'ado.json', ...args)
-    assert.equal(result.code, 0, result.stderr.text)
+    assert.equal(result.code, args.includes('--preview') ? 0 : 3, result.stderr.text)
     return JSON.parse(result.stdout.text)
   }
   const tags = ['APP-A-FRONTEND', 'app-a-backend', 'app-b-payments']
@@ -315,11 +315,11 @@ test('offline work validates scope, merges tag hints and preserves original obli
   const unavailable = seal({ ...snapshot, gaps: [{ resource: 'labels', reason: 'denied' }] })
   writeFileSync(join(cwd, 'ticket.json'), exportFile([unavailable]))
   const denied = await invoke('work', '--file', 'ticket.json')
-  assert.equal(denied.code, 2)
+  assert.equal(denied.code, 3)
   assert.match(denied.stderr.text, /metadata unavailable/)
   const unmapped = seal({ ...snapshot, ref: item, aliases: [item.alias] })
   writeFileSync(join(cwd, 'ticket.json'), exportFile([unmapped]))
-  assert.equal((await invoke('work', '--file', 'ticket.json')).code, 2)
+  assert.equal((await invoke('work', '--file', 'ticket.json')).code, 3)
   assert.ok(catalog(cwd).every((c) => !existsSync(join(c.root, '.tickettest'))))
   writeFileSync(join(cwd, 'ticket.json'), exportFile([seal({ ...snapshot, title: 'Application: app-b' })]))
   const wrong = await invoke('work', '--app', 'app-a', '--file', 'ticket.json')
@@ -391,7 +391,7 @@ test(
         const id = ids[i]
         assert.ok(Number.isSafeInteger(id) && id > 0)
         const result = await invoke('work', base + id, ...(destinations.length > 1 ? ['--multi-app'] : []))
-        assert.equal(result.code, 0, result.stderr.text)
+        assert.equal(result.code, 3, result.stderr.text)
         const { destinations: actual, results } = JSON.parse(result.stdout.text)
         assert.deepEqual(
           actual
@@ -439,10 +439,10 @@ test('work probes only the explicitly selected target after routing and ticket v
   const args = ['work', '--file', 'ticket.json', '--app', 'app-a', '--analyst', 'manual']
   assert.equal((await invoke(...args, '--against', 'unknown')).code, 2)
   assert.equal((await invoke(...args, '--against', 'test', '--preview')).code, 0)
-  assert.equal((await invoke(...args)).code, 0)
+  assert.equal((await invoke(...args)).code, 3)
   assert.equal(probes, 0)
   const result = await invoke(...args, '--against', 'test')
-  assert.equal(result.code, 0, result.stderr.text)
+  assert.equal(result.code, 3, result.stderr.text)
   const resolution = JSON.parse(result.stdout.text).results[0].resolution
   assert.deepEqual(resolution.deployment, { target: 'test', build: 'test-build-37' })
   assert.equal(resolution.summary.length, 1)

@@ -1,0 +1,27 @@
+{
+  "ticket": "ado/dev.azure.com/library/42",
+  "revision": "3022793c605a12d23f1b4959a6f8651c6d36ee88b5dd0b0771e65365b2802141",
+  "questions": [],
+  "findings": [
+    {
+      "actor": "reader",
+      "action": "clear search",
+      "observed": null,
+      "priority": "normal",
+      "preconditions": [],
+      "sources": [
+        "body"
+      ],
+      "outcomes": [
+        {
+          "key": "AC1",
+          "expectation": "All titles",
+          "excluded": [],
+          "negative": false,
+          "observable": "ui",
+          "coverage": "required"
+        }
+      ]
+    }
+  ]
+}

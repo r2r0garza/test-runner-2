@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "schema": 1,
+      "ref": {
+        "version": 1,
+        "canonical": "ado/dev.azure.com/library/42",
+        "provider": "ado",
+        "host": "dev.azure.com",
+        "scope": "library",
+        "sourceId": "42",
+        "number": 42,
+        "alias": "demo/library",
+        "url": "https://dev.azure.com/demo/library/_workitems/edit/42"
+      },
+      "aliases": [
+        "demo/library"
+      ],
+      "captured": "2026-12-12T00:00:00Z",
+      "title": "Catalog",
+      "kind": "story",
+      "state": "open",
+      "tags": [],
+      "fields": {},
+      "extensions": {},
+      "revision": "3022793c605a12d23f1b4959a6f8651c6d36ee88b5dd0b0771e65365b2802141",
+      "evidence": [
+        {
+          "id": "body",
+          "kind": "report",
+          "url": "https://dev.azure.com/demo/library/_workitems/edit/42",
+          "anchor": "body",
+          "author": "7",
+          "text": "All titles",
+          "hash": "e7192db50fbf3d5ad12872b99585185b967a91800141881bbab09087342b636c"
+        }
+      ],
+      "gaps": []
+    }
+  ],
+  "digest": "4fcc7baa727677ffd0330f9ef5cd3b55796d1e638f7f3820fa5760984b6ec7b6"
+}

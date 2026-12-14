@@ -185,7 +185,7 @@ test('profile replay uses portable cookie and local storage fixtures', { skip: !
     if (model === 'storage') {
       const selection = [cwd, '--trusted-local', '--against', 'preview', '--role', 'reader']
       const failed = await run(cli, ['replay', ...selection, '--record', 'item', path], { cwd, timeoutMs: 65000 })
-      assert.equal(failed.code, 2)
+      assert.equal(failed.code, 4)
       assert.match(failed.stderr.text, /Cleanup incomplete/)
       const report = JSON.parse(failed.stdout.text)
       assert.equal(report.verdict, 'incomplete')

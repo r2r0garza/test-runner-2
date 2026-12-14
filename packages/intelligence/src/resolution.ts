@@ -150,7 +150,7 @@ export async function resolveEvidence(
   signal?.throwIfAborted()
   const analysis: Analysis =
     options.analysis ??
-    (resumed ? prior.analysis : undefined) ??
+    (resumed && !(broker && !prior.analysis?.findings.length) ? prior.analysis : undefined) ??
     (broker ? await analyze(broker, snapshot, signal, assertCurrent) : undefined)
   if (!analysis) throw new SessionError('missing_provider')
   assertCurrent?.()
@@ -671,6 +671,7 @@ export async function resolveEvidence(
     ticket,
     revision: snapshot.revision,
     policy,
+    analysis,
     contract,
     summary,
     investigations,

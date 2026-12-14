@@ -9,8 +9,12 @@
     "src/**/*.ts"
   ],
   "references": [
-    { "path": "../intelligence" },
-    { "path": "../sessions" },
+    {
+      "path": "../intelligence"
+    },
+    {
+      "path": "../sessions"
+    },
     {
       "path": "../../packages/contracts"
     },
@@ -28,6 +32,18 @@
     },
     {
       "path": "../trackers"
+    },
+    {
+      "path": "../report"
+    },
+    {
+      "path": "../maintenance"
+    },
+    {
+      "path": "../authoring"
+    },
+    {
+      "path": "../verification"
     }
   ]
 }

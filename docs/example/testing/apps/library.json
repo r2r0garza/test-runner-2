@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "app": "library",
+  "suite": "suite",
+  "projects": ["chromium"],
+  "targets": { "local": { "baseURL": "http://127.0.0.1:43827/", "mode": "public" } },
+  "publish": "local-only"
+}

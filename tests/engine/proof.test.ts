@@ -17,7 +17,7 @@ import { once } from 'node:events'
 import { pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
 import { context, paths } from '@tickettest/authoring'
-import type { CandidateBundle, ProofPlan, ReviewDecision, RunReport } from '@tickettest/contracts'
+import type { CandidateBundle, ReviewDecision } from '@tickettest/contracts'
 import { Artifacts, digest } from '@tickettest/core'
 import { pinLocal, PlaywrightRunner } from '@tickettest/runner'
 import {
@@ -44,90 +44,7 @@ import {
   write,
 } from './spec-fixture.js'
 
-function planFor(c: CandidateBundle): ProofPlan {
-  const deployment = {
-    app: 'library',
-    environment: 'DEV',
-    build: 'b1',
-    services: { api: 's1' },
-    tenant: 'books',
-    role: 'reader',
-    flags: {},
-    fixture: 'three books',
-  }
-  return {
-    candidate: c.digest,
-    source: c.source!,
-    deployment,
-    control: 'catalog opens',
-    contrast: { kind: 'historical', deployment: { ...deployment, build: 'bad' } },
-    anchor: c.proposal.bindings[0]!,
-    checks: c.proposal.bindings.map((b) => ({
-      ...b,
-      ac: 'AC1',
-      source: 'Catalog',
-      expected: 'All titles',
-      channel: 'browser',
-      prerequisites: ['catalog opens'],
-    })),
-  }
-}
-
-function fake(red: (build: string) => boolean = (build: string) => build === 'bad'): ProofHost {
-  return {
-    async permit() {
-      return true
-    },
-    async probe({ deployment }) {
-      return { deployment, passed: true }
-    },
-    async execute({ data, deployment: { build }, matrix }, c) {
-      const failed = red(build)
-      const expected = c.expected.filter((t) => t.project === matrix.projects[0])
-      const status = failed ? 'failed' : 'passed'
-      const report: RunReport = {
-        version: 1,
-        digest: c.bundle.digest,
-        target: { build },
-        matrix,
-        verdict: status,
-        errors: [],
-        expected: expected.map(({ title, ...t }) => t),
-        attempts: expected.map((t) => {
-          const location = { file: t.path, line: 5, column: 10 }
-          return {
-            ...t,
-            status,
-            expectedStatus: 'passed',
-            started: new Date().toISOString(),
-            durationMs: 100,
-            retry: 0,
-            errors: failed ? ['red'] : [],
-            location,
-            attachments: [],
-            assertion: failed ? 'catalog heading' : undefined,
-            steps: [{ location, failed, startMs: 5, endMs: 10 }],
-          }
-        }),
-      }
-      return {
-        report,
-        data,
-        cleanup: data,
-        observations: expected.map((t) => ({
-          id: t.id,
-          retry: 0,
-          assertion: c.proposal.bindings[0]!.assertion,
-          actual: failed ? 'Results' : 'All titles',
-          status,
-          strength: 'direct' as const,
-          coverage: 'complete' as const,
-          video: [],
-        })),
-      }
-    },
-  }
-}
+import { fake, planFor } from './proof-fixture.js'
 
 test('comparable history, isolated contrast, new deployments and fresh data', async (t) => {
   const { job, proposal } = fixture(t, 42, ['All titles'], true, 'ui', ['chromium', 'mobile'])

@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./dist/main.js",
+    "./output": "./dist/output.js",
     "./workspace": "./dist/workspace.js"
   },
   "bin": {
@@ -18,6 +19,10 @@
     "@tickettest/platform": "0.1.0",
     "@tickettest/runner": "0.1.0",
     "@tickettest/targets": "0.1.0",
-    "@tickettest/trackers": "0.1.0"
+    "@tickettest/trackers": "0.1.0",
+    "@tickettest/report": "0.1.0",
+    "@tickettest/maintenance": "0.1.0",
+    "@tickettest/authoring": "0.1.0",
+    "@tickettest/verification": "0.1.0"
   }
 }

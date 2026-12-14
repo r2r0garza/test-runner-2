@@ -4,6 +4,8 @@ import { App, Connections, Team, type Profile } from '@tickettest/contracts'
 import { workspacePath } from '@tickettest/platform'
 import { validateProfile } from '@tickettest/targets'
 
+import { Stop } from './output.js'
+
 function freeze<T>(value: T): T {
   if (value && typeof value === 'object') {
     for (const child of Object.values(value)) freeze(child)
@@ -27,20 +29,42 @@ export function catalog(path: string) {
   const { team, apps } = Team.parse(read('testing/team.json'))
   const roots: string[] = []
   return apps.map((id) => {
-    const { suite, repositories, routing, ...fields } = App.parse(read('testing/apps/' + id + '.json'))
-    const root = workspacePath(workspace, suite)
-    const key = suite.normalize().toLowerCase() + '/'
-    if (
-      fields.app !== id ||
-      !statSync(root).isDirectory() ||
-      /^(testing|\.tickettest)\//.test(key) ||
-      roots.some((r) => r.startsWith(key) || key.startsWith(r)) ||
-      existsSync(workspacePath(root, 'testing/project.json'))
-    )
-      throw new Error('Conflicting suite')
-    roots.push(key)
-    const profile = validateProfile(root, fields)
-    return freeze({ workspace, team, root, profile, repositories, routing })
+    const file = 'testing/apps/' + id + '.json'
+    let field = 'JSON'
+    try {
+      const parsed = App.safeParse(read(file))
+      if (!parsed.success) {
+        const issue = parsed.error.issues[0]!
+        // Never echo arbitrary record keys or rejected values.
+        field =
+          issue.path
+            .filter(
+              (k) =>
+                typeof k === 'string' &&
+                Object.hasOwn({ ...App.shape, ...App.shape.targets.valueType.shape }, k),
+            )
+            .join('.') || 'app or routing'
+        throw new Error()
+      }
+      const { suite, repositories, routing, ...fields } = parsed.data
+      field = 'suite'
+      const root = workspacePath(workspace, suite)
+      const key = suite.normalize().toLowerCase() + '/'
+      if (
+        fields.app !== id ||
+        !statSync(root).isDirectory() ||
+        /^(testing|\.tickettest)\//.test(key) ||
+        roots.some((r) => r.startsWith(key) || key.startsWith(r)) ||
+        existsSync(workspacePath(root, 'testing/project.json'))
+      )
+        throw new Error('Conflicting suite')
+      roots.push(key)
+      field = 'targets or aliases'
+      const profile = validateProfile(root, fields)
+      return freeze({ workspace, team, root, profile, repositories, routing })
+    } catch {
+      throw new Stop('invalid_config', 'Check ' + file + ' field ' + field)
+    }
   })
 }
 export type AppContext = ReturnType<typeof catalog>[number]
