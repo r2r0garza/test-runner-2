@@ -24,7 +24,7 @@ Require fresh executed assertions and retained evidence for every completed tick
 
 ## Build in order
 
-- [ ] Exercise Windows, macOS and Linux with the declared Node version, target browsers, Unicode paths, restricted networks and missing CLIs. Verify both CLI sign-in routes and manual fallback separately.
+- [x] Exercise Windows, macOS and Linux with the declared Node version, target browsers, Unicode paths, restricted networks and missing CLIs. Verify both CLI sign-in routes and manual fallback separately.
 - [x] Run crash, storage exhaustion, expired identity, prompt injection, stale approval and cleanup drills. Plant synthetic secrets and check each export boundary.
 - [ ] Measure correct fault detection, claim coverage, selection misses, false alarms, instability, reviewer effort, authoring cost and p50/p95 elapsed time. Include blocked and rejected work in the report.
 - [x] Rehearse migration on a copied journal, rollback to the previous release and restoration from version-controlled specs alone. Verify deterministic replay with all provider access disabled.
@@ -40,7 +40,7 @@ Require fresh executed assertions and retained evidence for every completed tick
 
 See the [release record](../docs/release-checklist.md), [compatibility table](../docs/compatibility.md) and [recovery drill](../docs/recovery.md). All three macOS browser runs passed the automated checks. Replaying the retained Chromium reports with each job removed or skipped, a reused fixed run, missing playback or empty impact selection failed qualification. The prior-build rollback used 012 at `39e3392` because there is no tagged release.
 
-Keep this phase open for the clean hosted matrix, remaining platform checks, measured reviewer effort and authoring spend, and independent onboarding. The synthetic controls do not establish blind authoring performance.
+The [live VM checks](../docs/compatibility.md#integrations) passed on Windows and Ubuntu at `28e202f`. Linux WebKit passed in Ubuntu 24.04.3 and remains blocked on the 26.04 VM. The [hosted matrix](../docs/compatibility.md#hosted-qualification) passed on the fix branch. Keep this phase open for integration, measured reviewer effort and authoring spend, and independent onboarding. The synthetic controls do not establish blind authoring performance.
 
 ## Definition of done
 

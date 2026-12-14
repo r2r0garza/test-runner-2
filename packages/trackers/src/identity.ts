@@ -17,6 +17,14 @@ export type Request = (path: string, query?: string) => Promise<ResponsePage>
 export type Session = { request: Request; scope: string; principal: string }
 type Launcher = typeof run
 
+function cliEnvironment() {
+  return Object.fromEntries(
+    Object.entries(process.env).filter(([key]) =>
+      /^(PATH|HOME|USERPROFILE|LOCALAPPDATA|APPDATA|SystemRoot|TEMP|TMP|LANG|USER)$/i.test(key),
+    ),
+  )
+}
+
 function transport(p: Profile, launch: Launcher) {
   const github = p.provider === 'github'
   const base = github
@@ -24,11 +32,7 @@ function transport(p: Profile, launch: Launcher) {
       ? 'https://api.github.com/'
       : 'https://' + p.host + '/api/v3/'
     : 'https://dev.azure.com/' + p.organization + '/'
-  const env = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) =>
-      /^(PATH|HOME|USERPROFILE|LOCALAPPDATA|APPDATA|SystemRoot|TEMP|TMP|LANG|USER)$/i.test(key),
-    ),
-  )
+  const env = cliEnvironment()
   // Linux gh may need the desktop session bus to read its keyring.
   if (github && process.platform === 'linux' && process.env.DBUS_SESSION_BUS_ADDRESS?.startsWith('unix:'))
     env.DBUS_SESSION_BUS_ADDRESS = process.env.DBUS_SESSION_BUS_ADDRESS
@@ -163,6 +167,26 @@ function transport(p: Profile, launch: Launcher) {
     }
   }
   return { start, request }
+}
+
+// First-use discovery only. The caller must confirm this identity before reading an item.
+export async function azureIdentity(organization: string, project: string) {
+  if (process.env.CI) throw new IntakeError('Interactive login is unavailable in CI')
+  const login = 'Check Azure CLI installation and run az login --allow-no-subscriptions'
+  const account = await run('az', ['account', 'show', '--output', 'json'], { env: cliEnvironment() })
+    .catch(() => { throw new IntakeError(login) })
+  if (account.code !== 0 || account.timedOut || account.stdout.truncated) throw new IntakeError(login)
+  const tenant = JSON.parse(account.stdout.text).tenantId
+  const profile = Profile.parse({ provider: 'ado', organization, project, tenant, principal: 'pending' })
+  const cli = transport(profile, run)
+  await cli.start()
+  const who = await required(cli.request, '_apis/connectionData?api-version=7.1-preview.1', 'principal')
+  const verified = Profile.parse({ ...profile, principal: who.authenticatedUser?.id })
+  if (verified.provider !== 'ado') throw new IntakeError('Expected Azure DevOps')
+  return {
+    profile: verified,
+    name: String(who.authenticatedUser?.providerDisplayName || who.authenticatedUser?.id),
+  }
 }
 
 export async function connect(input: Profile, fixture?: Request, launch: Launcher = run): Promise<Session> {

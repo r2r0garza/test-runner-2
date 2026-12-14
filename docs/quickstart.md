@@ -1,3 +1,21 @@
+# Create your first spec from an Azure DevOps ticket
+
+From the repository root on Windows, macOS or Linux, use Node 24 or newer and run the following commands.
+
+```sh
+npm ci
+npm run dashboard
+```
+
+Open the full local URL printed in the terminal. Keep the link private. Its fragment authorizes Azure reads for that dashboard session. Stop the server with Ctrl-C.
+
+- **Try a sample ticket** to build a library search test without signing in. The guide fills in the steps. To run the download, install Chromium with `npx playwright install chromium` and follow the commands on the preview screen.
+- **Use a work item** by installing Azure CLI and running `az login --allow-no-subscriptions` with your work account. Paste a link like `https://dev.azure.com/ORG/PROJECT/_workitems/edit/123`. Check the account, tenant and project, then select **Read ticket**. The existing tracker reads the item and related evidence with your permissions.
+
+Review one acceptance criterion, supply a test URL and add actions using the names of buttons, links or labeled fields. Choose the expected text, heading or page title. Review the generated TypeScript and download it to your Playwright suite. Keep secrets out of the inputs and check for existing files before saving.
+
+This guided builder uses your selections locally. It does not call a model, write to Azure, run the draft or register it as a verified TicketTest test. For the full review and replay workflow, continue below.
+
 # Review and replay a ticket
 
 Use Node 24 or newer and npm. Start at the repository root in a POSIX shell. Install the engine, its locked dependencies and Chromium once. The local exercise uses a synthetic ticket, a recorded analysis and the public library fixture. After installation it requires only loopback access.

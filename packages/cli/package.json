@@ -6,10 +6,14 @@
   "exports": {
     ".": "./dist/main.js",
     "./output": "./dist/output.js",
+    "./dashboard": "./dist/dashboard.js",
     "./workspace": "./dist/workspace.js"
   },
   "bin": {
     "tickettest": "./tickettest.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2"
   },
   "dependencies": {
     "@tickettest/contracts": "0.1.0",

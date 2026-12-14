@@ -1,6 +1,6 @@
 # Implementation tracker
 
-**Next session** — Continue [014 Hardening](014-Hardening.md) with the [release gates](../docs/release-checklist.md#gates-before-approval). Run the manual Qualification workflow on the reviewed commit. Preserve the [010A local decision and limitations](010A-Verification-pilot.md#local-decision).
+**Next session** — Continue [014 Hardening](014-Hardening.md) with the [release gates](../docs/release-checklist.md#gates-before-approval). Review the qualified branch for integration and collect the independent onboarding and effort records. Preserve the [010A local decision and limitations](010A-Verification-pilot.md#local-decision).
 
 Use the numbered plans for execution order. The [architecture](README.md) explains the design and the [delivery outline](04-delivery.md) groups capabilities into broader releases. The phase numbers below take precedence for scheduling.
 
@@ -26,7 +26,7 @@ Use the numbered plans for execution order. The [architecture](README.md) explai
 | [011 Maintenance](011-Maintenance.md) | 008, 010A | Done | Scoped impact, restricted first-failure packets, known-defect triage and reviewed repair proposals. Chromium exposed the regression after locator repair on macOS, Linux and Windows. |
 | [012 Developer experience](012-Developer-experience.md) | 010, 011 | Done | The [local quickstart](../docs/quickstart.md) produced a reviewed spec and replayed it in Chromium. The [CLI contract](../tests/engine/cli.test.ts) covers all six exits and offline review. |
 | [013 CI and scaling](013-CI-and-scaling.md) | 012 | Done | Both template commands passed the same local Chromium inventory. [Recovery checks](../tests/engine/ci.test.ts) rejected incomplete and cancelled runs and reconciled a lost comment response. |
-| [014 Hardening](014-Hardening.md) | 013 | In progress | [Three local browser manifests](../docs/compatibility.md) and [recovery drills](../docs/recovery.md) passed. Hosted matrix, live routes, effort measurements and independent onboarding remain open. |
+| [014 Hardening](014-Hardening.md) | 013 | In progress | [Three local browser manifests](../docs/compatibility.md) and [recovery drills](../docs/recovery.md) passed. Live routes passed on all three platforms. Hosted matrix passed on the fix branch. Integration, effort measurements and independent onboarding remain open. |
 
 Follow table order for a single implementer. Schedule 006A, 006B and 006C before 007. Repository access and live benchmarks remain optional at runtime. After 003, 004 and 005 can proceed independently. Both must finish before 006. The prerequisites identify direct inputs. Earlier phases also supply their transitive dependencies.
 
@@ -53,6 +53,10 @@ Follow table order for a single implementer. Schedule 006A, 006B and 006C before
 5. When a shared interface changes, update its owning phase and all affected plans together. Keep design decisions and evidence in files a fresh session can read.
 
 ## Handoff log
+
+**2026-12-14 · 014 hosted matrix** — [Qualification #2](https://github.com/r2r0garza/test-runner-2/actions/runs/49407935140) passed 16/16 on `codex/qualification-fix` at `1ef00a9`. [Engine #33](https://github.com/r2r0garza/test-runner-2/actions/runs/49407935492) passed 3/3. GitHub capacity cancellations required targeted macOS retries. The original Linux installation failure and exact scope are in the [compatibility report](../docs/compatibility.md#hosted-qualification). Local copies of the nine log manifests are under `.tickettest/hosted-014-49407935140/`. No merge or publication.
+
+**2026-12-14 · 014 live VM verification** — User transcripts confirm clean Ubuntu 26.04 and Windows checkouts at `28e202f`. On each, the Azure process fixture passed 1/1, live synthetic sessions passed 3/3 and live routing passed 1/1 covering four GitHub issues and five Azure DevOps stories. Zero skips or failures. [Versions and scope](../docs/compatibility.md#integrations) distinguish the earlier macOS probes. Clean macOS Chromium and Ubuntu 24.04.3 ARM64 container WebKit both passed the updated 24 drills at `28e202f`. Local manifests under `.tickettest/qualification/chromium-wb4Xp7/` and `.tickettest/verify014-hP7c3K/output/qualification/webkit-HLGHCU/`. Next run the hosted Qualification workflow on the reviewed commit.
 
 **2026-12-14 · 014 portability fixes** — Linux WebKit now has the required `readlink` utility in its restricted path. The Azure credential process fixture runs against a temporary Node stand-in on all platforms and is required by qualification. On macOS, `npm run check` passed and the tracker suite passed 12 with two opt-in live skips. With CI enabled both the synthetic credential check and the implicit-login refusal passed. Confirm the new fixture on Windows and run the updated 24-drill matrix on the reviewed commit.
 
@@ -213,5 +217,5 @@ Append one entry per session. Keep private evidence, real credentials and raw cu
 - [x] A clean consumer checkout runs approved tests without the engine, tracker or model credentials.
 - [ ] Every required project and test is accounted for. Known failures, missing evidence and unresolved tickets stay visible.
 - [ ] Cross-platform, identity, cleanup, isolation and recovery drills have recorded results.
-- [ ] The compatibility report lists independently verified provider and OS combinations.
+- [x] The compatibility report lists independently verified provider and OS combinations.
 - [x] External publication remains disabled unless explicitly configured and authorized.

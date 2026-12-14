@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quick start · TicketTest</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<header><nav>
+  <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+    <rect width="34" height="34" rx="10" fill="#5846df"/>
+    <path d="M7 10h20v5a2 2 0 0 0 0 4v5H7v-5a2 2 0 0 0 0-4z" stroke="white" stroke-width="2" fill="none"/>
+    <path d="m13 17 3 3 5-6" fill="none" stroke="white" stroke-width="2"/>
+  </svg>
+  <strong>TicketTest</strong><span> / </span>Quick start
+  <small>Local workspace</small>
+</nav></header>
+<main>
+  <div class="intro">
+    <div><h1>Create a Playwright test</h1>
+    <p>Turn one Azure DevOps work item into a new TypeScript spec.</p></div>
+    <svg width="250" height="100" viewBox="0 0 250 100" fill="none" aria-hidden="true">
+      <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#cbcbe5"/></pattern>
+      <rect width="250" height="100" fill="url(#dots)"/>
+      <path d="M45 42H110Q120 42 120 52V58Q120 68 130 68H180" stroke="#897cee" stroke-width="2" stroke-dasharray="5 4"/>
+      <g transform="rotate(-10 62 45)">
+        <rect x="26" y="23" width="72" height="50" rx="8" fill="#cbc4ff"/>
+        <rect x="26" y="18" width="72" height="50" rx="8" fill="white" stroke="#7566e8" stroke-width="2"/>
+        <path d="M78 19v48" stroke="#9288ed" stroke-dasharray="4 3"/>
+        <path d="M40 33h24M40 43h17M40 53h21" stroke="#7566e8" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <g transform="rotate(8 184 54)">
+        <rect x="149" y="24" width="68" height="61" rx="10" fill="#3e32ac"/>
+        <rect x="149" y="19" width="68" height="61" rx="10" fill="#6150e9"/>
+        <path d="m171 42-9 8 9 8m23-16 9 8-9 8m-8-21-7 26" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <circle cx="215" cy="74" r="13" fill="#128463" stroke="white" stroke-width="3"/>
+      <path d="m210 74 4 4 6-8" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="layout">
+    <section>
+      <form id="wizard" autocomplete="off">
+        <fieldset id="panel">
+          <legend id="step">Step 1 of 4</legend>
+          <div id="connect">
+            <h2 tabindex="-1">Choose a work item</h2>
+            <p>Paste the link from Azure Boards. We’ll check your Azure CLI account before reading the ticket.</p>
+            <label for="link">Work item URL</label>
+            <input id="link" type="url" placeholder="https://dev.azure.com/org/project/_workitems/edit/123" required>
+            <details><summary>Need to sign in?</summary>
+              <p>Install Azure CLI, then run this in a terminal with your work account and retry.</p>
+              <code>az login --allow-no-subscriptions</code>
+            </details>
+            <div id="identity" hidden><b id="user"></b><p id="scope"></p>
+              <p>Read-only access includes linked evidence. Only the ticket summary and requirements appear here.</p>
+            </div>
+            <button class="primary" id="read">Check connection</button>
+            <div class="divide">or</div>
+            <button type="button" id="sample">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <rect width="36" height="36" rx="9" fill="#e6e2ff"/>
+                <path d="M10 12q4-2 8 1 4-3 8-1v13q-4-2-8 1-4-3-8-1zM18 13v13" stroke="#5644d8" stroke-width="1.8" stroke-linejoin="round"/>
+              </svg>
+              <span><b>Try a sample ticket</b>Library search · No sign-in required</span>
+            </button>
+          </div>
+          <div id="review" hidden>
+            <h2 tabindex="-1">Review the requirement</h2>
+            <div class="ticket"><b id="title"></b><p id="description"></p>
+              <h3>Acceptance criteria</h3><p id="criteria"></p><p id="gaps"></p>
+            </div>
+            <label for="goal">What should this test verify?</label>
+            <textarea id="goal" rows="3" required maxlength="500"></textarea>
+            <p>Keep one observable outcome. This becomes the test name.</p>
+          </div>
+          <div id="design" hidden>
+            <h2 tabindex="-1">Define the test</h2>
+            <p id="scenario"></p>
+            <label for="target">Starting URL</label>
+            <input id="target" type="url" required placeholder="https://qa.example.com/catalog">
+            <p>Use a test environment. Leave credentials and secrets out of the spec.</p>
+            <div id="actions"></div>
+            <button type="button" id="add">+ Add action</button>
+            <label for="assertion">Expected result</label>
+            <select id="assertion">
+              <option value="text">Exact text is visible</option>
+              <option value="heading">Heading is visible</option>
+              <option value="title">Page title equals</option>
+            </select>
+            <label for="expected">Expected text</label>
+            <input id="expected" required placeholder="All titles">
+          </div>
+          <div id="preview" hidden>
+            <h2 tabindex="-1">Review your new spec</h2>
+            <p>This draft hasn’t run yet. Check the URL, names and expected result before using it.</p>
+            <h3 id="filename"></h3>
+            <pre id="code" tabindex="0"></pre>
+            <button type="button" class="primary" id="download">Download spec</button>
+            <h3>Run it locally</h3>
+            <p id="instructions"></p><code id="command"></code>
+          </div>
+          <p role="alert" id="error"></p>
+          <div id="controls" hidden>
+            <button type="button" id="back">Back</button>
+            <button class="primary" id="next">Continue</button>
+            <button type="button" id="restart" hidden>Start another test</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+    <aside>
+      <section>
+        <h3>Quick start</h3>
+        <ol>
+          <li aria-current="step">Choose a work item</li>
+          <li>Review requirement</li>
+          <li>Define test steps</li>
+          <li>Preview &amp; download</li>
+        </ol>
+      </section>
+      <section id="checks">
+        <h3>Workspace checks</h3>
+        <div>Node.js <span id="node">Checking</span></div>
+        <div>Chromium <span id="browser">Checking</span></div>
+        <p id="install" hidden>To run the sample, install Chromium from the repo root. <code>npx playwright install chromium</code></p>
+        <div>Azure CLI <span id="azure">Checking</span></div>
+        <div>Ticket access <span id="access">Pending</span></div>
+      </section>
+      <p class="privacy">Drafts stay in this tab until downloaded. No ticket data is sent to an AI provider.</p>
+    </aside>
+  </div>
+</main>
+</body>
+</html>

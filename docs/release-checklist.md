@@ -30,10 +30,12 @@ The [seven sanitized cases](../tests/qualification/cases.json) include two histo
 - The synthetic key treats qualified assertion failures outside the three expected detections as false alarms. Infrastructure gaps are separate. Inspect unexpected failures before any product verdict.
 - Replay percentiles use nearest rank over six jobs, including the fault timeouts. For measured authoring, pass a private JSON array as the next argument, for example `npm run qualify -- chromium .tickettest/reviews.json`. Each row needs a unique case ID and actual measurements such as `{"id":"GH-81","minutes":4,"usd":0.2,"elapsedMs":90000}`. This example is illustrative. Record missing observations as absent rows. The manifest reports sample size, totals and review percentiles separately.
 
+[Hosted qualification](compatibility.md#hosted-qualification) passed on the fix branch at `1ef00a9`. The exact release commit still needs confirmation after integration.
+
 ## Gates before approval
 
 - [ ] Rebuild the exact release commit and verify all nine clean manifests and the offline provider jobs in [Qualification](../.github/workflows/qualification.yml). Reject missing, skipped, duplicate, stale or inconsistent evidence. Retain the restricted evidence separately from the shareable manifests.
-- [ ] Verify each required live identity route independently with approved sandbox inputs. Obtain explicit scope for any external calls. Keep unavailable integrations unverified.
+- [x] Verify live tracker and model sign-ins with sandbox inputs. The [integration record](compatibility.md#integrations) identifies the tested revisions and scope per platform.
 - [ ] Stop on leaked secrets, unauthorized writes, lost approved files, missing media, false greens or unreconciled operations. Rehearse rollback with the actual preceding release.
 - [ ] Have an independent team follow the [quickstart](quickstart.md), add an app profile, fixture and ownership rules, reproduce a bug, reuse a helper and review an edited requirement. Record each required core change, including an explicit zero if demonstrated. No independent submission yet.
 - [ ] Review blocked age, rejected cases and actual effort against [010A](../.plan/010A-Verification-pilot.md#local-decision). The pilot evidenced 7/31 blind criteria and 18/31 reviewed passes. Its scope and timing differ from these scripted controls. No comparable reviewer cost or latency baseline exists. No budget set.

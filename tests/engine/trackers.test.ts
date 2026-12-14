@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process'
 import { Coordinator, Journal } from '@tickettest/core'
 import { Profile, Tracker } from '@tickettest/contracts'
 import {
+  azureIdentity,
   captureHandler,
   connect,
   exportFile,
@@ -481,6 +482,10 @@ else process.exitCode = 1
     assert.equal(calls.mock.callCount(), 1)
     await assert.rejects(session.request('https://other.example/path'), /Invalid tracker route/)
     assert.doesNotMatch(JSON.stringify(session), /test-value|discard/)
+    const identity = await azureIdentity('org', 'Team A')
+    assert.equal(identity.profile.principal, 'person')
+    assert.equal(identity.profile.tenant, 'tenant')
+    assert.doesNotMatch(JSON.stringify(identity), /test-value|discard/)
     calls.mock.mockImplementation(async () => new Response('private denial details', { status: 403 }))
     await assert.rejects(connect(Profile.parse(az)), /denied access to https:\/\/dev.azure.com\/org\//)
   },
