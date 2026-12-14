@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process'
+import { serialize } from 'node:v8'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -219,18 +221,26 @@ test('invalid controls, wrong assertion, retries, setup, browser loss and missin
   const c = await candidate(t, job, proposal)
   const store = new Artifacts(workspace(t))
   const plan = planFor(c)
-  const wrong = await qualify(
-    c,
-    plan,
-    {
+  for (const fault of ['permission', 'tenant', 'build']) {
+    let executed = false
+    const { packet } = await qualify(c, plan, {
       ...fake(),
-      async probe({ deployment }) {
-        return { passed: true, deployment: { ...deployment, tenant: 'other' } }
+      async permit() {
+        return fault !== 'permission'
       },
-    },
-    store,
-  )
-  assert.equal(wrong.packet.runs[0]?.report, undefined)
+      async probe({ deployment }) {
+        return { passed: true, deployment: { ...deployment, [fault]: 'other' } }
+      },
+      async execute() {
+        executed = true
+        throw Error('Unexpected execution')
+      },
+    }, store)
+    assert.equal(executed, false)
+    assert.deepEqual(packet.runs[0]?.gaps, [
+      fault === 'permission' ? 'Target permission missing' : 'Control or deployment mismatch',
+    ])
+  }
   for (const fault of ['wrong', 'retry', 'setup', 'browser', 'cleanup', 'build', 'partial', 'data']) {
     const result = await qualify(
       c,
@@ -279,20 +289,25 @@ test('API contract, optional refund and incidental failures preserve independent
   plan.checks[0]!.channel = 'api'
   plan.checks[0]!.expected = 'HTTP 200'
   const evidence = store.put(Buffer.from('observed refund failure'))
-  const { packet } = await qualify(
+  const api = (response: string): ProofHost => ({
+    ...fake(),
+    async execute(trial, c) {
+      const r = await fake().execute(trial, c)
+      Object.assign(r.observations[0]!, {
+        video: 'inapplicable',
+        request: { method: 'GET', route: '/books', status: 200, response },
+      })
+      return r
+    },
+  })
+  const unsafe = await qualify(c, plan, api('Bearer synthetic-secret'), store)
+  assert.equal(unsafe.packet.incomplete, true)
+  assert.ok(unsafe.packet.runs[0]?.gaps.includes('Unsafe observation withheld'))
+  assert.ok(!store.read(unsafe.ref).includes('synthetic-secret'))
+  const { packet, ref } = await qualify(
     c,
     plan,
-    {
-      ...fake(),
-      async execute(trial, c) {
-        const r = await fake().execute(trial, c)
-        Object.assign(r.observations[0]!, {
-          video: 'inapplicable',
-          request: { method: 'GET', route: '/books', status: 200, response: 'All titles' },
-        })
-        return r
-      },
-    },
+    api('All titles'),
     store,
     [
       { kind: 'optional', result: 'unverified', observed: 'Refund unknown', run: 'one', ticket: c.ticket },
@@ -306,6 +321,9 @@ test('API contract, optional refund and incidental failures preserve independent
       },
     ],
   )
+  const retained = JSON.parse(store.read(ref).toString()).runs[0].observations[0]
+  assert.equal(retained.video, 'inapplicable')
+  assert.deepEqual(retained.request, { method: 'GET', route: '/books', status: 200, response: 'All titles' })
   assert.equal(packet.verdict, 'passed')
   assert.deepEqual(
     review(packet).findings.map((f) => [f.result, f.recommendation]),
@@ -419,13 +437,21 @@ test(
       const page = await browser.newPage({ offline: true })
       await page.setContent(recordingIndex(packet, store))
       assert.equal(await page.getByRole('button').count(), 6)
-      await page.getByRole('button').last().click()
-      await page.waitForFunction(() => document.querySelector('video')!.readyState >= 2)
-      await page.locator('video').evaluate((v: HTMLVideoElement) => {
-        v.pause()
-        v.currentTime = 0.1
-      })
-      await page.getByText('AC1 · Catalog heading', { exact: true }).waitFor({ timeout: 3000 })
+      const clips = packet.runs.flatMap((run) =>
+        run.observations.flatMap((o) => o.video === 'inapplicable' ? [] : o.video),
+      )
+      assert.equal(clips.length, 6)
+      for (const [i, clip] of clips.entries()) {
+        const button = page.getByRole('button').nth(i)
+        assert.ok((await button.innerText()).endsWith(`(${clip.startMs / 1000}–${clip.endMs / 1000}s)`))
+        await button.click()
+        await page.waitForFunction(() => document.querySelector('video')!.readyState >= 2)
+        await page.locator('video').evaluate((v: HTMLVideoElement, time) => {
+          v.pause()
+          v.currentTime = time
+        }, (clip.startMs + clip.endMs) / 2000)
+        await page.locator('strong').filter({ hasText: 'AC1 · ' + clip.caption }).waitFor({ timeout: 3000 })
+      }
     } finally {
       await browser.close()
     }
@@ -504,6 +530,65 @@ test('promotion checks late edits, clean replay and explicit known-red review', 
     assert.equal(readFileSync(join(job.root, path), 'utf8'), spec(heading))
     assert.deepEqual(await recover(job.root), [])
   }
+})
+
+test('a terminated promotion releases its lock and recovery preserves an intervening edit', async (t) => {
+  const { job, files, proposal } = fixture(t)
+  const second = 'tests/second.spec.ts'
+  job.current.push(second)
+  files.set(second, spec(heading))
+  write(job.root, second, spec(heading))
+  const ctx = context(job)
+  proposal.input = ctx.input
+  const contents = spec(heading + '\n  ' + rows)
+  proposal.selections = ctx.current.map(({ path }) => ({ ...proposal.selections[0]!, path, mode: 'extend' }))
+  proposal.bindings = ctx.current.map(({ path }) => ({ ...proposal.bindings[0]!, path, assertion: rows }))
+  proposal.changes = ctx.current.map(({ path, base }) => ({ path, base, contents }))
+  const c = await candidate(t, job, proposal, {
+    ...host,
+    async collect(bundle, matrix) {
+      return (await host.collect(bundle, matrix)).map((test) => ({ ...test, id: test.path }))
+    },
+  })
+  const plan = planFor(c)
+  delete plan.contrast
+  const root = workspace(t)
+  const { ref, packet } = await qualify(c, plan, {
+    ...fake(),
+    async execute(trial, candidate) {
+      const result = await fake().execute(trial, candidate)
+      for (const a of result.report.attempts) a.steps![0]!.location.line = 6
+      return result
+    },
+  }, new Artifacts(root))
+  assert.equal(packet.verdict, 'passed', JSON.stringify(packet.runs[0]))
+  // Exit inside the real replacement loop, before finally can reconcile the journal.
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    import fs from 'node:fs'
+    import { deserialize } from 'node:v8'
+    import { syncBuiltinESMExports } from 'node:module'
+    import { promote } from '@tickettest/verification'
+    import { Artifacts } from '@tickettest/core'
+    const { job, c, root, ref, plan } = deserialize(fs.readFileSync(0))
+    const link = fs.linkSync
+    fs.linkSync = (from, to) => {
+      link(from, to)
+      if (from.endsWith('0.new')) process.exit(73)
+    }
+    syncBuiltinESMExports()
+    await promote(job, c, new Artifacts(root), ref, {
+      packet: ref.digest, reviewer: 'QA', candidate: c.digest, source: plan.source, decision: 'accept'
+    }, { current: async () => ({ source: plan.source, deployment: plan.deployment, permitted: true }) })
+  `], { input: serialize({ job, c, root, ref, plan }), timeout: 15000 })
+  assert.equal(child.status, 73, child.stderr.toString())
+  const first = join(job.root, existing)
+  assert.equal(readFileSync(first, 'utf8'), contents)
+  assert.equal(readFileSync(join(job.root, second), 'utf8'), spec(heading))
+  writeFileSync(first, 'human edit')
+  assert.deepEqual(await recover(job.root), [existing])
+  assert.deepEqual(await recover(job.root), [])
+  assert.equal(readFileSync(first, 'utf8'), 'human edit')
+  assert.equal(readFileSync(join(job.root, second), 'utf8'), spec(heading))
 })
 
 test('recovery between replacements restores the old pair and keeps intervening human edits', async (t) => {

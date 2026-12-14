@@ -9,3 +9,21 @@ testing/*.local.json
 test-results/
 playwright-report/
 .DS_Store
+
+# Windows
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Local development
+.vs/
+*.log
+npm-debug.log*
+
+# Playwright artifacts
+blob-report/
+playwright/.auth/
+
+# Local verification evidence
+*.webm
+*.trace.zip

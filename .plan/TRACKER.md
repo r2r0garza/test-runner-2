@@ -1,6 +1,6 @@
 # Implementation tracker
 
-**Next session** — Start [010A Verification pilot](010A-Verification-pilot.md) with the public GitHub issue shortlist and platform checks.
+**Next session** — Resume [010A](010A-Verification-pilot.md#restart) on Windows and verify the blind author and execution boundaries before intake. Keep 011 on hold.
 
 Use the numbered plans for execution order. The [architecture](README.md) explains the design and the [delivery outline](04-delivery.md) groups capabilities into broader releases. The phase numbers below take precedence for scheduling.
 
@@ -22,7 +22,7 @@ Use the numbered plans for execution order. The [architecture](README.md) explai
 | [008 Helper workshop](008-Helper-workshop.md) | 007 | Done | The catalog can explain a reuse decision, stage a missing capability and identify every caller that must be rechecked. |
 | [009 Spec generation](009-Spec-generation.md) | 006, 007, 008 | Done | Sealed reuse, extension, creation and temporary selections with assertion bindings, separate blockers and standalone Chromium replays. |
 | [010 Verification](010-Verification.md) | 002, 009 | Done | Each ticket has assertion evidence and a verdict. Temporary browser checks retain playable video. No unfinished ticket counts as covered. |
-| [010A Verification pilot](010A-Verification-pilot.md) | 010 | Ready | Review real stories and bugs, Windows and Linux results, isolation and authorized target evidence. |
+| [010A Verification pilot](010A-Verification-pilot.md) | 010 | In progress | macOS and Linux with init passed local controls. Windows and isolated blind execution remain blocked. |
 | [011 Maintenance](011-Maintenance.md) | 008, 010A | Planned | Each incident has reproducible evidence and a next experiment, with no silent muting, expectation changes or loss of failure history. |
 | [012 Developer experience](012-Developer-experience.md) | 010, 011 | Planned | A fresh teammate can import, review and replay a ticket using the quickstart alone. CI can distinguish every incomplete or failed outcome. |
 | [013 CI and scaling](013-CI-and-scaling.md) | 012 | Planned | Both CI templates run the same deterministic suite and aggregate identical verdicts. A failed or cancelled worker cannot manufacture a green build. |
@@ -53,6 +53,8 @@ Follow table order for a single implementer. Schedule 006A, 006B and 006C before
 5. When a shared interface changes, update its owning phase and all affected plans together. Keep design decisions and evidence in files a fresh session can read.
 
 ## Handoff log
+
+**2026-12-13 · 010A open** — [Platform replay](010A-Verification-pilot.md#platform-replay) at `d0d3b10` plus the [proof test changes](../tests/engine/proof.test.ts). macOS and Linux with Docker init each passed type checking, 154 engine tests with 21 skips and 32 browser tests. Linux without a reaping init failed three cancellation checks. Real interrupted promotion preserved the edit on both platforms. Local synthetic playback, API evidence and clean replay passed. Private evidence is under `.tickettest/pilot-010a/`. Six selected, six blocked before blind intake, zero executed or scored. No historical or workplace verdict. [Resume](010A-Verification-pilot.md#restart) with Windows, isolated execution and a verified fresh author boundary.
 
 **2026-12-13 · 010A planned** — Public GitHub issue research is separate. Review the [shortlist handoff](010A-Verification-pilot.md#issue-shortlist-handoff) in the next session. No pilot runs yet.
 
