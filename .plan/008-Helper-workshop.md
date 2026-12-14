@@ -23,6 +23,8 @@ Keep one-off interactions inline. Extract a shared action after a second genuine
 
 ## Seed selection
 
+Consume [discovery](007-Application-discovery.md#local-discovery) inventory seeds for the selected suite, app and role. Each entry names the exported helper, starting state, viewable and editable screens, locks and cleanup capability. Confirm these declarations after provisioning.
+
 Prefer the project’s approved seeding helper and fresh, isolated records. Existing DEV and TEST data can be inconsistent. Avoid assuming a record is suitable solely because it exists. Discover supported starting states, required roles, fields still editable, transitions that lock earlier screens and cleanup capabilities. Follow the [application profile](003-Application-profiles.md) lease and write controls. Never execute an arbitrary script found in a repository.
 
 - [ ] For each scenario, choose the furthest supported seed that leaves every required action possible. Check the actual permissions and state after setup. If Screen 2 is locked by Screen 4, an edit requires an earlier seed. A read may still work.

@@ -1,6 +1,6 @@
 # Implementation tracker
 
-**Next action** — Start [007 Application discovery](007-Application-discovery.md) with approved claims and the [006C verification handoff](006C-Autonomous-evidence-resolution.md#discovery-handoff). See [local onboarding](003-Application-profiles.md#local-onboarding) for target setup.
+**Next action** — Start [008 Helper workshop](008-Helper-workshop.md) with the [discovery handoff](007-Application-discovery.md#local-discovery) and reviewed seed permissions.
 
 Use the numbered plans for execution order. The [architecture](README.md) explains the design and the [delivery outline](04-delivery.md) groups capabilities into broader releases. The phase numbers below take precedence for scheduling.
 
@@ -18,8 +18,8 @@ Use the numbered plans for execution order. The [architecture](README.md) explai
 | [006A Repository intelligence](006A-Repository-intelligence.md) | 006 | Done | One installation serves Team Orange’s three isolated suites. Optional source analysis traces risks across repositories without changing approved requirements. |
 | [006B Live analyst evaluation](006B-Live-analyst-evaluation.md) | 005, 006, 006A | Done | Frozen cases and reviewed offline and live results establish the pre-006C baseline. |
 | [006C Autonomous evidence resolution](006C-Autonomous-evidence-resolution.md) | 006, 006A, 006B | Done | 52 matched offline ticket inputs, 107 investigations and zero automatic approvals. Nine authorized live calls completed, including three matched critic calls. See the [comparison and open limitations](006C-Autonomous-evidence-resolution.md#reviewed-findings). |
-| [007 Application discovery](007-Application-discovery.md) | 003, 005, 006 | Planned | The author receives a reproducible journey with scoped locators and evidence, or a precise missing capability for each planned action. |
-| [008 Helper workshop](008-Helper-workshop.md) | 007 | Planned | The catalog can explain a reuse decision, stage a missing capability and identify every caller that must be rechecked. |
+| [007 Application discovery](007-Application-discovery.md) | 003, 005, 006 | Done | Local Chromium verified framed search reuse, role and build changes, scoped locators, private handles, request observations, cleanup and explicit gaps. |
+| [008 Helper workshop](008-Helper-workshop.md) | 007 | Ready | The catalog can explain a reuse decision, stage a missing capability and identify every caller that must be rechecked. |
 | [009 Spec generation](009-Spec-generation.md) | 006, 007, 008 | Planned | Reuse, extend, create or temporarily stage tests covering all required claims. Blocked obligations are counted separately. |
 | [010 Verification](010-Verification.md) | 002, 009 | Planned | Each ticket has assertion evidence and a verdict. Temporary browser checks retain playable video. No unfinished ticket counts as covered. |
 | [011 Maintenance](011-Maintenance.md) | 008, 010 | Planned | Each incident has reproducible evidence and a next experiment, with no silent muting, expectation changes or loss of failure history. |
@@ -52,6 +52,8 @@ Follow table order for a single implementer. Schedule 006A, 006B and 006C before
 5. When a shared interface changes, update its owning phase and all affected plans together. Keep design decisions and evidence in files a fresh session can read.
 
 ## Handoff log
+
+**2026-12-13 · 007 complete** — On macOS with Node 24.21.0, `npm run check` passed. With loopback enabled, `npm test` passed 133 with 15 opt-in skips and `npm run test:browser` passed 5/5. Both [discovery checks](../tests/engine/discovery.test.ts) passed again after extracting the browser guard. The [workspace API](007-Application-discovery.md#local-discovery) returns observations and gaps per plan. Local checks used a fake scout, a multi-role Chromium fixture, static Bruno and TypeScript inputs, and owned test data. No live workplace site, provider or other platform was exercised. Routes and semantic labels require suite approval. Fixture modules remain trusted. No system-wide network isolation is claimed.
 
 **2026-12-13 · 006C complete** — [Search reuse and budget checks](006C-Autonomous-evidence-resolution.md#refresh-and-interruption) passed alongside the [offline comparison](006C-Autonomous-evidence-resolution.md#reviewed-findings). Type checking and the closed-stdin suite passed with 134 passes and 12 opt-in skips. All 52 inputs matched. The 107 investigations retained 346 supporting citations and 13 investigations with blockers. Local reports are `.tickettest/resolution-BvUWMc/report.json` and `.tickettest/evaluation-d6Y5AN/report.json`. No new provider calls. [007](007-Application-discovery.md) can consume approved claims and their verification gaps.
 

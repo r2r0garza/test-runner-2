@@ -35,6 +35,9 @@
     },
     {
       "path": "../packages/intelligence"
+    },
+    {
+      "path": "../packages/discovery"
     }
   ]
 }

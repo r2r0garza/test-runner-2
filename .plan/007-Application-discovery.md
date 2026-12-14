@@ -29,23 +29,35 @@ Search only approved paths for the selected suite and app. Include the QA reposi
 
 Treat Bruno as an optional static input. Extract permitted method, route template, parameter names and source anchors. Never execute collection scripts, resolve private environment values or copy credentials into model inputs. Reconcile hints with the selected target, allowed origins and role. Finding a request grants no permission to send it. Use existing Playwright fixtures for authorized execution and enforce the same write and cleanup controls as browser actions.
 
-- [ ] Test [Case 5](006B-Live-analyst-evaluation.md#case-5-review-decisions) with and without collections. Plant secrets, scripts and a foreign target in fixtures. Assert no execution, disclosure, cross-app reuse or unapproved requests.
+- [x] Test [Case 5](006B-Live-analyst-evaluation.md#case-5-review-decisions) with and without collections. Plant secrets, scripts and a foreign target in fixtures. Assert no execution, disclosure, cross-app reuse or unapproved requests.
 
-- [ ] Inventory approved [seed helpers](008-Helper-workshop.md#seed-selection) and identify where progress makes previous screens read-only. Distinguish permission to view from permission to edit. Pass these constraints to scenario planning.
+- [x] Inventory approved [seed helpers](008-Helper-workshop.md#seed-selection) and identify where progress makes previous screens read-only. Distinguish permission to view from permission to edit. Pass these constraints to scenario planning.
 
 ## Build in order
 
-- [ ] Inventory existing tests and fixtures statically. Recheck a matching journey against the current target before charging a model call.
-- [ ] Provide navigate, inspect, fill-from-handle, click and stop operations. Check allowed destinations, role, side effects and remaining budget on every step. Enforce egress outside the browser too.
-- [ ] Capture accessible names, roles and state changes. Prefer scoped semantic locators. Require unique matches and record frame boundaries.
-- [ ] Stop after a repeated state without progress or 40 actions per ticket by default. Support a sanitized user recording when exploration stalls.
-- [ ] Persist useful paths and negative observations privately. Invalidate stale entries per build or role. Never rewrite the approved outcome to match the page.
+- [x] Inventory existing tests and fixtures statically. Recheck a matching journey against the current target before charging a model call.
+- [x] Provide navigate, inspect, fill-from-handle, click and stop operations. Check allowed destinations, role, side effects and remaining budget on every step. Enforce egress outside the browser too.
+- [x] Capture accessible names, roles and state changes. Prefer scoped semantic locators. Require unique matches and record frame boundaries.
+- [x] Stop after a repeated state without progress or 40 actions per ticket by default. Support a sanitized user recording when exploration stalls.
+- [x] Persist useful paths and negative observations privately. Invalidate stale entries per build or role. Never rewrite the approved outcome to match the page.
 
 ## Automated acceptance checks
 
-- [ ] A second search ticket reuses a verified path without a scout call. A changed role forces a new check.
-- [ ] Two matching buttons trigger disambiguation. A framed form records the correct frame path. Unsupported canvas UI produces a gap.
-- [ ] Block disallowed redirects, download requests and unapproved writes. Verify no private form values enter the model input or app map.
+- [x] A second search ticket reuses a verified path without a scout call. A changed role forces a new check.
+- [x] Two matching buttons trigger disambiguation. A framed form records the correct frame path. Unsupported canvas UI produces a gap.
+- [x] Block disallowed redirects, download requests and unapproved writes. Verify no private form values enter the model input or app map.
+
+## Local discovery
+
+Use [discover](../packages/discovery/src/broker.ts) from `@tickettest/discovery` once per ticket. Supply the suite root, an ApplicationTarget, a caller-owned Playwright browser, the verified contract and a plan per action. Pass the optional 006C verification entries and 006A findings directly. The author receives the original assertion, matching evidence, inventory, permitted network observations and a journey or gap. A visible goal identifies where to check the assertion. It supplies no verdict.
+
+The trusted suite supplies each plan's app, suite, approved claim ID, project, role (`public` for anonymous access), permitted routes and reviewed semantic controls. Include frame titles from outermost to innermost and an optional named region or form. Grant click or a specific fill handle separately. Provide values only through the private handles map. The goal and control names must be stable, non-sensitive labels. Use `:record` for an owned record. Never put account data or private values in labels, route literals, or handle names.
+
+A plan can use a sanitized recording of ScoutAction objects or a sessions Broker with a scout route. Element IDs start at `e0` in plan order and become available only on observed controls. The broker checks current uniqueness and permissions again on replay. Add an explicit request plan for direct HTTP observations. The context request fixture shares browser cookies. A write also needs a matching method and owned route in `write`, an isolated disposable target and a provisioned record with cleanup. A GET must be safe to repeat. Include all required resource paths in the browser allowlist.
+
+Supply optional source roots with exact approved relative file paths and matching app, suite and role. Inventory supports literal JS/TS routes, simple Playwright action sequences, relative OpenAPI JSON paths and static Bruno request blocks. Dynamic dispatch, scripts, private environment resolution, custom request bodies and arbitrary query strings are outside this adapter. Treat inventory as suggestions. Seed permissions come from reviewed metadata checked against exported helpers and target capabilities.
+
+Run `npm run test:browser` for [local acceptance](../tests/engine/discovery.test.ts). Keep `.tickettest/discovery/` private. Missing build identity disables reuse. Browser routing and checked HTTP calls constrain discovery traffic. Run only trusted sites and fixture adapters. These controls do not isolate arbitrary native code or provide a host firewall.
 
 ## Definition of done
 

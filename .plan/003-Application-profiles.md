@@ -64,6 +64,8 @@ The base GET must succeed without redirection. Use a public landing URL and opti
 
 ### Role sessions
 
+[Discovery](007-Application-discovery.md#local-discovery) reads the active lease through `activeSession` and calls `verifySession` with current browser storage before actions. The adapter must support repeated identity checks throughout a lease. Keep the returned storage state inside the trusted runner.
+
 Set top-level `roles` to e.g. `["reader"]`. Set the target's `mode` to `authenticated`, `tenant` to the expected tenant and `fixtureModule` to a workspace-relative Node-loadable module such as `./tests/support/app.mjs`. Keep `testing/identities.local.json`, `.tickettest/` and session files private and ignored by version control. The independently versioned local file looks like this.
 
 ```json

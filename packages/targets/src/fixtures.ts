@@ -23,7 +23,7 @@ export type FixtureFactory = (binding: Binding) => AppFixture | Promise<AppFixtu
 type Active = {
   lease: TargetLease
   data?: DataAdapter
-  session?: { state: unknown, expires: number }
+  session?: { state: unknown, expires: number, verify(state: unknown): Promise<number> }
   busy: boolean
   reserved: boolean
   handles: FixtureHandles
@@ -50,6 +50,8 @@ export class ApplicationTarget implements Target {
     this.#config = this.#profile.targets[name]!
     this.#ledger = new Ledger(team?.workspace ?? root)
   }
+
+  get app() { return this.#profile.app }
 
   async verify(plan?: DataPlan) {
     this.#verified = undefined
@@ -83,11 +85,14 @@ export class ApplicationTarget implements Target {
     if (writes && (!data || ![data.create, data.lookup, data.deleteOwned].every(f => typeof f === 'function')))
       throw new Error('Verified deletion required')
     const state = await app.login()
-    const actual = await app.identify(state)
-    if (actual.account !== binding.identity.account || actual.tenant !== binding.tenant || actual.role !== binding.role)
-      throw new Error('Wrong account, tenant or role')
-    if (!Number.isSafeInteger(actual.expires) || actual.expires <= Date.now()) throw new Error('Reauthenticate')
-    return { state, expires: actual.expires, data }
+    async function verify(state: unknown) {
+      const actual = await app.identify(state)
+      if (actual.account !== binding.identity.account || actual.tenant !== binding.tenant || actual.role !== binding.role)
+        throw new Error('Wrong account, tenant or role')
+      if (!Number.isSafeInteger(actual.expires) || actual.expires <= Date.now()) throw new Error('Reauthenticate')
+      return actual.expires
+    }
+    return { state, expires: await verify(state), verify, data }
   }
 
   async provision(plan: DataPlan, input: TargetLease, signal?: AbortSignal): Promise<FixtureHandles> {
@@ -114,8 +119,8 @@ export class ApplicationTarget implements Target {
         const { account, scope, binding } = this.#binding(request.role)
         this.#ledger.reserve(lease, account, scope)
         entry.reserved = true
-        const { state, expires, data } = await this.#login(binding, request.records.length > 0)
-        entry.session = { state, expires: Math.min(lease.expires, expires) }
+        const { state, expires, verify, data } = await this.#login(binding, request.records.length > 0)
+        entry.session = { state, verify, expires: Math.min(lease.expires, expires) }
         entry.data = data
         check()
         for (const kind of request.records) {
@@ -139,11 +144,30 @@ export class ApplicationTarget implements Target {
     } finally { entry.busy = false }
   }
 
-  writeSession(lease: TargetLease, path: string) {
+  #activeLease(lease: TargetLease) {
     const entry = this.#active.get(lease.id)
-    if (!entry?.session || entry.busy || hash(entry.lease) !== hash(TargetLease.parse(lease)) ||
-        entry.session.expires <= Date.now()) throw new Error('Reauthenticate')
-    writeFileSync(path, JSON.stringify({ ...entry.session, role: lease.role, tenant: lease.tenant,
+    if (!entry || entry.busy || hash(entry.lease) !== hash(TargetLease.parse(lease)) ||
+        lease.verification !== this.#verified?.verification ||
+        (entry.session?.expires ?? lease.expires) <= Date.now()) throw new Error('Reauthenticate')
+    return entry
+  }
+
+  activeSession(lease: TargetLease) {
+    const entry = this.#activeLease(lease)
+    return structuredClone({ config: this.#config, state: entry.session?.state,
+      ...entry.handles })
+  }
+
+  async verifySession(lease: TargetLease, state: unknown) {
+    const session = this.#activeLease(lease).session
+    if (session) session.expires = Math.min(lease.expires, await session.verify(state))
+    this.#activeLease(lease)
+  }
+
+  writeSession(lease: TargetLease, path: string) {
+    const entry = this.#activeLease(lease)
+    if (!entry.session) throw new Error('Reauthenticate')
+    writeFileSync(path, JSON.stringify({ state: entry.session.state, expires: entry.session.expires, role: lease.role, tenant: lease.tenant,
       ...entry.handles }), { mode: 0o600, flag: 'wx' })
     return entry.session.expires
   }
