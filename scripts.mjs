@@ -8,7 +8,7 @@ if (process.argv[2] === 'build') {
   const dir = 'tests/dist/engine'
   if (process.argv[2] === 'browser') process.env.TICKETTEST_BROWSER = '1'
   const files = readdirSync(dir)
-    .filter((name) => process.argv[2] === 'browser' ? ['runtime.test.js', 'discovery.test.js', 'helpers.test.js'].includes(name) : name.endsWith('.test.js'))
+    .filter((name) => process.argv[2] === 'browser' ? ['runtime.test.js', 'discovery.test.js', 'helpers.test.js', 'authoring.test.js'].includes(name) : name.endsWith('.test.js'))
     .map((name) => join(dir, name))
   if (!files.length) throw new Error('No tests compiled')
   const run = spawnSync(process.execPath, ['--test', ...files], { stdio: 'inherit' })

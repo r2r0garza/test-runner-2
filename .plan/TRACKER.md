@@ -1,6 +1,6 @@
 # Implementation tracker
 
-**Next session** — Start [009 Spec generation](009-Spec-generation.md) with the [workshop handoff](008-Helper-workshop.md#local-workshop).
+**Next session** — Start [010 Verification](010-Verification.md) with the [candidate handoff](009-Spec-generation.md#local-authoring).
 
 Use the numbered plans for execution order. The [architecture](README.md) explains the design and the [delivery outline](04-delivery.md) groups capabilities into broader releases. The phase numbers below take precedence for scheduling.
 
@@ -20,8 +20,8 @@ Use the numbered plans for execution order. The [architecture](README.md) explai
 | [006C Autonomous evidence resolution](006C-Autonomous-evidence-resolution.md) | 006, 006A, 006B | Done | 52 matched offline ticket inputs, 107 investigations and zero automatic approvals. Nine authorized live calls completed, including three matched critic calls. See the [comparison and open limitations](006C-Autonomous-evidence-resolution.md#reviewed-findings). |
 | [007 Application discovery](007-Application-discovery.md) | 003, 005, 006 | Done | Local Chromium verified framed search reuse, role and build changes, scoped locators, private handles, request observations, cleanup and explicit gaps. |
 | [008 Helper workshop](008-Helper-workshop.md) | 007 | Done | The catalog can explain a reuse decision, stage a missing capability and identify every caller that must be rechecked. |
-| [009 Spec generation](009-Spec-generation.md) | 006, 007, 008 | Ready | Reuse, extend, create or temporarily stage tests covering all required claims. Blocked obligations are counted separately. |
-| [010 Verification](010-Verification.md) | 002, 009 | Planned | Each ticket has assertion evidence and a verdict. Temporary browser checks retain playable video. No unfinished ticket counts as covered. |
+| [009 Spec generation](009-Spec-generation.md) | 006, 007, 008 | Done | Sealed reuse, extension, creation and temporary selections with assertion bindings, separate blockers and standalone Chromium replays. |
+| [010 Verification](010-Verification.md) | 002, 009 | Ready | Each ticket has assertion evidence and a verdict. Temporary browser checks retain playable video. No unfinished ticket counts as covered. |
 | [011 Maintenance](011-Maintenance.md) | 008, 010 | Planned | Each incident has reproducible evidence and a next experiment, with no silent muting, expectation changes or loss of failure history. |
 | [012 Developer experience](012-Developer-experience.md) | 010, 011 | Planned | A fresh teammate can import, review and replay a ticket using the quickstart alone. CI can distinguish every incomplete or failed outcome. |
 | [013 CI and scaling](013-CI-and-scaling.md) | 012 | Planned | Both CI templates run the same deterministic suite and aggregate identical verdicts. A failed or cancelled worker cannot manufacture a green build. |
@@ -52,6 +52,8 @@ Follow table order for a single implementer. Schedule 006A, 006B and 006C before
 5. When a shared interface changes, update its owning phase and all affected plans together. Keep design decisions and evidence in files a fresh session can read.
 
 ## Handoff log
+
+**2026-12-13 · 009 complete** — macOS, Node 24.21.0. Type checking passed. With loopback access, `npm test` passed 146 with 19 opt-in skips and `npm run test:browser` passed 22/22. All eight [authoring checks](../tests/engine/authoring.test.ts) passed, including standalone Chromium runs of Books 42 and Library 17 from recorded proposals. Two tickets reused one test. Extension preserved existing assertions and temporary staging preserved the checkout. Rechecked the six offline cases after adding the input snapshot and empty-import guard. The [host](009-Spec-generation.md#local-authoring) supplies approved files, workshop decisions, semantic review and isolated collection. Only reviewed miniature sources ran locally. No general isolation backend, live provider, workplace target or other OS was verified. Generated checks remain unverified pending 010. Keep temporary browser execution gated on private evidence and playable video retention.
 
 **2026-12-13 · 008 complete after review** — macOS, Node 24.21.0. `npm run check` passed. With loopback enabled, `npm test` passed 140 with 17 opt-in skips and `npm run test:browser` passed 14/14. All nine [workshop checks](../tests/engine/helpers.test.ts) passed in the browser suite. Chromium exercised both miniature tickets and a separate discovery-to-staging run with two callers and focused reuse. Regressions cover false caller bindings during dependency widening, crash recovery, duplicate proposals at different paths and redacted setup diagnostics with cleanup receipts. The host supplies complete sources, reviewed descriptors, caller binding and isolated execution. Static call resolution cannot prove runtime reachability. No general isolation backend, live author, workplace target or other OS was verified. Drafts stay private pending review. Phase 009 remains unstarted.
 

@@ -1,0 +1,34 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/build.tsbuildinfo"
+  },
+  "include": [
+    "src/**/*.ts"
+  ],
+  "references": [
+    {
+      "path": "../contracts"
+    },
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../helpers"
+    },
+    {
+      "path": "../intelligence"
+    },
+    {
+      "path": "../platform"
+    },
+    {
+      "path": "../runner"
+    },
+    {
+      "path": "../sessions"
+    }
+  ]
+}

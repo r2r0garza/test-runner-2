@@ -40,17 +40,26 @@ Group checks only when roles, data and [state transitions](008-Helper-workshop.m
 
 ## Build in order
 
-- [ ] Assemble only approved claims, relevant observations, fixture signatures and the current spec. Include a small example from the project. Preserve existing team edits.
-- [ ] Ask for a minimal patch and coverage map. Validate all paths and expected base hashes. Route missing helper requests back to 008 within the original budget.
-- [ ] Create a candidate workspace without secrets. Permit changes only to declared files. Model output cannot modify project policy, config, lockfiles or dependencies.
-- [ ] Type-check and lint in isolation. Reject focus, skips, swallowed assertions, arbitrary sleeps, incidental values and imports from engine packages. Review semantic concerns explicitly.
-- [ ] Compare collected tests with the expected inventory. Resolve each required claim to a concrete assertion. Seal the candidate by digest and pass it to 010 without modifying the approved suite.
+- [x] Assemble only approved claims, relevant observations, fixture signatures and the current spec. Include a small example from the project. Preserve existing team edits.
+- [x] Ask for a minimal patch and coverage map. Validate all paths and expected base hashes. Route missing helper requests back to 008 within the original budget.
+- [x] Create a candidate workspace without secrets. Permit changes only to declared files. Model output cannot modify project policy, config, lockfiles or dependencies.
+- [x] Type-check and lint in isolation. Reject focus, skips, swallowed assertions, arbitrary sleeps, incidental values and imports from engine packages. Review semantic concerns explicitly.
+- [x] Compare collected tests with the expected inventory. Resolve each required claim to a concrete assertion. Seal the candidate by digest and pass it to 010 without modifying the approved suite.
 
 ## Automated acceptance checks
 
-- [ ] Create both miniature specs from recorded proposals. Execute each in a fresh consumer checkout without engine imports, tracker or AI access.
-- [ ] A missing assertion, duplicate ID, conditional no-op, invalid import or changed source file prevents the candidate from being marked ready.
-- [ ] Bind two tickets to the same existing test without new files. Extend a partial test without losing earlier coverage. Verify a temporary typo check leaves the checkout byte-for-byte unchanged.
+- [x] Create both miniature specs from recorded proposals. Execute each in a fresh consumer checkout without engine imports, tracker or AI access.
+- [x] A missing assertion, duplicate ID, conditional no-op, invalid import or changed source file prevents the candidate from being marked ready.
+- [x] Bind two tickets to the same existing test without new files. Extend a partial test without losing earlier coverage. Verify a temporary typo check leaves the checkout byte-for-byte unchanged.
+
+## Local authoring
+
+Use the workspace package `@tickettest/authoring`. The [acceptance tests](../tests/engine/authoring.test.ts) include a recorded Broker exchange and a standalone Chromium consumer. Run `npm test` for offline checks and `npm run test:browser` for the consumer replays.
+
+1. Supply the approved phase 006 contract and source reference, target, complete credential-free consumer source map, editable existing specs, a short approved example, fixture signatures keyed by source path and relevant claim-linked phase 007 observations. Include only reviewed phase 008 winners, their selected callers and any checked patch. The host owns discovery scope, dependency selection and verification of all affected callers and tickets. Supply each authorized regression with its impact path. For inferred checks supply the PR evidence digest and inferred expectation. These can only bind a blocked claim in a temporary test.
+2. Use `author(job, broker)` with the manual or provider session. A helper response contains a phase 008 proposal charged against the same ticket. Complete workshop staging and refresh the job with the winning descriptor and patch before requesting a new proposal. For recorded proposals bind `context(job).input` when recording. Never refresh an old proposal's input to bypass a stale base.
+3. Call `stage(job, proposal, host)`. The supported subset uses literal titles, named imports, a page fixture and direct actions and assertions. Every test in a selected file must be accounted for in every selected project. Extensions insert only bound assertions into existing tests. Static checks use the workspace Playwright types. Provide a semantic review receipt covering role, setup, transitions, observability, expected values, negative cases and affected coverage. Reject by throwing or returning an empty receipt. The collector must independently list in isolation with the consumer dependencies, reject skipped and expected-failure tests, and return the full inventory with titles and Playwright IDs. Never grant generated code trusted-local replay.
+4. The private temporary directory contains `suite/` and its sibling `manifest.json`. Call `verifyCandidate` and compare the digest with the recorded handoff before qualification. Recheck current job inputs and base hashes before promotion. Preserve the directory through red runs and transfer required evidence to private retention before cleanup. Temporary paths stay out of promotion and scheduled runs. Collection provides no verdict. Phase 010 owns execution evidence, playable video and promotion.
 
 ## Definition of done
 
