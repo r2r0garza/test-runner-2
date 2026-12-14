@@ -190,10 +190,12 @@ async function benchmark() {
     manifest.selected = affected({ files, specs }, 'support/library.ts').specs
 
     const bin = join(cwd, 'node_modules', '.bin')
-    // Playwright's WebKit launcher uses these three system tools on Unix.
-    if (browser === 'webkit' && process.platform !== 'win32')
+    // The Linux MiniBrowser wrapper also resolves its installation via readlink -f.
+    if (browser === 'webkit' && process.platform !== 'win32') {
       for (const name of ['bash', 'dirname', 'uname'])
         symlinkSync(name === 'bash' ? '/bin/bash' : '/usr/bin/' + name, join(bin, name))
+      if (process.platform === 'linux') symlinkSync('/usr/bin/readlink', join(bin, 'readlink'))
+    }
     process.env.PATH = bin
     for (const cli of ['gh', 'az', 'codex', 'claude', 'copilot'])
       assert.throws(() => resolveProgram(cli, cwd))

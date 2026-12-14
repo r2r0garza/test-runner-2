@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { spawnSync } from 'node:child_process'
@@ -443,28 +443,33 @@ test('CI refuses implicit CLI sign-in and workload identity is checked before re
 
 test(
   'Azure credential process scopes the bearer token and discards raw output',
-  {
-    skip: process.platform === 'win32' || !!process.env.CI,
-  },
   async (t) => {
-    const { root } = workspace(t)
-    writeFileSync(
-      join(root, 'az'),
-      `#!/bin/sh
-case "$*" in
-  "account show --output json") echo '{"tenantId":"tenant"}' ;;
-  "account get-access-token --tenant tenant --resource 499b84ac-1321-427f-aa17-267ca6975798 --output json")
-    echo '{"tenant":"tenant","accessToken":"test-value","other":"discard"}' ;;
-  *) exit 1 ;;
-esac
-`,
-      { mode: 0o700 },
-    )
-    const path = process.env.PATH!
-    process.env.PATH = root
+    const root = mkdtempSync(join(tmpdir(), 'azure fixture '))
+    const cwd = process.cwd()
+    const { PATH, CI } = process.env
     t.after(() => {
-      process.env.PATH = path
+      process.chdir(cwd)
+      if (PATH === undefined) delete process.env.PATH
+      else process.env.PATH = PATH
+      if (CI !== undefined) process.env.CI = CI
+      rmSync(root, { recursive: true, force: true, maxRetries: 3 })
     })
+
+    // Both real processes invoke "az account ...", so Node runs the local account script.
+    if (process.platform === 'win32') copyFileSync(process.execPath, join(root, 'az.exe'))
+    else symlinkSync(process.execPath, join(root, 'az'))
+    writeFileSync(
+      join(root, 'account'),
+      `const args = process.argv.slice(2).join(' ')
+if (args === 'show --output json') console.log('{"tenantId":"tenant"}')
+else if (args === 'get-access-token --tenant tenant --resource 499b84ac-1321-427f-aa17-267ca6975798 --output json')
+  console.log('{"tenant":"tenant","accessToken":"test-value","other":"discard"}')
+else process.exitCode = 1
+`,
+    )
+    process.chdir(root)
+    process.env.PATH = root
+    delete process.env.CI
     const calls = t.mock.method(globalThis, 'fetch', async (url: URL, options: RequestInit) => {
       assert.equal(url.origin, 'https://dev.azure.com')
       assert.equal(options.redirect, 'error')

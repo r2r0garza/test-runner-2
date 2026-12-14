@@ -16,6 +16,7 @@ const required = [
   'API contract, optional refund',
   'GitHub pages',
   'Azure saved query',
+  'Azure credential process',
   'scoped ADO preview',
   'leased search, cache',
   'codex projects the same job',
