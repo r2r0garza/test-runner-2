@@ -9,7 +9,7 @@ import {
 } from '@tickettest/contracts'
 import { workspacePath } from '@tickettest/platform'
 import { digest } from '@tickettest/core'
-import { check, decode, sanitize, SessionError, validate } from './protocol.js'
+import { check, decode, sanitize, SessionError, sessionTimeoutMs, validate } from './protocol.js'
 
 export interface Request {
   ticket: string
@@ -26,7 +26,7 @@ export interface Request {
 }
 
 export function project(root: string, request: Request): RedactedJob {
-  const { ticket, role, sources, allowedInputs, timeoutMs = 90000 } = request
+  const { ticket, role, sources, allowedInputs, timeoutMs = sessionTimeoutMs } = request
   const allowedWrites = [...(request.allowedWrites ?? [])].sort()
   const requiredClaims = [...(request.requiredClaims ?? [])].sort()
   if (
@@ -64,7 +64,7 @@ export function project(root: string, request: Request): RedactedJob {
   const result = RedactedJob.safeParse({
     ...body,
     inputDigest: digest(data),
-    deadline: Date.now() + Math.min(timeoutMs, 480000),
+    deadline: Date.now() + Math.min(timeoutMs, sessionTimeoutMs),
     maxUSD: request.maxUSD,
     correction: false,
   })
@@ -112,7 +112,7 @@ export class Broker {
       db.exec('BEGIN IMMEDIATE')
       db.prepare('INSERT OR IGNORE INTO budgets(ticket) VALUES (?)').run(ticket)
       const row = db.prepare('SELECT ms FROM budgets WHERE ticket=?').get(ticket)!
-      const ms = Math.min(job.deadline - start, 480000 - Number(row.ms))
+      const ms = Math.min(job.deadline - start, sessionTimeoutMs - Number(row.ms))
       const result = db
         .prepare(
           `UPDATE budgets SET calls=calls+1, ms=ms+?, repairs=repairs+?, corrections=corrections+?
@@ -154,9 +154,12 @@ export class Broker {
     let probe
     try {
       probe = Capabilities.safeParse(await session.probe(bounded))
-    } finally {
+    } catch (error) {
+      if (!signal.aborted && error instanceof SessionError && error.code === 'timeout') throw error
       check(signal, job.deadline)
+      throw error
     }
+    check(signal, job.deadline)
     if (!probe.success || !probe.data.roles.includes(job.role) || (job.maxUSD && !probe.data.budgetUSD))
       throw new SessionError('unsupported_capability')
     const offline = ['manual', 'fake'].includes(probe.data.provider)

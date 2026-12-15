@@ -14,6 +14,8 @@ Open the full local URL printed in the terminal. Keep it private. Its fragment a
 
 If Copilot fails during startup, run `npm run copilot` from the same terminal. It checks the installed CLI version and required flags in the dashboard’s isolated environment. It sends no prompt and does not test subscription access.
 
+AI requests allow up to 90 minutes including CLI startup. A ticket shares 90 minutes of model time across up to four calls, including retries, even after restarting. A completed call returns unused time. An interrupted process can consume its outstanding reservation.
+
 ### Connect a suite or team
 
 To include existing helpers, start the dashboard with the path to your Playwright suite. For configured applications, target environments and repository evidence, supply the TicketTest team directory instead.

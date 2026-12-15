@@ -27,7 +27,7 @@ Start with manual and Codex. Add Claude and Copilot using the same conformance s
 - [x] Build a deterministic fake session and manual inbox. Reject responses with stale digests, wrong roles or extra capabilities.
 - [x] Create an isolated job directory with sanitized inputs, no repository hooks and a provider-specific environment allowlist. Reject unbounded tool permissions.
 - [x] Use the portable launcher with fixed arguments. Support the noninteractive invocation patterns in the engine design. Capture provider metadata separately from the final JSON.
-- [x] Apply per-ticket counters across restarts. Start with four calls, eight minutes and one repair. Reserve budget before starting. Allow a single format correction within limits.
+- [x] Apply per-ticket counters across restarts. Start with four calls, 90 minutes and one repair. Reserve budget before starting. Allow a single format correction within limits.
 - [x] Surface missing provider, blocked login, quota, malformed output, timeout and cancellation distinctly. Do not forward private data to a different provider on failure.
 
 ## Automated acceptance checks
@@ -64,7 +64,7 @@ const draft = await broker.propose(request, signal)
 
 The first manual call writes `.tickettest/inbox/<inputDigest>/job.json` and raises `SessionError` with code `awaiting_manual`. Put a single object matching the included format in `proposal.json` beside it and repeat the call. Use empty arrays where appropriate. Provide at least one finding, proposed change or question. Citations reference projected input IDs. Only author and helper-author jobs may propose full file replacements within `allowedWrites`. No session applies them.
 
-After human review, call `broker.approve(request, draft)` with the exact returned proposal. A fresh broker in that workspace can now replay it even with no routes. The digest covers the ticket, role, protocol, schema, projected evidence, allowed paths, required claims and output size. Deadlines and providers can change. Keep the SQLite drafts and budgets in `.tickettest/sessions.sqlite` private. Manual and deterministic fake sessions consume no model budget. Each ticket shares four calls, 480 seconds of reserved model time, one repair (`repair: true`) and one automatic format correction. A crash consumes the full outstanding reservation. Default call deadline is 90 seconds and default proposal size is 64,000 UTF-8 bytes.
+After human review, call `broker.approve(request, draft)` with the exact returned proposal. A fresh broker in that workspace can now replay it even with no routes. The digest covers the ticket, role, protocol, schema, projected evidence, allowed paths, required claims and output size. Deadlines and providers can change. Keep the SQLite drafts and budgets in `.tickettest/sessions.sqlite` private. Manual and deterministic fake sessions consume no model budget. Each ticket shares four calls, 90 minutes of reserved model time, one repair (`repair: true`) and one automatic format correction. A crash consumes the full outstanding reservation. Default call deadline is 90 minutes and default proposal size is 64,000 UTF-8 bytes.
 
 ## Provider verification
 

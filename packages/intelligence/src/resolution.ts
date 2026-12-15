@@ -10,7 +10,7 @@ import {
 } from '@tickettest/contracts'
 import { digest } from '@tickettest/core'
 import { atomicWrite, workspacePath } from '@tickettest/platform'
-import { SessionError, type Broker } from '@tickettest/sessions'
+import { SessionError, sessionTimeoutMs, type Broker } from '@tickettest/sessions'
 import { clean, exportFile } from '@tickettest/trackers'
 import { analyze } from './analyst.js'
 import type { Excerpt } from './excerpts.js'
@@ -143,7 +143,7 @@ export async function resolveEvidence(
     saved?.data && saved?.identity === identity && saved.digest === hash(saved.data) ? saved.data : undefined
   const resumed = prior?.revision === snapshot.revision
   const spent = resumed ? (prior.spentMs ?? 0) : 0
-  const deadline = start + 480000 - spent
+  const deadline = start + sessionTimeoutMs - spent
   const remaining = () => deadline - Date.now()
   const { signal, broker, assertCurrent } = options
   assertCurrent?.()
@@ -161,7 +161,7 @@ export async function resolveEvidence(
   let reviewKey: string | undefined
   let lookup: { key: string; result: ReturnType<typeof search> } | undefined
   function checkpoint(finished = false) {
-    const spentMs = finished ? 0 : Math.max(0, 480000 - remaining())
+    const spentMs = finished ? 0 : Math.max(0, sessionTimeoutMs - remaining())
     const data = {
       revision: snapshot.revision,
       analysis,
@@ -602,7 +602,7 @@ export async function resolveEvidence(
         review = prior.review
         reviewKey = fingerprint
       } else {
-        const timeoutMs = Math.min(remaining(), 90000)
+        const timeoutMs = remaining()
         if (timeoutMs <= 0) throw new SessionError('budget_exhausted')
         const draft = await broker.propose(
           {

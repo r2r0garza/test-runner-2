@@ -17,6 +17,7 @@ import { resolveProgram } from '@tickettest/platform'
 import { setTimeout as delay } from 'node:timers/promises'
 import {
   SessionError,
+  sessionTimeoutMs,
   Broker,
   claude,
   codex,
@@ -178,7 +179,6 @@ for (const factory of [codex, claude, copilot]) {
           role: 'analyst',
           allowedInputs: ['test'],
           sources: new Map([['test', 'The sky is blue.']]),
-          timeoutMs: 60000,
         })
         assert.equal(result.role, 'analyst')
       } catch (error) {
@@ -223,8 +223,8 @@ test('an in-flight reservation fences a competing broker and cancellation refund
         const row = db.prepare('SELECT calls, ms FROM budgets').get()!
         assert.equal(row.calls, 1)
         assert(Number(row.ms) > 470000)
-        // Simulate a previous crashed attempt having consumed the rest of the eight minutes.
-        db.exec('UPDATE budgets SET ms=480000')
+        // Simulate a previous crashed attempt having consumed the rest of the ticket budget.
+        db.prepare('UPDATE budgets SET ms=?').run(sessionTimeoutMs)
       } finally {
         db.close()
       }
@@ -234,7 +234,7 @@ test('an in-flight reservation fences a competing broker and cancellation refund
       throw new SessionError('cancelled')
     },
   }
-  await assert.rejects(new Broker(root, { author: session }).propose({ ...request, timeoutMs: 480000 }), {
+  await assert.rejects(new Broker(root, { author: session }).propose({ ...request, timeoutMs: sessionTimeoutMs }), {
     code: 'cancelled',
   })
   const fresh = new Broker(root, { author: { probe: session.probe, propose: fake.propose } })
@@ -470,4 +470,45 @@ test('Copilot distinguishes a launcher help failure from a failed model call', a
   assert(!existsSync(join(root, 'calls')))
   mode('windows-probe')
   assert.equal((await copilot({ program }).probe()).version, '1.2.3')
+})
+
+test('Copilot permits slow startup and identifies a help check exceeding 90 minutes', async t => {
+  const { program, mode, root } = fixture(t)
+  mode('slow-probe')
+  const clock = join(root, 'probe-clock')
+  const start = Date.now()
+  let helpMs = 89 * 60 * 1000
+  t.mock.method(Date, 'now', () => {
+    const count = existsSync(clock) ? readFileSync(clock).length : 0
+    return start + (count > 0 ? 16000 : 0) + (count > 1 ? helpMs : 0)
+  })
+  assert.equal((await copilot({ program }).probe()).version, '1.2.3')
+  writeFileSync(clock, '')
+  helpMs = 90 * 60 * 1000
+  const broker = new Broker(root, { author: copilot({ program }) })
+  await assert.rejects(broker.propose(request), { code: 'timeout', diagnostic: 'copilot --help, 5400s' })
+  assert(!existsSync(join(root, 'calls')))
+})
+
+test('AI requests default to 90 minutes, honor shorter deadlines and share the remaining ticket budget', async t => {
+  const { root } = fixture(t)
+  let now = Date.now()
+  t.mock.method(Date, 'now', () => now)
+  const hourAndHalf = 90 * 60 * 1000
+  assert.equal(project(root, request).deadline, now + hourAndHalf)
+  assert.equal(project(root, { ...request, timeoutMs: 500 }).deadline, now + 500)
+  assert.equal(project(root, { ...request, timeoutMs: hourAndHalf * 2 }).deadline, now + hourAndHalf)
+  const fake = new FakeSession()
+  let calls = 0
+  const broker = new Broker(root, { author: {
+    async probe() { return { ...await fake.probe(), provider: 'copilot' as const } },
+    async propose(job, signal) {
+      calls++
+      assert.equal(job.deadline - now, calls === 1 ? hourAndHalf : 30 * 60 * 1000)
+      if (calls === 1) now += 60 * 60 * 1000
+      return fake.propose(job, signal)
+    },
+  } })
+  await broker.propose(request)
+  await broker.propose(request)
 })

@@ -69,7 +69,9 @@ pre, code { display: block; margin: 12px 0 20px; padding: 16px; border-radius: 1
 .claim { border-left: 3px solid #8578ea; padding: 12px 16px; margin: 14px 0; background: #f7f7fd; border-radius: 0 9px 9px 0 }
 .claim p:last-child { font-size: 13px }
 .claim details, .ticket details { margin: 8px 0 0 }
-#progress { color: var(--accent); font-weight: 600; margin-top: 18px }
+#progress { color: var(--accent); font-weight: 600 }
+#elapsed { font-variant-numeric: tabular-nums }
+p:has(> #progress:empty) { display: none }
 #catalog, #changes { white-space: pre-wrap }
 #catalog { max-height: 150px; overflow: auto }
 #bindings .claim p:first-of-type { font: 14px/1.6 monospace }

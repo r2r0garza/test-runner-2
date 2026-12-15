@@ -110,11 +110,20 @@ async function busy(message, action) {
   $('panel').disabled = true
   $('error').textContent = ''
   $('progress').textContent = message
+  const start = performance.now()
+  const tick = () => {
+    const seconds = Math.floor((performance.now() - start) / 1000)
+    $('elapsed').textContent = Math.floor(seconds / 60) + 'm ' + seconds % 60 + 's'
+  }
+  tick()
+  const timer = setInterval(tick, 1000)
   try {
     await action()
   } catch (error) {
     $('error').textContent = error.message
   } finally {
+    clearInterval(timer)
+    $('elapsed').textContent = ''
     $('progress').textContent = ''
     $('panel').disabled = false
   }

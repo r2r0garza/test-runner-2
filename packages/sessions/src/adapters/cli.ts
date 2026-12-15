@@ -3,7 +3,7 @@ import { homedir, tmpdir } from 'node:os'
 import { dirname, delimiter, join } from 'node:path'
 import { run, resolveProgram } from '@tickettest/platform'
 import { Usage, type Capabilities, type Session, type RedactedJob } from '@tickettest/contracts'
-import { capabilities, check, decode, prompt, SessionError } from '../protocol.js'
+import { capabilities, check, decode, prompt, SessionError, sessionTimeoutMs } from '../protocol.js'
 
 export interface Options {
   program?: string
@@ -130,7 +130,7 @@ export class CliSession implements Session {
             env,
             signal,
             supervise: true,
-            timeoutMs: Math.min(10000, deadline - Date.now()),
+            timeoutMs: deadline - Date.now(),
           })
           check(signal, deadline)
           if (status.timedOut) throw new SessionError('timeout')
@@ -185,18 +185,29 @@ export class CliSession implements Session {
   }
   async probe(signal = new AbortController().signal) {
     if (this.verified) return structuredClone(this.verified)
-    const deadline = Date.now() + 15000
-    const banner = await this.invoke(['--version'], signal, deadline).catch((error) => {
+    const deadline = Date.now() + sessionTimeoutMs
+    const probeCommand = async (args: string[]) => {
+      const start = Date.now()
+      try {
+        return await this.invoke(args, signal, deadline)
+      } catch (error) {
+        const timedOut = error instanceof SessionError && error.code === 'timeout'
+        if (!timedOut && signal.reason?.name !== 'TimeoutError') throw error
+        const seconds = Math.round((Date.now() - start) / 1000)
+        throw new SessionError('timeout', undefined, this.codec.name + ' ' + args.join(' ') + ', ' + seconds + 's')
+      }
+    }
+    const banner = await probeCommand(['--version']).catch((error) => {
       if (error instanceof SessionError && error.code === 'provider_failed') return ''
       throw error
     })
     const version = banner.match(/\d+(?:\.\d+)+(?:[-+][a-zA-Z0-9.-]+)?/)?.[0] ?? 'unknown'
-    const help = await this.invoke(this.codec.help, signal, deadline)
+    const help = await probeCommand(this.codec.help)
     const flags = new Set(help.match(/--[a-z][a-z0-9-]*/gi))
     const missing = this.codec.flags.filter((flag) => !flags.has(flag))
     if (missing.length) throw new SessionError('unsupported_capability', missing.join(', '))
     if (this.codec.features) {
-      const list = await this.invoke(['features', 'list'], signal, deadline)
+      const list = await probeCommand(['features', 'list'])
       this.features = new Set(
         list
           .split('\n')

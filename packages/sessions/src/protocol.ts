@@ -1,6 +1,8 @@
 import { Capabilities, Proposal, RedactedJob, SessionRole, type SessionFailure } from '@tickettest/contracts'
 import { redact } from '@tickettest/platform'
 
+export const sessionTimeoutMs = 90 * 60 * 1000
+
 export class SessionError extends Error {
   readonly failure: SessionFailure
   constructor(readonly code: SessionFailure['code'], missing?: string, readonly diagnostic?: string) {

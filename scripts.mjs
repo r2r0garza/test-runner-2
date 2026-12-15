@@ -8,11 +8,12 @@ if (process.argv[2] === 'build') {
   const { copilot, SessionError } = await import('@tickettest/sessions')
   const { resolveProgram } = await import('@tickettest/platform')
   try {
-    const { version } = await copilot().probe()
     const [, prefix] = resolveProgram('copilot', process.cwd(), '@github/copilot')
+    console.log('Checking Copilot startup via', prefix.length ? 'npm' : 'executable', '(90 minute limit)…')
+    const { version } = await copilot().probe()
     console.log('Copilot', version, prefix.length ? '(npm)' : '(executable)', '— startup checks passed. No prompt sent.')
   } catch (error) {
-    console.error(error instanceof SessionError ? error.message : 'Copilot startup check failed')
+    console.error(error instanceof SessionError ? error.message : 'Check Copilot installation and PATH')
     process.exitCode = 1
   }
 } else {

@@ -16,7 +16,7 @@ import {
   type RepositoryContext,
 } from '@tickettest/intelligence'
 import { digest } from '@tickettest/core'
-import { Broker, FakeSession, codex } from '@tickettest/sessions'
+import { Broker, FakeSession, codex, sessionTimeoutMs } from '@tickettest/sessions'
 import { evidence, seal } from '@tickettest/trackers'
 import { recorded, ticketFor, v2Cases } from './analyst-evaluation.js'
 
@@ -1060,7 +1060,7 @@ test('cached critic evidence cannot outlive the ticket deadline during revalidat
       review: true,
       probeDeployment: async () => {
         probes++
-        if (expire && probes === 2) now += 480001
+        if (expire && probes === 2) now += sessionTimeoutMs + 1
         return deployment
       },
     })
@@ -1085,7 +1085,7 @@ test('an interrupted build probe preserves analysis and consumes the original ti
     resolveEvidence(f.context, f.snapshot, f.policy, {
       broker: f.broker,
       probeDeployment: async () => {
-        now += 250000
+        now += sessionTimeoutMs / 2 + 1
         throw new Error('interrupted')
       },
     })

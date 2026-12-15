@@ -6,6 +6,7 @@ import { join } from 'node:path'
 const control = (name: string) => join(import.meta.dirname, name)
 const args = process.argv.slice(2)
 const mode = readFileSync(control('mode'), 'utf8')
+if (mode === 'slow-probe') appendFileSync(control('probe-clock'), 'x')
 if (args.includes('--version')) {
   if (mode === 'no-version') process.exit(1)
   console.log(

@@ -18,7 +18,9 @@ function sessionMessage(error: SessionError) {
     provider_failed: error.diagnostic?.startsWith('copilot --help,')
       ? 'Copilot failed its startup check before receiving a prompt. Check Get-Command copilot -All on Windows.'
       : 'Run the provider’s synthetic check from the same terminal before retrying the ticket.',
-    timeout: 'The provider did not finish before the deadline.',
+    timeout: error.diagnostic
+      ? 'CLI startup timed out before sending a prompt.'
+      : 'The provider did not finish before the request deadline.',
   }
   const hint = advice[error.code]
   return ['AI session failed (' + error.code + ').', error.diagnostic, hint].filter(Boolean).join(' ')

@@ -1,5 +1,5 @@
 export * from './broker.js'
-export { SessionError } from './protocol.js'
+export { SessionError, sessionTimeoutMs } from './protocol.js'
 export * from './adapters/manual.js'
 export * from './adapters/codex.js'
 export * from './adapters/claude.js'
