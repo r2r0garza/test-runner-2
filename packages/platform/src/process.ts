@@ -37,7 +37,15 @@ export function resolveProgram(program: string, cwd: string, npmPackage?: string
       accessSync(file, constants.X_OK)
       if (statSync(file).isFile()) return [file, []] as const
     } catch {
-      continue
+      // An npm installation in this directory takes precedence over later executables.
+    }
+    if (npmPackage && /^[a-zA-Z0-9_-]+$/.test(program)) {
+      try {
+        const entry = npmEntry(dir, program, npmPackage)
+        if (entry) return [process.execPath, [entry]] as const
+      } catch {
+        // Skip incomplete or unsafe installations without executing their shims.
+      }
     }
   }
   // The Azure CLI MSI ships wbin/az.cmd. Invoke its bundled interpreter without a command shell.
@@ -50,17 +58,6 @@ export function resolveProgram(program: string, cwd: string, npmPackage?: string
         statSync(python, { throwIfNoEntry: false })?.isFile()
       )
         return [python, ['-IBm', 'azure.cli']] as const
-    }
-  }
-  if (npmPackage && /^[a-zA-Z0-9_-]+$/.test(program)) {
-    for (const dir of dirs) {
-      try {
-        const entry = npmEntry(dir, program, npmPackage)
-        if (entry) return [process.execPath, [entry]] as const
-      } catch {
-        // An incomplete or unsafe installation is not a launch target.
-        continue
-      }
     }
   }
   throw new Error('Executable unavailable. Check PATH or supply an absolute path.')

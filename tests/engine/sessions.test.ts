@@ -7,11 +7,13 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { delimiter, join } from 'node:path'
+import { resolveProgram } from '@tickettest/platform'
 import { setTimeout as delay } from 'node:timers/promises'
 import {
   SessionError,
@@ -377,9 +379,19 @@ test('Copilot npm shims resolve the installed JS bin without executing PowerShel
   process.env.PATH = root
   try {
     manifest('@github/copilot', 'npm-loader.js')
+    const shim = join(root, 'Microsoft VS Code', 'bin', 'copilot-shim')
+    mkdirSync(shim, { recursive: true })
+    const exe = join(shim, process.platform === 'win32' ? 'copilot.exe' : 'copilot')
+    writeFileSync(exe, 'never launch this shim', { mode: 0o755 })
+    const resolve = () => resolveProgram('copilot', root, '@github/copilot')
+    process.env.PATH = [shim, root].join(delimiter)
+    assert.deepEqual(resolve(), [exe, []])
+    process.env.PATH = [root, shim].join(delimiter)
+    assert.deepEqual(resolve(), [process.execPath, [join(realpathSync(pkg), 'npm-loader.js')]])
     const result = await new Broker(root, { author: copilot() }).propose(request)
     assert.equal(result.inputDigest, project(root, request).inputDigest)
     assert(existsSync(join(pkg, 'calls')))
+    process.env.PATH = root
     for (const [name, bin] of [
       ['other', 'npm-loader.js'],
       ['@github/copilot', '../../../provider.mjs'],
@@ -432,4 +444,30 @@ test('Codex without config and rules isolation stops before dispatch', async (t)
     message: /--ignore-user-config, --ignore-rules/,
   })
   assert(!existsSync(join(root, 'calls')))
+})
+
+test('Copilot exit diagnostics ignore echoed prompts and discard raw provider text', async t => {
+  const { root, program, mode } = fixture(t)
+  const session = copilot({ program })
+  for (const variant of ['certificate', 'silent-exit']) {
+    mode(variant)
+    await assert.rejects(session.propose(project(root, request), new AbortController().signal), error => {
+      assert(error instanceof SessionError)
+      assert.equal(error.code, 'provider_failed')
+      assert.equal(error.diagnostic, 'copilot author, exit 7' + (variant === 'certificate' ? ', TLS certificate error' : ''))
+      assert.doesNotMatch(error.message + JSON.stringify(error), /private-|login|quota/)
+      return true
+    })
+  }
+})
+
+test('Copilot distinguishes a launcher help failure from a failed model call', async t => {
+  const { program, mode, root } = fixture(t)
+  mode('help-failure')
+  await assert.rejects(copilot({ program }).probe(), {
+    code: 'provider_failed', diagnostic: 'copilot --help, exit 7',
+  })
+  assert(!existsSync(join(root, 'calls')))
+  mode('windows-probe')
+  assert.equal((await copilot({ program }).probe()).version, '1.2.3')
 })

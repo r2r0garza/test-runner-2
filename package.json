@@ -9,6 +9,7 @@
     "packages/*"
   ],
   "scripts": {
+    "copilot": "npm run build && node scripts.mjs copilot",
     "dashboard": "npm run build && node packages/cli/dist/dashboard.js",
     "build": "tsc -b && node scripts.mjs build",
     "check": "tsc -b --force",

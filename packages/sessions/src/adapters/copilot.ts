@@ -20,13 +20,19 @@ export function copilot(options: Options = {}) {
         '--available-tools=none',
         '--deny-tool=shell,write,read,url',
       ],
+      errorText(stdout) {
+        // Ignore user.message and assistant.message even on a nonzero exit.
+        return stdout.split(/\r?\n/).filter(line => {
+          try { return JSON.parse(line)?.type === 'session.error' } catch { return false }
+        }).join('\n')
+      },
       parse(stdout) {
         const lines = stdout.trim().split(/\r?\n/)
         let text: string | undefined
         for (const [index, line] of lines.entries()) {
           const event = record(json(line))
           if (typeof event.type !== 'string') malformed()
-          if (event.type === 'session.error') failed(line)
+          if (event.type === 'session.error') failed(line, 'copilot session')
           if (event.type.startsWith('tool.')) throw new SessionError('unsupported_capability')
           if (event.type === 'assistant.message') {
             const data = record(event.data)

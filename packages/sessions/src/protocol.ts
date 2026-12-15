@@ -3,8 +3,8 @@ import { redact } from '@tickettest/platform'
 
 export class SessionError extends Error {
   readonly failure: SessionFailure
-  constructor(readonly code: SessionFailure['code'], missing?: string) {
-    super(missing ? code + ' (missing ' + missing + ')' : code)
+  constructor(readonly code: SessionFailure['code'], missing?: string, readonly diagnostic?: string) {
+    super(missing ? code + ' (missing ' + missing + ')' : diagnostic ? code + ' (' + diagnostic + ')' : code)
     this.failure = { protocol: 1, code }
   }
 }

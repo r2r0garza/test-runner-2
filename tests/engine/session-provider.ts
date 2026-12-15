@@ -20,6 +20,16 @@ if (args.includes('--version')) {
   process.exit()
 }
 if (args.includes('--help')) {
+  if (mode === 'help-failure') {
+    console.error('private-host')
+    process.exit(7)
+  }
+  if (mode === 'windows-probe' && process.platform === 'win32') {
+    if (!process.env.PATH?.split(';').includes(join(process.env.SystemRoot!, 'System32')) ||
+        process.env.PATHEXT !== '.EXE;.COM' ||
+        process.env.APPDATA !== process.env.COPILOT_HOME ||
+        process.env.LOCALAPPDATA !== process.env.COPILOT_HOME) process.exit(3)
+  }
   console.log(
     mode === 'unsafe'
       ? '--allow-all-tools'
@@ -112,7 +122,13 @@ if (mode === 'login' || mode === 'quota') {
   console.error(mode)
   process.exit(1)
 }
-if (name === 'codex') {
+if (mode === 'certificate' || mode === 'silent-exit') {
+  console.log(JSON.stringify({ type: 'user.message', data: { content: 'login quota private-ticket' } }))
+  if (mode === 'certificate') console.log(JSON.stringify({
+    type: 'session.error', data: { message: 'self-signed certificate private-host' },
+  }))
+  process.exitCode = 7
+} else if (name === 'codex') {
   console.log(JSON.stringify({ type: 'thread.started' }))
   console.log(JSON.stringify({ type: 'item.completed', item: { type: 'reasoning' } }))
   console.log(JSON.stringify({ type: 'item.completed', item: { type: 'agent_message', text } }))

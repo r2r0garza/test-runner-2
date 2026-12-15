@@ -17,9 +17,21 @@ export interface Codec {
   flags: string[]
   features?: string[]
   args: (job: RedactedJob, features: ReadonlySet<string>) => string[]
+  errorText?: (stdout: string) => string
   parse: (stdout: string) => { text: string; inputTokens?: number; outputTokens?: number; costUSD?: number }
 }
-export function failed(message: string): never {
+// Provider streams can contain the complete prompt. Only report fixed categories and exit codes.
+export function failed(message: string, stage = 'session'): never {
+  const reason =
+    /certificate|self.signed|unable_to_verify|CERT_HAS_EXPIRED/i.test(message) ? 'TLS certificate error'
+    : /proxy|\b407\b/i.test(message) ? 'proxy error'
+    : /ENOTFOUND|EAI_AGAIN|ECONN|ETIMEDOUT|fetch failed|network error|socket hang up/i.test(message) ? 'network error'
+    : /context length|context window|prompt too long|too many tokens|request entity too large|\b413\b/i.test(message) ? 'request too large'
+    : /unknown option|unrecognized (option|argument)|invalid option/i.test(message) ? 'unsupported CLI option'
+    : /forbidden|permission denied|access denied|\b403\b/i.test(message) ? 'access denied'
+    : /model (?:is )?(?:unavailable|not found|not supported)|unsupported model/i.test(message) ? 'model unavailable'
+    : ''
+  if (reason) throw new SessionError('provider_failed', undefined, stage + ', ' + reason)
   if (/quota|rate.limit|\b429\b|insufficient.credit|usage limit/i.test(message))
     throw new SessionError('quota')
   if (
@@ -28,7 +40,7 @@ export function failed(message: string): never {
     )
   )
     throw new SessionError('login_required')
-  throw new SessionError('provider_failed')
+  throw new SessionError('provider_failed', undefined, stage)
 }
 export function malformed(): never {
   throw new SessionError('malformed_output')
@@ -53,6 +65,7 @@ export class CliSession implements Session {
   ) {}
   private async invoke(args: string[], signal: AbortSignal, deadline: number, job?: RedactedJob) {
     check(signal, deadline)
+    const stage = this.codec.name + ' ' + (job?.role ?? args.join(' '))
     const cwd = mkdtempSync(join(tmpdir(), 'tickettest-session-'))
     try {
       const env: NodeJS.ProcessEnv = {
@@ -70,6 +83,12 @@ export class CliSession implements Session {
         NO_COLOR: '1',
       }
       if (process.env.SystemRoot) env.SystemRoot = process.env.SystemRoot
+      if (this.codec.name === 'copilot' && process.platform === 'win32' && process.env.SystemRoot) {
+        // Probes also run the Windows launcher, before the account environment is available.
+        env.PATH = [dirname(process.execPath), join(process.env.SystemRoot, 'System32')].join(delimiter)
+        env.PATHEXT = '.EXE;.COM'
+        env.APPDATA = env.LOCALAPPDATA = cwd
+      }
       if (job) {
         // Keep account discovery in the provider CLI. Never forward API keys, bearer
         // tokens, credential helpers or a copy of the caller's entire environment.
@@ -96,11 +115,6 @@ export class CliSession implements Session {
                 : process.platform === 'win32' && process.env.APPDATA
                   ? join(process.env.APPDATA, 'GitHub CLI')
                   : join(homedir(), '.config', 'gh'))
-            if (process.platform === 'win32' && process.env.SystemRoot) {
-              const system = join(process.env.SystemRoot, 'System32')
-              env.PATH = [dirname(process.execPath), system].join(delimiter)
-              env.PATHEXT = '.EXE;.COM'
-            }
             // Let Copilot invoke its built-in GitHub CLI fallback without inheriting the whole PATH.
             try {
               const [gh] = resolveProgram('gh', cwd)
@@ -148,7 +162,11 @@ export class CliSession implements Session {
       check(signal, deadline)
       if (result.timedOut) throw new SessionError('timeout')
       if (result.stdout.truncated || result.stderr.truncated) throw new SessionError('output_limit')
-      if (result.code !== 0) failed(result.stderr.text + '\n' + result.stdout.text)
+      if (result.code !== 0) {
+        const output = job && this.codec.errorText ? this.codec.errorText(result.stdout.text) : result.stdout.text
+        const exit = result.code === null ? 'interrupted process or input pipe' : 'exit ' + result.code
+        failed(result.stderr.text + '\n' + output, stage + ', ' + exit)
+      }
       return result.stdout.text
     } catch (error) {
       check(signal, deadline)
@@ -158,7 +176,9 @@ export class CliSession implements Session {
         /Executable unavailable|Missing JS entry point|ENOENT/.test(error.message)
       )
         throw new SessionError('missing_provider')
-      throw new SessionError('provider_failed')
+      const code = (error as NodeJS.ErrnoException)?.code
+      const reason = code && ['EACCES', 'EPERM', 'EPIPE', 'EINVAL', 'ENOSPC'].includes(code) ? code : 'process error'
+      throw new SessionError('provider_failed', undefined, stage + ', ' + reason)
     } finally {
       rmSync(cwd, { force: true, recursive: true, maxRetries: 3 })
     }

@@ -4,6 +4,17 @@ import { join } from 'node:path'
 
 if (process.argv[2] === 'build') {
   cpSync('packages/core/src/migrations', 'packages/core/dist/migrations', { recursive: true })
+} else if (process.argv[2] === 'copilot') {
+  const { copilot, SessionError } = await import('@tickettest/sessions')
+  const { resolveProgram } = await import('@tickettest/platform')
+  try {
+    const { version } = await copilot().probe()
+    const [, prefix] = resolveProgram('copilot', process.cwd(), '@github/copilot')
+    console.log('Copilot', version, prefix.length ? '(npm)' : '(executable)', '— startup checks passed. No prompt sent.')
+  } catch (error) {
+    console.error(error instanceof SessionError ? error.message : 'Copilot startup check failed')
+    process.exitCode = 1
+  }
 } else {
   const dir = 'tests/dist/engine'
   if (process.argv[2] === 'browser') process.env.TICKETTEST_BROWSER = '1'

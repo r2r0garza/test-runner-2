@@ -12,6 +12,8 @@ Open the full local URL printed in the terminal. Keep it private. Its fragment a
 - **Try a sample ticket** uses recorded AI responses with the real evidence and coverage checks. Two criteria produce two tests. The default strategy also creates a shared helper. Install Chromium with `npx playwright install chromium` and follow the preview instructions to run the sample.
 - **Use a work item** requires Azure CLI and a signed-in Codex, Claude or Copilot CLI approved for your project. Run `az login --allow-no-subscriptions` with your work account. Paste a link like `https://dev.azure.com/ORG/PROJECT/_workitems/edit/123`. Confirm the account and project before reading the item and linked evidence.
 
+If Copilot fails during startup, run `npm run copilot` from the same terminal. It checks the installed CLI version and required flags in the dashboard’s isolated environment. It sends no prompt and does not test subscription access.
+
 ### Connect a suite or team
 
 To include existing helpers, start the dashboard with the path to your Playwright suite. For configured applications, target environments and repository evidence, supply the TicketTest team directory instead.

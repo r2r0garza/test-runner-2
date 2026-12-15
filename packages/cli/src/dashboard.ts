@@ -8,6 +8,22 @@ import { azureIdentity, IntakeError, tracker } from '@tickettest/trackers'
 import { SessionError } from '@tickettest/sessions'
 import { workflow } from './dashboard-flow.js'
 
+function sessionMessage(error: SessionError) {
+  const advice: Partial<Record<SessionError['code'], string>> = {
+    login_required: 'Check the CLI account available to the dashboard process.',
+    quota: 'The provider reported a quota or rate limit.',
+    budget_exhausted: 'The local TicketTest call or time budget for this ticket is exhausted.',
+    missing_provider: 'Check the CLI installation and restart the dashboard from a terminal that can find it.',
+    unsupported_capability: 'Check CLI compatibility and required isolation options.',
+    provider_failed: error.diagnostic?.startsWith('copilot --help,')
+      ? 'Copilot failed its startup check before receiving a prompt. Check Get-Command copilot -All on Windows.'
+      : 'Run the provider’s synthetic check from the same terminal before retrying the ticket.',
+    timeout: 'The provider did not finish before the deadline.',
+  }
+  const hint = advice[error.code]
+  return ['AI session failed (' + error.code + ').', error.diagnostic, hint].filter(Boolean).join(' ')
+}
+
 function workItem(link: string) {
   const url = URL.parse(link)
   const match = url?.pathname.match(/^\/([\w-]+)\/([^/]+)\/_workitems\/edit\/([1-9]\d*)\/?$/i)
@@ -86,7 +102,7 @@ export function dashboard(discover = azureIdentity, provider = tracker, flow = w
       return json(flow.capture(await source.capture(ref)))
     } catch (error) {
       const message = error instanceof IntakeError ? error.message
-        : error instanceof SessionError ? 'AI session failed (' + error.code + '). Check provider sign-in and budget.'
+        : error instanceof SessionError ? sessionMessage(error)
         : path === '/draft' ? 'The proposed files failed coverage or code checks. Review the requirements and retry.'
         : path === '/analyze' ? 'Analysis failed. Check application ownership, evidence and provider output.'
         : 'Check the work item link, network and Azure access.'
