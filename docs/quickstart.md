@@ -7,14 +7,30 @@ npm ci
 npm run dashboard
 ```
 
-Open the full local URL printed in the terminal. Keep the link private. Its fragment authorizes Azure reads for that dashboard session. Stop the server with Ctrl-C.
+Open the full local URL printed in the terminal. Keep it private. Its fragment authorizes Azure reads and provider calls for this session. Stop the server with Ctrl-C.
 
-- **Try a sample ticket** to build a library search test without signing in. The guide fills in the steps. To run the download, install Chromium with `npx playwright install chromium` and follow the commands on the preview screen.
-- **Use a work item** by installing Azure CLI and running `az login --allow-no-subscriptions` with your work account. Paste a link like `https://dev.azure.com/ORG/PROJECT/_workitems/edit/123`. Check the account, tenant and project, then select **Read ticket**. The existing tracker reads the item and related evidence with your permissions.
+- **Try a sample ticket** uses recorded AI responses with the real evidence and coverage checks. Two criteria produce two tests. The default strategy also creates a shared helper. Install Chromium with `npx playwright install chromium` and follow the preview instructions to run the sample.
+- **Use a work item** requires Azure CLI and a signed-in Codex, Claude or Copilot CLI approved for your project. Run `az login --allow-no-subscriptions` with your work account. Paste a link like `https://dev.azure.com/ORG/PROJECT/_workitems/edit/123`. Confirm the account and project before reading the item and linked evidence.
 
-Review one acceptance criterion, supply a test URL and add actions using the names of buttons, links or labeled fields. Choose the expected text, heading or page title. Review the generated TypeScript and download it to your Playwright suite. Keep secrets out of the inputs and check for existing files before saving.
+### Connect a suite or team
 
-This guided builder uses your selections locally. It does not call a model, write to Azure, run the draft or register it as a verified TicketTest test. For the full review and replay workflow, continue below.
+To include existing helpers, start the dashboard with the path to your Playwright suite. For configured applications, target environments and repository evidence, supply the TicketTest team directory instead.
+
+```sh
+npm run dashboard -- "/path/to/suite-or-team"
+```
+
+Choose the application and AI provider. **Analyze ticket** sends sanitized evidence and authorized repository excerpts to the selected provider. The engine may resume cached analysis. Review all proposed outcomes, cited sources and gaps. Unmapped criteria and unresolved expectations remain visible. The author receives the eligible outcomes, target URL and any available helper signatures when you click **Generate tests**. Provider calls can consume quota.
+
+### Choose a helper strategy
+
+The dashboard indexes exported functions with a first parameter typed `Page` in `tests/support/*.ts` under the selected suite. It excludes symlinks and limits the catalog to 100 files of up to 256 KB each.
+
+- **Reuse and propose** lets the AI use available exports and propose one new shared helper for repeated actions or complex setup.
+- **Reuse only** limits the author to existing exports and inline steps. Select a required export to reject drafts that omit the call.
+- **Inline** keeps helper signatures out of the author request. Drafts covering multiple roles use this mode automatically.
+
+Review the assertion map, helper calls and every file before saving. A single spec can contain multiple tests. Preserve the displayed paths and check for existing work before copying. Drafts have static coverage checks only. The dashboard never runs generated code, writes to Azure, approves requirements or promotes files. Analysis and proposals are private local data under `.tickettest`. For trusted suite review, helper checks and replay, use the workflow below.
 
 # Review and replay a ticket
 

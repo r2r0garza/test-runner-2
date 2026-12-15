@@ -23,16 +23,15 @@ section { background: white; border: 1px solid var(--line); box-shadow: 0 3px 8p
 fieldset { min-width: 0; overflow-wrap: anywhere }
 legend { padding: 0; color: var(--accent); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.3px; margin-bottom: 12px }
 label { display: block; margin: 24px 0 7px; font-size: 14px; font-weight: 600 }
-button, input, textarea, select { font: inherit; color: inherit; border: 1px solid #cfd3e2; background: white; padding: 12px 14px; border-radius: 9px }
-input, textarea, select { width: 100%; min-width: 0 }
-textarea { resize: vertical }
+button, input, select { font: inherit; color: inherit; border: 1px solid #cfd3e2; background: white; padding: 12px 14px; border-radius: 9px }
+input, select { width: 100%; min-width: 0 }
 input::placeholder { color: #777f96 }
 button, summary { cursor: pointer; font-weight: 600 }
 button { font-size: 14px; padding-inline: 20px }
 button:hover, #sample:hover { border-color: var(--accent) }
 :focus-visible { outline: 3px solid #9989fa; outline-offset: 2px }
 details { margin: 12px 0 26px; font-size: 14px }
-summary, #add { color: var(--accent) }
+summary { color: var(--accent) }
 .primary { background: var(--accent); color: white; border-color: transparent; box-shadow: 0 2px 4px #20129426 }
 .primary:hover { background: #4030bd }
 .primary::after, #sample::after { content: '→'; margin-left: 14px; font-size: 18px; line-height: 1 }
@@ -53,15 +52,12 @@ li + li::after { content: ''; position: absolute; height: 18px; width: 1px; back
 #checks div { margin-top: 14px; font-size: 14px; color: var(--muted) }
 .ready { color: #107756 }
 .privacy { font-size: 13px; padding: 0 8px }
-#controls, #preview h3, #add, .action { margin-top: 20px }
+#controls, #preview h3 { margin-top: 20px }
 #identity, .ticket { margin: 20px 0; background: #f6f7fc; padding: 18px; border-radius: 10px }
 .ticket p { white-space: pre-wrap; max-height: 180px; overflow: auto }
 .ticket h3 { margin-top: 16px; font-size: 14px }
 #error, #gaps { color: #af3c29 }
 p:empty { display: none }
-.action { display: grid; gap: 8px; grid-template-columns: 35% 1fr auto }
-.action input:last-child { grid-column: 1 / -1 }
-.action button { padding-inline: 12px }
 pre, code { display: block; margin: 12px 0 20px; padding: 16px; border-radius: 10px; background: #202439; color: #edeeff; white-space: pre-wrap; overflow-wrap: anywhere; font: 14px/1.65 monospace }
 @media (max-width: 780px) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 18px }
@@ -69,6 +65,11 @@ pre, code { display: block; margin: 12px 0 20px; padding: 16px; border-radius: 1
   .intro svg, nav span { display: none }
   nav { font-size: 0; gap: 10px }
   small { font-size: 12px }
-  .action { grid-template-columns: 1fr auto }
-  .action select { grid-column: 1 / -1 }
 }
+.claim { border-left: 3px solid #8578ea; padding: 12px 16px; margin: 14px 0; background: #f7f7fd; border-radius: 0 9px 9px 0 }
+.claim p:last-child { font-size: 13px }
+.claim details, .ticket details { margin: 8px 0 0 }
+#progress { color: var(--accent); font-weight: 600; margin-top: 18px }
+#catalog, #changes { white-space: pre-wrap }
+#catalog { max-height: 150px; overflow: auto }
+#bindings .claim p:first-of-type { font: 14px/1.6 monospace }

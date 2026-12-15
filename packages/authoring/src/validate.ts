@@ -4,7 +4,10 @@ import ts from 'typescript'
 import { CollectedTest, type CandidateBundle, type SpecProposal, type Matrix } from '@tickettest/contracts'
 import type { context, Job } from './author.js'
 
-type Context = ReturnType<typeof context>
+type Context = Pick<ReturnType<typeof context>,
+  'input' | 'entries' | 'approved' | 'scenarios' | 'blocked' | 'current' | 'regressions'> & {
+  helpers: { descriptor: { path: string; name: string; role: string }; callers: string[] }[]
+}
 function check(ok: unknown, message = 'Unsupported spec syntax'): asserts ok {
   if (!ok) throw new Error(message)
 }
@@ -45,11 +48,11 @@ function literal(node: ts.Node): boolean {
 }
 
 // Restrict generated checks to direct actions and assertions on observable page state.
-function inspect(path: string, source: string, ctx: Context, fixtures: Job['fixtures']) {
+function inspect(path: string, source: string, ctx: Context, fixtures: Job['fixtures'], used?: Set<string>) {
   check(!/@ts-|<reference|eslint-disable/.test(source))
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true)
   const imports = new Set<string>()
-  const actions = new Set<string>()
+  const actions = new Map<string, string>()
   const tests = new Map<string, Map<string, ts.Statement>>()
   for (const stmt of file.statements) {
     if (ts.isImportDeclaration(stmt)) {
@@ -81,7 +84,7 @@ function inspect(path: string, source: string, ctx: Context, fixtures: Job['fixt
               ),
               'Unbound helper',
             )
-            actions.add(name)
+            actions.set(name, dependency)
           }
         }
         imports.add(name)
@@ -186,6 +189,7 @@ function inspect(path: string, source: string, ctx: Context, fixtures: Job['fixt
             call.arguments[0]?.getText() === 'page' &&
             call.arguments.slice(1).every(literal),
         )
+        used?.add(actions.get(method.text) + '#' + method.text)
         continue
       }
       check(ts.isPropertyAccessExpression(method) && !method.questionDotToken)
@@ -250,7 +254,8 @@ function inspect(path: string, source: string, ctx: Context, fixtures: Job['fixt
   return tests
 }
 
-export function validate(job: Job, ctx: Context, proposal: SpecProposal, files: Map<string, string>) {
+export function validate(job: Pick<Job, 'contract' | 'files' | 'fixtures'>, ctx: Context,
+  proposal: SpecProposal, files: Map<string, string>, used?: Set<string>) {
   const { selections, bindings, changes } = proposal
   const sites: NonNullable<CandidateBundle['sites']> = []
   const paths = [...new Set(selections.map((s) => s.path))]
@@ -292,7 +297,7 @@ export function validate(job: Job, ctx: Context, proposal: SpecProposal, files: 
       files.set(path, change.contents)
     }
     const source = files.get(path)!
-    const tests = inspect(path, source, ctx, job.fixtures)
+    const tests = inspect(path, source, ctx, job.fixtures, used)
     const before = original && inspect(path, original.contents, ctx, job.fixtures)
     const additions: ts.Statement[] = []
     for (const choice of choices) {

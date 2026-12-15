@@ -16,7 +16,7 @@ import type { Broker } from '@tickettest/sessions'
 import { author as workshop, type Job as HelperJob } from '@tickettest/helpers'
 import { redact } from '@tickettest/platform'
 
-const instructions = readFileSync(new URL('../prompts/author.md', import.meta.url), 'utf8')
+export const instructions = readFileSync(new URL('../prompts/author.md', import.meta.url), 'utf8')
 export interface Job {
   root: string
   ref: SourceRef

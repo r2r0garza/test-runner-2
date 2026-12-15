@@ -19,8 +19,8 @@
 </nav></header>
 <main>
   <div class="intro">
-    <div><h1>Create a Playwright test</h1>
-    <p>Turn one Azure DevOps work item into a new TypeScript spec.</p></div>
+    <div><h1>Create tests from a ticket</h1>
+    <p>Analyze the full work item and draft Playwright tests for every supported outcome.</p></div>
     <svg width="250" height="100" viewBox="0 0 250 100" fill="none" aria-hidden="true">
       <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#cbcbe5"/></pattern>
       <rect width="250" height="100" fill="url(#dots)"/>
@@ -68,40 +68,53 @@
             </button>
           </div>
           <div id="review" hidden>
-            <h2 tabindex="-1">Review the requirement</h2>
+            <h2 tabindex="-1">Analyze the whole ticket</h2>
             <div class="ticket"><b id="title"></b><p id="description"></p>
               <h3>Acceptance criteria</h3><p id="criteria"></p><p id="gaps"></p>
+              <details><summary id="count"></summary><div id="evidence"></div></details>
             </div>
-            <label for="goal">What should this test verify?</label>
-            <textarea id="goal" rows="3" required maxlength="500"></textarea>
-            <p>Keep one observable outcome. This becomes the test name.</p>
+            <div id="settings">
+              <label for="app">Application</label><select id="app"></select>
+              <p id="workspace"></p>
+              <label for="provider">AI provider for analysis and authoring</label>
+              <select id="provider">
+                <option value="codex">Codex</option><option value="claude">Claude</option><option value="copilot">Copilot</option>
+              </select>
+              <p>Use a signed-in CLI approved for this project. Analysis can send sanitized ticket evidence and authorized repository excerpts to this provider. Calls may consume quota. The engine can resume saved analysis.</p>
+            </div>
+            <p id="offline">This walkthrough uses recorded AI responses for two criteria. No provider account or network access is needed.</p>
           </div>
           <div id="design" hidden>
-            <h2 tabindex="-1">Define the test</h2>
-            <p id="scenario"></p>
-            <label for="target">Starting URL</label>
-            <input id="target" type="url" required placeholder="https://qa.example.com/catalog">
-            <p>Use a test environment. Leave credentials and secrets out of the spec.</p>
-            <div id="actions"></div>
-            <button type="button" id="add">+ Add action</button>
-            <label for="assertion">Expected result</label>
-            <select id="assertion">
-              <option value="text">Exact text is visible</option>
-              <option value="heading">Heading is visible</option>
-              <option value="title">Page title equals</option>
+            <h2 tabindex="-1">Review coverage</h2>
+            <p id="summary"></p><div id="claims"></div><p id="questions"></p>
+            <div id="destination">
+              <div id="custom"><label for="target">Application URL</label>
+                <input id="target" required type="url" placeholder="https://qa.example.com/"></div>
+              <div id="configured"><label for="environment">Target environment</label><select id="environment"></select></div>
+            </div>
+            <label for="policy">Helper strategy</label>
+            <select id="policy">
+              <option value="auto">Reuse existing helpers, propose missing ones</option>
+              <option value="reuse">Reuse only, keep other steps inline</option>
+              <option value="inline">Keep all steps inline</option>
             </select>
-            <label for="expected">Expected text</label>
-            <input id="expected" required placeholder="All titles">
+            <p id="catalog"></p>
+            <div id="requireHelper" hidden>
+              <label for="helper">Required helper call</label><select id="helper"></select>
+            </div>
+            <p id="sharing"></p>
           </div>
           <div id="preview" hidden>
-            <h2 tabindex="-1">Review your new spec</h2>
-            <p>This draft hasn’t run yet. Check the URL, names and expected result before using it.</p>
-            <h3 id="filename"></h3>
-            <pre id="code" tabindex="0"></pre>
-            <button type="button" class="primary" id="download">Download spec</button>
-            <h3>Run it locally</h3>
+            <h2 tabindex="-1">Review the generated tests</h2>
+            <p id="totals"></p><div id="bindings"></div>
+            <h3>Helper changes</h3><p id="changes"></p>
+            <h3>Proposed files</h3>
+            <p>Unverified drafts. Review all code, locators and helper behavior. Save each file at its shown path, preserving any existing work.</p>
+            <div id="files"></div>
+            <h3>Next steps</h3>
             <p id="instructions"></p><code id="command"></code>
           </div>
+          <p role="status" id="progress"></p>
           <p role="alert" id="error"></p>
           <div id="controls" hidden>
             <button type="button" id="back">Back</button>
@@ -116,9 +129,9 @@
         <h3>Quick start</h3>
         <ol>
           <li aria-current="step">Choose a work item</li>
-          <li>Review requirement</li>
-          <li>Define test steps</li>
-          <li>Preview &amp; download</li>
+          <li>Analyze evidence</li>
+          <li>Review coverage</li>
+          <li>Review draft files</li>
         </ol>
       </section>
       <section id="checks">
@@ -129,7 +142,7 @@
         <div>Azure CLI <span id="azure">Checking</span></div>
         <div>Ticket access <span id="access">Pending</span></div>
       </section>
-      <p class="privacy">Drafts stay in this tab until downloaded. No ticket data is sent to an AI provider.</p>
+      <p class="privacy">Private analysis and proposals are cached locally. Only the selected AI provider receives model inputs. No changes are applied to your suite.</p>
     </aside>
   </div>
 </main>

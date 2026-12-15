@@ -5,6 +5,8 @@ import { createServer } from 'node:http'
 import { pathToFileURL } from 'node:url'
 import { resolveProgram } from '@tickettest/platform'
 import { azureIdentity, IntakeError, tracker } from '@tickettest/trackers'
+import { SessionError } from '@tickettest/sessions'
+import { workflow } from './dashboard-flow.js'
 
 function workItem(link: string) {
   const url = URL.parse(link)
@@ -17,7 +19,7 @@ function workItem(link: string) {
   return { organization: match[1]!, project, number: Number(match[3]), link: url.origin + url.pathname }
 }
 
-export function dashboard(discover = azureIdentity, provider = tracker) {
+export function dashboard(discover = azureIdentity, provider = tracker, flow = workflow()) {
   const token = randomUUID()
   const assets = new Map([
     ['/', ['index.html', 'text/html']],
@@ -37,11 +39,13 @@ export function dashboard(discover = azureIdentity, provider = tracker) {
     const json = (body: unknown, status = 200) =>
       res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body))
     try {
+      if ((path === '/status' || req.method !== 'GET') && req.headers.authorization !== 'Bearer ' + token)
+        return json({ error: 'Open the full dashboard link printed in your terminal.' }, 403)
       if (req.method === 'GET') {
         if (path === '/status') {
           let azure = false
           try { resolveProgram('az', process.cwd()); azure = true } catch { /* optional for sample */ }
-          return json({ node: process.version, azure, browser: existsSync(chromium.executablePath()) })
+          return json({ apps: flow.choices, suite: flow.suite, node: process.version, azure, browser: existsSync(chromium.executablePath()) })
         }
         if (path !== '/' && path !== '/style.css' && path !== '/app.js') return res.writeHead(404).end()
         const [file, mime] = assets.get(path)!
@@ -50,8 +54,6 @@ export function dashboard(discover = azureIdentity, provider = tracker) {
       }
       if (req.method !== 'POST' || req.headers.origin !== 'http://' + host ||
           req.headers['content-type'] !== 'application/json') return res.writeHead(403).end()
-      if (req.headers.authorization !== 'Bearer ' + token)
-        return json({ error: 'Open the full dashboard link printed in your terminal.' }, 403)
       const chunks = []
       let size = 0
       for await (const chunk of req) {
@@ -60,6 +62,11 @@ export function dashboard(discover = azureIdentity, provider = tracker) {
         chunks.push(chunk)
       }
       const value = JSON.parse(Buffer.concat(chunks).toString())
+      if (path === '/sample' || path === '/analyze' || path === '/draft') {
+        if (!value || typeof value !== 'object' || Array.isArray(value) ||
+            Object.values(value).some(v => typeof v !== 'string')) return res.writeHead(400).end()
+        return json(await flow.handle(path, value))
+      }
       if (typeof value !== 'string') return res.writeHead(400).end()
       if (path === '/connect') {
         const item = workItem(value)
@@ -76,20 +83,21 @@ export function dashboard(discover = azureIdentity, provider = tracker) {
       const source = provider(item.profile)
       const [ref] = await source.resolve(item.link)
       if (!ref) throw new IntakeError('Work item not found.')
-      const { title, fields, gaps } = await source.capture(ref)
-      return json({
-        number: ref.number, title, project: item.project, description: fields.description || fields.repro,
-        criteria: fields.acceptance || fields.expected, gaps: gaps.length,
-      })
+      return json(flow.capture(await source.capture(ref)))
     } catch (error) {
-      json({ error: error instanceof IntakeError ? error.message : 'Check the work item link, network and Azure access.' }, 400)
+      const message = error instanceof IntakeError ? error.message
+        : error instanceof SessionError ? 'AI session failed (' + error.code + '). Check provider sign-in and budget.'
+        : path === '/draft' ? 'The proposed files failed coverage or code checks. Review the requirements and retry.'
+        : path === '/analyze' ? 'Analysis failed. Check application ownership, evidence and provider output.'
+        : 'Check the work item link, network and Azure access.'
+      json({ error: message }, 400)
     }
   })
   return Object.assign(server, { token })
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  const server = dashboard()
+  const server = dashboard(azureIdentity, tracker, workflow(process.argv[2]))
   server.listen(0, '127.0.0.1', () => {
     const address = server.address()
     if (address && typeof address !== 'string')
